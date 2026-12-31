@@ -4,8 +4,8 @@ Every flow of the app, the backoffice, the CLI and the MCP server, step by step,
 
 | Who | Journeys |
 |---|---|
-| Family, on a phone | [1. First menu](#1-from-nothing-to-the-first-menu) · [2. Blood tests](#2-blood-tests) · [3. A day](#3-a-day-with-the-menu) · [4. Shopping](#4-weekly-shopping) · [5. Feeling unwell or eating something else](#5-feeling-unwell-or-eating-something-else) · [6. Pause](#6-a-one-minute-pause) · [7. Progress](#7-progress-and-sharing) · [8. Changes and a new menu](#8-something-changes-and-the-menu-is-rebuilt) · [9. Data and access](#9-data-and-access) |
-| Whoever runs it | [10. Backoffice](#10-looking-at-the-backoffice) · [11. Administration](#11-changing-something-with-the-cli-or-mcp) · [12. Prices](#12-keeping-prices-up-to-date) |
+| Family, on a phone | [1. First menu](#1-from-nothing-to-the-first-menu) · [2. Blood tests](#2-blood-tests) · [3. A day](#3-a-day-with-the-menu) · [4. Shopping](#4-weekly-shopping) · [5. Feeling unwell or eating something else](#5-feeling-unwell-or-eating-something-else) · [6. Pause](#6-a-one-minute-pause) · [7. Progress](#7-progress-and-sharing) · [8. Changes and a new menu](#8-something-changes-and-the-menu-is-rebuilt) · [9. Data and access](#9-data-and-access) · [15. Rewards](#15-rewards) |
+| Whoever runs it | [10. Backoffice](#10-looking-at-the-backoffice) · [11. Administration](#11-changing-something-with-the-cli-or-mcp) · [12. Prices](#12-keeping-prices-up-to-date) · [16. Online trial](#16-putting-a-trial-online) |
 | Whoever tests the engine | [13. CLI on files](#13-trying-a-household-in-the-terminal) · [14. MCP](#14-asking-claude) |
 
 ## The whole picture
@@ -47,6 +47,8 @@ flowchart LR
   J3 --> J5[Feeling unwell or ate something else]
   J3 --> J6[Pause]
   J3 --> J7[Progress and sharing]
+  J3 --> J15[Rewards]
+  J15 --> J7
   J2 --> J8[Rebuild the menu]
   J5 --> J8
   J4 -->|what is at home| J8
@@ -387,3 +389,56 @@ sequenceDiagram
 ```
 
 The engine runs on the computer, but what Claude reads becomes part of the conversation. For tests, use the made-up examples.
+
+## 15. Rewards
+
+**Who:** each member who wants them. **Ends with:** a reason to come back tomorrow, whatever today was like.
+
+```mermaid
+flowchart TD
+  D[A meal, from the menu or not] --> P[Points]
+  B[A pause] --> P
+  P --> L[Levels]
+  D --> G{Goals of the day, up to three}
+  B --> G
+  G -->|each one met| P
+  A[Anything logged] --> S[Streak]
+  S -->|every 7 days logged| V[A saver, up to 2]
+  M[A missed day] --> Q{Is there a saver?}
+  V --> Q
+  Q -->|yes| S
+  Q -->|no| N[The streak starts again; points, levels and stickers stay]
+  N -->|coming back| K[Stickers]
+  D --> K
+  B --> K
+  S --> K
+  U[Logs feeling unwell] --> R[No goals that day, and the streak stays]
+```
+
+- Eating less, weighing in and losing weight give no points, goals or stickers.
+- People in a family are not ranked against each other.
+- They are off for anyone with an eating disorder, and each person can hide them on their device.
+- Nothing extra is stored: they are worked out from the logs. The rules are in [screens.md](screens.md#rewards).
+
+## 16. Putting a trial online
+
+**Who:** the administrator. **Ends with:** a made-up family that can be opened from any phone.
+
+```mermaid
+sequenceDiagram
+  actor A as Administrator
+  participant N as Neon
+  participant V as Vercel
+  participant F as Family's phone
+  A->>N: Creates the database
+  A->>V: Imports the repository and adds the two secret variables
+  V->>V: Builds the screens and one private function
+  A->>N: Creates the made-up family from the terminal
+  N-->>A: The household key, shown once
+  A->>F: Hands over the key
+  F->>V: Opens the app
+  V->>N: Reads and saves
+  Note over F,V: Nobody can create a household from the app
+```
+
+It is for made-up data only. The steps, and what is missing before real health data, are in [deploy.md](deploy.md).

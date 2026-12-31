@@ -28,6 +28,7 @@ The backend creates its own local database in `local-data/`. Nothing else needs 
 |---|---|
 | `engine/` | Deterministic menu engine, with no dependencies. The same input always gives the same plan |
 | `backend/` | JSON API and database. Also serves the screens |
+| `deploy/` | Build for Vercel and the made-up family for the online trial |
 | `web/` | Phone app and backoffice, built into `dist/web` |
 | `tools/` | CLI, MCP server and the audit that checks plans |
 | `collector/`, `data/` | Python scripts that read supermarket sites, and the folder where they leave it. Git ignores what they collect |
@@ -42,6 +43,7 @@ The backend creates its own local database in `local-data/`. Nothing else needs 
 - [App and backoffice](docs/screens.md), including how to open them on a phone
 - [CLI and MCP server](docs/tools.md), including administration
 - [Backend and API](docs/backend.md), including what the backoffice reads and what is missing before going online
+- [Online: Vercel and Neon](docs/deploy.md)
 - [Price and recipe collection](docs/data.md)
 - [Ideas](docs/ideas.md) for later
 

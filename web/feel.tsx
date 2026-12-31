@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { RedFlag, Symptom } from "../engine/followup.ts";
 import { T, type Text } from "../engine/i18n.ts";
 import { phraseFor, questionFor } from "../engine/reflections.ts";
-import { call, failed, me, reload, state, t, toast, x } from "./state.ts";
+import { call, failed, loadRewards, me, reload, state, t, toast, x } from "./state.ts";
 import { Button, calm, celebrate, Chips, Face, Field, Icon, moodName, Note, NumberField, Sheet } from "./ui.tsx";
 
 interface Answer { urgent: boolean; messages: Text[]; shouldRebuild: boolean }
@@ -48,7 +48,7 @@ export function Pause({ onClose }: { onClose: () => void }) {
   const p = me()!, today = state.household!.today, q = questionFor(today), ref = useRef<HTMLDialogElement>(null), [half, setHalf] = useState(0), [mood, setMood] = useState(0), [note, setNote] = useState(""), breathing = half < BREATHS * 2;
   useEffect(() => { ref.current!.showModal(); }, []);
   useEffect(() => { if (!breathing) return; const k = setTimeout(() => setHalf(half + 1), HALF); return () => clearTimeout(k); }, [half]);
-  const save = async () => { try { await call("POST", `/people/${p.id}/reflections`, { mood, question: q.id, ...(note.trim() && { note: note.trim() }) }); if (mood >= 4) celebrate(); toast(T("Saved in your diary.", "Guardado en tu diario.")); onClose(); } catch (e) { failed(e); } };
+  const save = async () => { try { await call("POST", `/people/${p.id}/reflections`, { mood, question: q.id, ...(note.trim() && { note: note.trim() }) }); void loadRewards(true); if (mood >= 4) celebrate(); toast(T("Saved in your diary.", "Guardado en tu diario.")); onClose(); } catch (e) { failed(e); } };
   return <dialog ref={ref} class="pause" aria-label={t("A pause", "Una pausa")} onCancel={(e) => { e.preventDefault(); onClose(); }}><button type="button" class="round" aria-label={t("Close", "Cerrar")} onClick={onClose}><Icon name="close" /></button>
     {breathing ? <div class="breath" key="b"><div class={calm() ? "lung" : half % 2 ? "lung out" : "lung in"}><i /><i /><i /></div><p aria-live="polite">{half % 2 ? t("Breathe out", "Bota el aire") : t("Breathe in", "Toma aire")}</p><div class="pips">{Array.from({ length: BREATHS }, (_, i) => <i class={i <= half / 2 ? "on" : ""} />)}</div><button type="button" class="link" onClick={() => setHalf(BREATHS * 2)}>{t("Skip to the question", "Ir a la pregunta")}</button></div>
       : <div class="ask enter" key="a"><p class="phrase">{x(phraseFor(today))}</p><h2>{x(q.text)}</h2><textarea rows={3} maxLength={500} value={note} aria-label={x(q.text)} placeholder={t("Only if you feel like writing", "Solo si quieres escribir")} onInput={(e) => setNote(e.currentTarget.value)} />

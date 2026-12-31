@@ -4,8 +4,9 @@ import { addDays } from "../engine/progress.ts";
 import { MEALS, type Meal } from "../engine/types.ts";
 import type { Dish, ToCook } from "../engine/plan.ts";
 import { phraseFor } from "../engine/reflections.ts";
-import { clp, day, isDone, list, markMeal, mealsOf, me, n, set, state, t, x } from "./state.ts";
+import { clp, day, isDone, list, markMeal, mealsOf, me, n, rewardsHidden, set, state, t, x } from "./state.ts";
 import { Avatar, Button, celebrate, Check, Icon, NotReviewed, Note, Ring, Sheet, Tabs } from "./ui.tsx";
+import { RewardStrip } from "./rewards.tsx";
 import { FoodIcon, Plate } from "./plate.tsx";
 
 export const mealName = (m: Meal) => ({ breakfast: t("Breakfast", "Desayuno"), lunch: t("Lunch", "Almuerzo"), dinner: t("Dinner", "Cena"), snack: t("Snack", "Colación") })[m];
@@ -60,6 +61,7 @@ export function Today({ onFeel, onOff, onPause, onRebuild }: { onFeel: () => voi
   const greeting = hour < 5 || hour >= 20 ? t("Good evening", "Buenas noches") : hour < 12 ? t("Good morning", "Buenos días") : t("Good afternoon", "Buenas tardes");
   const mine = v.plan.notices.filter((q) => q.en.startsWith(`${p.profile.name}:`)).length;
   return <><header class="top"><div class="top-in"><div><small>{day(h.today)}</small><h1>{greeting}, {p.profile.name}</h1></div>{meals.length > 0 && <Ring value={done} of={meals.length}><b>{done}</b><small>{t(`of ${meals.length}`, `de ${meals.length}`)}</small></Ring>}</div><People /></header>
+    {!rewardsHidden() && <RewardStrip />}
     {!meals.length ? <NoMenu onRebuild={onRebuild} /> : <div key={p.id} class="enter">
       {next ? <section class="now"><button type="button" class="hero" onClick={() => setOpen(next)} aria-label={t(`See ${x(next.dish.name)}`, `Ver ${x(next.dish.name)}`)}><Plate key={next.dish.recipe} id={next.dish.recipe} name={next.dish.name.en} foods={next.dish.ingredients} kind={next.dish.kind} /></button><small class="eyebrow">{mealName(next.meal)}{kindOf(next.dish) && `. ${kindOf(next.dish)}`}</small><h2>{x(next.dish.name)}</h2><p>{n(next.dish.kcal)} kcal{(() => { const c = next.cook.find((y) => y.recipe === next.dish.recipe); return c?.minutes ? `, ${c.minutes} min` : ""; })()}</p><div class="pair"><Button kind="soft" onClick={() => setOpen(next)}>{t("See recipe", "Ver receta")}</Button><Button icon="check" onClick={() => tick(p.id, h.today, next.meal, true)}>{t("I ate it", "Ya lo comí")}</Button></div></section>
         : <section class="now all"><div class="medal"><Icon name="check" size={54} /></div><h2>{t("Four out of four", "Cuatro de cuatro")}</h2><p>{t("That is it for today. Rest.", "Por hoy, listo. Descansa.")}</p></section>}

@@ -11,9 +11,8 @@ flowchart LR
 
 ## In progress
 
-Being built in separate pull requests, each with its own documentation:
+Being built, with its own documentation:
 
-- Rewards for steady habits.
 - Budget set aside for eating out or ordering at the weekend, and a budget that can change over time.
 - Daily price updates, showing when each store was last checked.
 

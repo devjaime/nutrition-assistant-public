@@ -3,6 +3,7 @@
  * weight is left out for minors and for people with an eating disorder, and no message praises eating less.
  */
 import { T, type Text } from "./i18n.ts";
+import { streakOf } from "./rewards.ts";
 import { MEALS, type Meal } from "./types.ts";
 
 export const PERIODS = ["day", "week", "month", "year"] as const;
@@ -16,7 +17,7 @@ export interface Bucket { from: string; to: string; meal?: Meal; done: number; p
 export interface Progress {
   period: Period; from: string; to: string;
   mealsDone: number; mealsPlanned: number; activeDays: number; days: number;
-  /** Days in a row with something logged, up to today or yesterday. */
+  /** Days in a row with something logged, up to today or yesterday. A saver can cover a missed day, see rewards.ts. */
   streak: number;
   reflections: number; averageMood: number | null; feelings: number; offPlan: number;
   weight: { first: number; last: number; change: number; points: { date: string; kg: number }[] } | null;
@@ -47,7 +48,7 @@ export function progress(h: History, period: Period, today: string, menuDates: S
     : period === "year" ? [...new Set(dates.map((d) => d.slice(0, 7)))].map((m) => bucket(dates.filter((d) => d.startsWith(m)))) : dates.map((d) => bucket([d]));
 
   const logged = new Set([...h.meals, ...h.logs, ...h.reflections, ...h.weighIns].map((x) => x.date));
-  let streak = 0; for (let d = logged.has(today) ? today : addDays(today, -1); logged.has(d); d = addDays(d, -1)) streak++;
+  const { streak } = streakOf(logged, today);
   const mealsPlanned = buckets.reduce((s, b) => s + b.planned, 0), activeDays = dates.filter((d) => logged.has(d)).length, offPlan = logs.filter((l) => l.kind === "off_plan").length;
   const r: Omit<Progress, "message"> = {
     period, from, to: today, mealsDone: meals.length, mealsPlanned, activeDays, days: dates.length, streak,

@@ -33,6 +33,7 @@ export const OPERATIONS: Record<string, Operation> = {
   add_labs: { method: "POST", path: `${P}/labs`, about: T("Save confirmed test values", "Guarda valores de exámenes ya confirmados"), data: '[{"test":"hba1c","value":5.4,"date":"2027-01-02","confirmed":true}]' },
   add_log: { method: "POST", path: `${P}/logs`, about: T("Save how they feel or a meal off plan", "Guarda cómo se siente o una comida fuera del plan"), data: '{"kind":"hunger"}' },
   add_weigh_in: { method: "POST", path: `${P}/weigh-ins`, about: T("Save a weight", "Guarda un peso"), data: '{"kg":65.5}' },
+  rewards: { method: "GET", path: `${P}/rewards`, about: T("A member's streak, points, goals of the day and stickers", "Racha, puntos, metas del día y stickers de un integrante") },
   mark_meal: { method: "PUT", path: `${P}/meals/{date}/{meal}`, about: T("Tick a meal of the menu as eaten", "Marca una comida del menú como hecha"), data: '{"done":true}' },
   add_reflection: { method: "POST", path: `${P}/reflections`, about: T("Save the reflection of the day, with a mood from 1 to 5", "Guarda la reflexión del día, con un ánimo de 1 a 5"), data: '{"mood":4,"note":"Lunch with my family"}' },
   create_plan: { method: "POST", path: `${H}/plan`, about: T("Build or rebuild the menu", "Arma o rehace el menú") },

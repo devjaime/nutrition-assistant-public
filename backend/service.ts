@@ -11,6 +11,7 @@ import { computeGoals, validate, type Goals, type Person } from "../engine/goals
 import { interpret } from "../engine/labs.ts";
 import type { Household, Plan } from "../engine/plan.ts";
 import { addDays, PERIODS, progress, type History } from "../engine/progress.ts";
+import { rewards, type RewardHistory } from "../engine/rewards.ts";
 import { QUESTIONS } from "../engine/reflections.ts";
 import type { Meal } from "../engine/types.ts";
 import type { Db, Query } from "./db.ts";
@@ -41,7 +42,7 @@ const hash = (x: string) => crypto.createHash("sha256").update(x).digest("hex");
 const isUuid = (x: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(x);
 const withoutNulls = (o: object) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined));
 
-export interface Options { today?: () => string; steps?: number; threads?: number }
+export interface Options { today?: () => string; steps?: number; threads?: number; /** Menus a household can build in 24 hours. */ dailyPlans?: number; /** Where the worker is, when the code is bundled. */ worker?: URL }
 
 export function createService(db: Db, o: Options = {}) {
   const today = o.today ?? (() => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date()));
@@ -57,7 +58,7 @@ export function createService(db: Db, o: Options = {}) {
     try {
       const catalogChanges = await changes(db.q);
       return await new Promise<Plan>((ok, bad) => {
-        const w = new Worker(new URL("./worker.ts", import.meta.url), { workerData: { household, steps: o.steps, changes: catalogChanges } });
+        const w = new Worker(o.worker ?? new URL("./worker.ts", import.meta.url), { workerData: { household, steps: o.steps, changes: catalogChanges } });
         w.once("message", (m) => (m.error ? bad(new ApiError(422, m.error)) : ok(m.plan)));
         w.once("error", bad); w.once("exit", (c) => bad(new Error(`The engine closed on its own (${c}).`)));
       });
@@ -131,6 +132,13 @@ export function createService(db: Db, o: Options = {}) {
   async function goalsOf(q: Query, householdId: string, name: string) {
     const h = await householdOf(q, householdId, false);
     return computeGoals(h.people.find((p) => p.name === name)!, today());
+  }
+
+  /** Days on which the person had a menu to follow. */
+  async function menuDatesOf(householdId: string, name: string): Promise<Set<string>> {
+    const plans = await db.q("select starts_on::text as since, coalesce(ends_on, $2::date)::text as until, ends_on is null as current, plan->'days' <> '[]'::jsonb and plan->'summary' @> $3::jsonb as mine from plans where household_id = $1", [householdId, today(), json([{ name }])]), dates = new Set<string>();
+    for (const v of plans) if (v.mine) for (let d = v.since, n = 0; n < 28 && (d < v.until || (v.current && d <= v.until)); d = addDays(d, 1), n++) dates.add(d);
+    return dates;
   }
 
   const s = {
@@ -269,9 +277,14 @@ export function createService(db: Db, o: Options = {}) {
     async progress(householdId: string, id: string, asked = "week") {
       const period = PERIODS.find((x) => x === asked), p = await personOf(db.q, householdId, id);
       if (!period) throw new ApiError(400, T("The period is day, week, month or year.", "El período es day, week, month o year."));
-      const plans = await db.q("select starts_on::text as since, coalesce(ends_on, $2::date)::text as until, ends_on is null as current, plan->'days' <> '[]'::jsonb and plan->'summary' @> $3::jsonb as mine from plans where household_id = $1", [householdId, today(), json([{ name: p.name }])]), dates = new Set<string>();
-      for (const v of plans) if (v.mine) for (let d = v.since, n = 0; n < 28 && (d < v.until || (v.current && d <= v.until)); d = addDays(d, 1), n++) dates.add(d);
+      const dates = await menuDatesOf(householdId, p.name);
       return progress((await s.history(householdId, id)) as unknown as History, period, today(), dates, { hideWeight: p.profile.age < 18 || !!p.profile.conditions?.includes("eating_disorder") });
+    },
+    /** Streak, points, goals of the day and stickers, from everything ever logged. */
+    async rewards(householdId: string, id: string) {
+      const p = await personOf(db.q, householdId, id), get = (t: string, c: string) => db.q(`select ${c} from ${t} x where x.person_id = $1`, [id]);
+      const h = { weighIns: await get("weigh_ins", "x.date::text"), meals: await get("meals_done", "x.date::text, x.meal"), logs: await get("logs", "x.date::text, x.kind"), reflections: await get("reflections", "x.date::text, x.note") };
+      return rewards(h as unknown as RewardHistory, today(), await menuDatesOf(householdId, p.name), { off: !!p.profile.conditions?.includes("eating_disorder") });
     },
 
     /** Creates the menu, or rebuilds it from today counting what is already at home. */
@@ -279,6 +292,7 @@ export function createService(db: Db, o: Options = {}) {
       if (building.has(householdId)) throw new ApiError(409, T("We are already building a menu for your household. Wait a few seconds.", "Ya estamos armando un menú para tu familia. Espera unos segundos."));
       building.add(householdId);
       try {
+        if (o.dailyPlans && (await db.q("select count(*)::int as n from plans where household_id = $1 and created_at > now() - interval '24 hours'", [householdId]))[0].n >= o.dailyPlans) throw new ApiError(429, T("You already built many menus today. Try again tomorrow.", "Ya armaste muchos menús hoy. Prueba de nuevo mañana."));
         const household = await householdOf(db.q, householdId);
         if (!household.people.length) throw new ApiError(409, T("Add at least one person.", "Agrega al menos una persona."));
         const plan = await build(household);

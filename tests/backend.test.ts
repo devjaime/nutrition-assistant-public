@@ -138,13 +138,16 @@ for (const [name, open] of bases) describe(name, () => {
     assert.deepEqual([h.meals.length, h.reflections.map((r: any) => r.mood), h.logs.length], [2, [5], 1], "one reflection a day");
     const p = (await call(k, "GET", `${P}/progress?period=month`)).x;
     assert.deepEqual([p.period, p.mealsDone, p.mealsPlanned, p.offPlan, p.averageMood, p.streak], ["month", 2, 4, 1, 5, 1]);
+    const r = (await call(k, "GET", `${P}/rewards`)).x; // two meals and one off plan, a pause, and at least two goals
+    assert.ok(r.available && r.points >= 50); assert.deepEqual([r.streak, r.goals.length, r.stickers[0].earnedOn, r.stickers[0].name], [1, 3, today, "First plate"]);
+    await call(k, "PATCH", P, { conditions: ["eating_disorder"] }); assert.equal((await call(k, "GET", `${P}/rewards`)).x.available, false); await call(k, "PATCH", P, { conditions: [] });
     assert.equal((await call(k, "GET", `${P}/progress?period=century`)).status, 400);
     const child = (await person(k, eva)).x.id; await call(k, "POST", `/people/${child}/weigh-ins`, { kg: 27.5 });
     assert.equal((await call(k, "GET", `/people/${child}/progress`)).x.weight, null, "a child's progress never talks about weight");
     assert.equal((await call(k, "GET", "/household")).x.menuOutdated, true, "someone new is not in the menu");
 
     const log = `${P}/logs/${h.logs[0].id}`;
-    for (const [m, r, c] of [["PUT", `${P}/meals/${today}/snack`, { done: true }], ["POST", `${P}/reflections`, { mood: 3 }], ["GET", `${P}/history`], ["GET", `${P}/progress`], ["DELETE", log], ["DELETE", `${P}/reflections/${today}`]] as const) assert.equal((await call(other, m, r, c)).status, 404, `${m} ${r}`);
+    for (const [m, r, c] of [["PUT", `${P}/meals/${today}/snack`, { done: true }], ["POST", `${P}/reflections`, { mood: 3 }], ["GET", `${P}/history`], ["GET", `${P}/rewards`], ["GET", `${P}/progress`], ["DELETE", log], ["DELETE", `${P}/reflections/${today}`]] as const) assert.equal((await call(other, m, r, c)).status, 404, `${m} ${r}`);
     assert.equal((await call(k, "DELETE", log)).status, 200); assert.equal((await call(k, "DELETE", log)).status, 404);
     assert.equal((await call(k, "DELETE", `${P}/reflections/${today}`)).status, 200);
     await call(k, "POST", `${P}/reflections`, { mood: 4 });

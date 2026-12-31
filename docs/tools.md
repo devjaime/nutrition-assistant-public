@@ -48,6 +48,7 @@ Everything is administered from here; the [backoffice](screens.md) only shows it
 ./assistant admin create_plan --household family
 ./assistant admin update_person --household family --person Ana --data '{"favorites":["lentils"]}'
 ./assistant admin progress --household family --person Ana --period month
+./assistant admin rewards --household family --person Ana
 ./assistant admin mark_meal --household family --person Ana --date 2027-01-15 --meal lunch --data '{"done":true}'
 ./assistant admin products --food rice
 ./assistant admin save_product --id <product id> --data '{"price":1190}'

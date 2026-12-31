@@ -11,6 +11,8 @@
     "backend": "node backend/server.ts",
     "demo": "node backend/demo.ts",
     "build": "npm run build:web && esbuild tools/cli.ts tools/mcp.ts --bundle --platform=node --format=esm --target=node20 --outdir=dist --out-extension:.js=.mjs --legal-comments=linked",
+    "build:online": "node deploy/build.mjs",
+    "example:online": "node deploy/example.ts",
     "build:web": "node web/build.mjs",
     "prepare": "npm run build",
     "pretest": "npm run build",
@@ -19,6 +21,7 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.4",
+    "@vercel/functions": "4.0.10",
     "pg": "8.23.1",
     "zod": "4.6.7"
   },

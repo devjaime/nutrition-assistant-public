@@ -3,6 +3,7 @@ import type { Goals, Person } from "../engine/goals.ts";
 import { isText, money, num, T, type Lang, type Text } from "../engine/i18n.ts";
 import type { LabTest } from "../engine/labs.ts";
 import type { Household as Settings, Plan } from "../engine/plan.ts";
+import type { Rewards, Sticker } from "../engine/rewards.ts";
 import type { Meal } from "../engine/types.ts";
 
 export type Profile = Omit<Person, "labs" | "logs" | "weighIns" | "eatenKcal">;
@@ -18,10 +19,11 @@ export interface HistoryData {
 }
 export interface FoodName { id: string; name: Text; group: string; allergens: string[] }
 
-interface State { key: string; lang: Lang; household: HouseholdData | null; plan: PlanData | null; person: string; offline: boolean; ready: boolean; toast: { text: Text; bad?: boolean; id: number } | null }
+export type Won = { kind: "sticker"; sticker: Sticker } | { kind: "level"; level: Rewards["level"] };
+interface State { key: string; lang: Lang; household: HouseholdData | null; plan: PlanData | null; person: string; offline: boolean; ready: boolean; toast: { text: Text; bad?: boolean; id: number } | null; rewards: { person: string; data: Rewards } | null; won: Won[] }
 const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* full or blocked: the app works without the copy */ } } };
 const startLang = (): Lang => { const l = store.get("lang"); return l === "en" || l === "es" ? l : /^en/i.test(navigator.language) ? "en" : "es"; };
-export const state: State = { key: store.get("key") ?? "", lang: startLang(), household: null, plan: null, person: store.get("person") ?? "", offline: false, ready: false, toast: null };
+export const state: State = { key: store.get("key") ?? "", lang: startLang(), household: null, plan: null, person: store.get("person") ?? "", offline: false, ready: false, toast: null, rewards: null, won: [] };
 const listeners = new Set<() => void>();
 export const onChange = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 export function set(x: Partial<State>) {
@@ -30,6 +32,7 @@ export function set(x: Partial<State>) {
   if (x.person !== undefined) store.set("person", x.person);
   if (x.key !== undefined) { if (x.key) store.set("key", x.key); else forget(); }
   for (const f of listeners) f();
+  if (x.person !== undefined && state.key && state.rewards?.person !== me()?.id) void loadRewards();
 }
 /** Removes from this phone everything about the family. */
 function forget() { try { for (const k of Object.keys(localStorage)) if (k !== "lang") localStorage.removeItem(k); } catch { /* nothing was saved */ } }
@@ -72,8 +75,9 @@ export async function reload() {
   try {
     const household = await read<HouseholdData>("/household"), plan = await read<PlanData>("/plan").catch((e) => { if (e instanceof Failure && e.status === 404) return null; throw e; });
     set({ household, plan, ready: true, person: household.people.some((p) => p.id === state.person) ? state.person : household.people[0]?.id ?? "" });
+    void loadRewards();
   } catch (e) {
-    if (e instanceof Failure && e.status === 401) set({ key: "", household: null, plan: null, ready: true });
+    if (e instanceof Failure && e.status === 401) set({ key: "", household: null, plan: null, rewards: null, ready: true });
     else set({ ready: true });
     failed(e);
   }
@@ -86,6 +90,22 @@ export const isDone = (personId: string, date: string, meal: Meal) => !!state.pl
 export async function markMeal(personId: string, date: string, meal: Meal, done: boolean) {
   const before = state.plan!.mealsDone, others = before.filter((m) => !(m.personId === personId && m.date === date && m.meal === meal));
   set({ plan: { ...state.plan!, mealsDone: done ? [...others, { personId, date, meal }] : others } });
-  try { await call("PUT", `/people/${personId}/meals/${date}/${meal}`, { done }); } catch (e) { set({ plan: { ...state.plan!, mealsDone: before } }); failed(e); }
+  try { await call("PUT", `/people/${personId}/meals/${date}/${meal}`, { done }); if (done) await loadRewards(true); else await loadRewards(); } catch (e) { set({ plan: { ...state.plan!, mealsDone: before } }); failed(e); }
 }
+/** Asks for the rewards again. With `cheer`, celebrates what is new; it is never used after someone says they feel unwell. */
+let asked = 0, onGain: (points: number) => void = () => {};
+export const whenPointsGrow = (f: typeof onGain) => { onGain = f; };
+export async function loadRewards(cheer = false) {
+  const p = me(), turn = ++asked; if (!p) return;
+  try {
+    const data = await read<Rewards>(`/people/${p.id}/rewards`); if (turn !== asked) return;
+    const before = state.rewards?.person === p.id && state.rewards.data.today === data.today ? state.rewards.data : null; set({ rewards: { person: p.id, data } });
+    if (!cheer || !before || !data.available || data.resting || rewardsHidden()) return;
+    if (data.points > before.points) onGain(data.points - before.points);
+    const won: Won[] = [...data.stickers.filter((s) => s.earnedOn && !before.stickers.find((o) => o.id === s.id)?.earnedOn).map((sticker): Won => ({ kind: "sticker", sticker })), ...(data.level.number > before.level.number ? [{ kind: "level", level: data.level } as const] : [])];
+    if (won.length) setTimeout(() => set({ won: [...state.won, ...won] }), 900);
+  } catch { /* the app works without them */ }
+}
+export const rewardsHidden = () => store.get("no-rewards") === "1";
+export const setRewardsHidden = (v: boolean) => store.set("no-rewards", v ? "1" : "");
 export const STORE_NAMES: Record<string, string> = { jumbo: "Jumbo", santaisabel: "Santa Isabel", lider: "Lider" };

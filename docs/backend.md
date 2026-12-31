@@ -50,6 +50,7 @@ They need `Authorization: Bearer <household key>`, except `POST /households` and
 | POST `/people/{id}/reflections`, DELETE `/people/{id}/reflections/{date}` | The day's reflection, one a day, with a mood from 1 to 5 |
 | GET `/people/{id}/history` | What the person logged in the last 400 days |
 | GET `/people/{id}/progress?period=week` | Progress of the `day`, `week`, `month` or `year`. Weight is left out for minors and eating disorders |
+| GET `/people/{id}/rewards` | Streak, points, level, goals of the day and stickers. Worked out from the logs, nothing extra is stored |
 | POST `/plan`, GET `/plan` | Create or rebuild from today, and see the current one |
 | GET `/today` | Today's meals |
 | GET `/purchases/{week}`, PUT `/purchases/{week}/{food}` | List, and tick as bought with its actual price |
@@ -83,9 +84,11 @@ The activity log keeps the operation and ids, not names or health data.
 - **The scale** corrects the energy estimate with 5 weigh-ins over 14 days or more, only for the time they ate with these menus.
 - **Catalog changes** apply to the next menu. Plans already built do not change.
 
-## Missing before going online
+## Missing before going online with real data
+
+A trial with made-up data can go online now, see [deploy.md](deploy.md). There, only the administration creates households.
 
 - Accounts with email and access recovery. Today there is one key per household; if it is lost, an administrator has to issue a new one.
-- Limits on attempts and new households per minute, encrypted health data and backups.
+- Limits on attempts per minute, encrypted health data and backups.
 - Separate administrators. Today there is a single admin key.
 - Reading receipts from a photo. Blood tests are already read on the phone, see [screens.md](screens.md).

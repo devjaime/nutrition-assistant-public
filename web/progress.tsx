@@ -6,6 +6,7 @@ import { T } from "../engine/i18n.ts";
 import { call, day, failed, me, n, read, reload, state, t, toast, x, type HistoryData } from "./state.ts";
 import { Button, Count, Face, Icon, moodName, Tabs } from "./ui.tsx";
 import { mealName, People } from "./today.tsx";
+import { RewardStrip } from "./rewards.tsx";
 import { ShareSheet } from "./share.tsx";
 import { WeighSheet } from "./feel.tsx";
 
@@ -36,6 +37,7 @@ export function ProgressScreen() {
   const noWeight = m.profile.age < 18 || !!m.profile.conditions?.includes("eating_disorder");
   const diary = [...(h?.reflections ?? []).map((r) => ({ date: r.date, r, l: null })), ...(h?.logs ?? []).map((l) => ({ date: l.date, r: null, l }))].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 20);
   return <><header class="top"><div class="top-in"><div><small>{t("Your own pace", "A tu ritmo")}</small><h1>{t("Progress", "Progreso")}</h1></div>{p && p.activeDays > 0 && <Button kind="lime" icon="share" onClick={() => setShare(true)}>{t("Share", "Compartir")}</Button>}</div><People /></header>
+    <RewardStrip />
     <div class="pad stack"><Tabs label={t("Period", "Período")} value={period} onChange={setPeriod} options={[{ value: "day", label: t("Day", "Día") }, { value: "week", label: t("Week", "Semana") }, { value: "month", label: t("Month", "Mes") }, { value: "year", label: t("Year", "Año") }]} />
       {!p ? <div class="skeleton"><i /><i /><i /></div> : <div class="stack enter" key={period + m.id}><p class="message">{x(p.message)}</p>
         <div class="facts"><div><strong><Count to={p.mealsDone} show={(v) => n(Math.round(v))} /></strong>{p.mealsPlanned > p.mealsDone ? t(`of ${n(p.mealsPlanned)} meals`, `de ${n(p.mealsPlanned)} comidas`) : t("meals done", "comidas hechas")}</div><div><strong><Count to={p.streak} show={(v) => n(Math.round(v))} /></strong>{p.streak === 1 ? t("day in a row", "día seguido") : t("days in a row", "días seguidos")}</div>{p.averageMood !== null && <div><strong><Face mood={Math.round(p.averageMood)} /></strong>{moodName(p.averageMood).toLowerCase()}</div>}</div>

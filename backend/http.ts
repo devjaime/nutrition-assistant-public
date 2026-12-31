@@ -38,6 +38,7 @@ export const HOUSEHOLD_ROUTES: Route[] = [
   { name: "remove_reflection", method: "DELETE", path: "/people/:x/reflections/:x", run: (s, a) => s.removeReflection(a.household, a.p[0], a.p[1]) },
   { name: "history", method: "GET", path: "/people/:x/history", run: (s, a) => s.history(a.household, a.p[0]) },
   { name: "progress", method: "GET", path: "/people/:x/progress", run: (s, a) => s.progress(a.household, a.p[0], a.filter.period) },
+  { name: "rewards", method: "GET", path: "/people/:x/rewards", run: (s, a) => s.rewards(a.household, a.p[0]) },
   { name: "create_plan", method: "POST", path: "/plan", run: (s, a) => s.createPlan(a.household), status: 201 },
   { name: "plan", method: "GET", path: "/plan", run: (s, a) => s.plan(a.household) },
   { name: "today", method: "GET", path: "/today", run: (s, a) => s.todayMeals(a.household) },
@@ -96,10 +97,11 @@ const UUID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 type Wanted = Lang | "all";
 const wanted = (url: URL, req: http.IncomingMessage): Wanted | undefined => (url.searchParams.get("lang") === "all" ? "all" : parseLang(url.searchParams.get("lang")) ?? parseLang(req.headers["accept-language"]));
 
-async function handle(s: Service, admin: Admin, adminKey: string | undefined, req: http.IncomingMessage, use: (l: Lang) => void): Promise<[number, unknown]> {
+async function handle(s: Service, admin: Admin, { adminKey, closed }: HttpOptions, req: http.IncomingMessage, use: (l: Lang) => void): Promise<[number, unknown]> {
   const url = new URL(req.url ?? "/", "http://x"), method = req.method ?? "GET", key = /^Bearer (\S+)$/.exec(req.headers.authorization ?? "")?.[1] ?? "";
   if (method === "GET" && url.pathname === "/health") return [200, { ok: true }];
   if (method === "POST" && url.pathname === "/households") {
+    if (closed) throw new ApiError(403, T("New households are created by invitation. Ask the administrator for a key.", "Las familias nuevas entran por invitación. Pide una llave a quien administra la app."));
     const r = await s.createHousehold(validBody(Inputs.household, await readBody(req)) as any);
     await admin.record("household", "create_household", r.id, null); return [201, r];
   }
@@ -121,14 +123,16 @@ async function handle(s: Service, admin: Admin, adminKey: string | undefined, re
   return [route.status ?? 200, result];
 }
 
-export function createHttpServer(s: Service, o: { adminKey?: string; screens?: string } = {}): http.Server {
+export interface HttpOptions { adminKey?: string; screens?: string; /** Only the administration can create households. */ closed?: boolean }
+export const createHttpServer = (s: Service, o: HttpOptions = {}): http.Server => http.createServer(createHandler(s, o));
+export function createHandler(s: Service, o: HttpOptions = {}): (req: http.IncomingMessage, res: http.ServerResponse) => Promise<void> {
   const admin = createAdmin(s.db, s);
-  return http.createServer(async (req, res) => {
+  return async (req, res) => {
     if (o.screens && sendScreen(o.screens, req, res)) return;
     let status = 500, body: unknown = { error: T("Something failed on the server.", "Algo falló en el servidor.") }, lang: Wanted = "en";
     const asked = (() => { try { return wanted(new URL(req.url ?? "/", "http://x"), req); } catch { return undefined; } })();
     if (asked) lang = asked;
-    try { [status, body] = await handle(s, admin, o.adminKey, req, (l) => { lang = asked ?? l; }); } catch (e) {
+    try { [status, body] = await handle(s, admin, o, req, (l) => { lang = asked ?? l; }); } catch (e) {
       if (e instanceof ApiError) { status = e.status; body = { error: e.text }; }
       else if (e instanceof TextError) { status = 422; body = { error: e.text }; }
       else console.error(req.method, req.url?.split("?")[0], e instanceof Error ? e.message : "unknown error"); // no household data
@@ -137,5 +141,5 @@ export function createHttpServer(s: Service, o: { adminKey?: string; screens?: s
     const text = JSON.stringify(lang === "all" ? body : localize(body, lang)), zip = text.length > 2000 && /\bgzip\b/.test(String(req.headers["accept-encoding"])), out = zip ? await gzip(text) : text;
     res.writeHead(status, { ...(zip && { "content-encoding": "gzip" }), "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...(lang !== "all" && { "content-language": lang }), ...(status === 413 && { connection: "close" }) });
     res.end(out);
-  });
+  };
 }

@@ -1,13 +1,14 @@
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { Plan } from "../engine/plan.ts";
-import { failed, onChange, reload, set, state, t } from "./state.ts";
+import { failed, onChange, reload, set, state, t, whenPointsGrow } from "./state.ts";
 import { Button, Icon, Toast, type IconName } from "./ui.tsx";
 import { Building, Onboarding, PersonFlow, Reveal } from "./onboarding.tsx";
 import { Menu, Today } from "./today.tsx";
 import { Shopping } from "./shopping.tsx";
 import { ProgressScreen } from "./progress.tsx";
 import { Family } from "./family.tsx";
+import { floatPoints, Unlocked } from "./rewards.tsx";
 import { FeelSheet, OffPlanSheet, Pause } from "./feel.tsx";
 
 const TABS = ["today", "menu", "shop", "progress", "family"] as const;
@@ -39,7 +40,8 @@ function App() {
       <nav aria-label={t("Main", "Principal")} style={{ "--at": TABS.indexOf(tab) } as any}><i />{TABS.map((k) => <a href={`#${k}`} aria-current={k === tab ? "page" : undefined}><Icon name={names[k][1]} size={24} /><span>{names[k][0]}</span></a>)}</nav></div>
     {mode === "feel" && <FeelSheet onClose={() => setMode("")} onRebuild={build} />}{mode === "off" && <OffPlanSheet onClose={() => setMode("")} onRebuild={build} />}{mode === "pause" && <Pause onClose={() => setMode("")} />}</>;
 }
+whenPointsGrow(floatPoints);
 render(<><App /><Notice /></>, document.getElementById("app")!);
 /** Outside the app, so that a message survives a change of screen. */
-function Notice() { const [, draw] = useState(0); useEffect(() => { return onChange(() => draw((v) => v + 1)); }, []); return <Toast />; }
+function Notice() { const [, draw] = useState(0); useEffect(() => { return onChange(() => draw((v) => v + 1)); }, []); return <><Toast /><Unlocked /></>; }
 if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => { /* works the same, without the offline copy */ });

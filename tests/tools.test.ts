@@ -119,7 +119,7 @@ describe("administration from the CLI and MCP, against a running backend", () =>
     const today = (await run("household", "--household", "Test")).today, who = ["--household", "Test", "--person", "Ana"];
     await run("mark_meal", ...who, "--date", today, "--meal", "lunch", "--data", '{"done":true}'); await run("add_reflection", ...who, "--data", '{"mood":4}');
     assert.deepEqual((await run("history", ...who)).meals, [{ date: today, meal: "lunch" }]);
-    const p = await run("progress", ...who, "--period", "month"); assert.deepEqual([p.period, p.mealsDone, p.averageMood], ["month", 1, 4]);
+    assert.equal((await run("rewards", ...who)).streak, 1); const p = await run("progress", ...who, "--period", "month"); assert.deepEqual([p.period, p.mealsDone, p.averageMood], ["month", 1, 4]);
     await withMcp(async (use) => { assert.equal(JSON.parse((await use("admin_read", { operation: "progress", household: "Test", person: "Ana", filter: { period: "year" } })).text).buckets.length, 12); assert.ok(!(await use("admin_delete", { operation: "remove_reflection", household: "Test", person: "Ana", date: today, confirmed: true })).bad); });
     const [h] = await run("households");
     assert.deepEqual([h.name, h.people, h.plan.day], ["Test", 1, 1]);

@@ -10,9 +10,9 @@ const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
   ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".wasm": "application/wasm", ".gz": "application/octet-stream", ".txt": "text/plain; charset=utf-8",
 };
-const PAGES: Record<string, string> = { "/": "index.html", "/backoffice": "backoffice.html" };
+export const PAGES: Record<string, string> = { "/": "index.html", "/backoffice": "backoffice.html" };
 /** Nothing from other sites, so health data has nowhere to go. */
-const POLICY = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+export const POLICY = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 /** true if the address was a screen. The rest is for the API. */
 export function sendScreen(folder: string, req: http.IncomingMessage, res: http.ServerResponse): boolean {

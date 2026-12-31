@@ -27,6 +27,20 @@ A link such as `/#key=...` signs in directly. Whoever has the link has the house
 
 The notice that no nutritionist has reviewed the rules stays visible.
 
+## Rewards
+
+A streak, points, levels, three goals a day and 12 stickers, in Today and Progress. The rules are in `engine/rewards.ts`. They reward habits and never the body:
+
+- A meal gives 10 points, a pause 10 and each goal 5. A meal off plan counts the same as one from the menu. Up to four meals a day count.
+- Eating less, weighing in and losing weight give no points, goals or stickers.
+- Anything logged keeps the streak. Every 7 days with something logged earn a saver, up to 2, which covers a missed day by itself.
+- Losing the streak takes no points, levels or stickers. Coming back has its own sticker.
+- After logging that they feel unwell, the person has no goals that day and keeps what they earned. The app does not celebrate then.
+- People in a family are not ranked against each other.
+- They are off for people with an eating disorder, and anyone can hide them on their device.
+
+They are worked out from the logs each time, so unticking a meal takes back what it gave. No professional has reviewed these rules either.
+
 ## On a phone
 
 Start with `HOST=0.0.0.0 npm run demo` (or `backend`). It prints the address to open from the same Wi-Fi. That connection is not encrypted: use it only on a network you trust.
