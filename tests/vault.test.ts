@@ -24,8 +24,10 @@ test("a sealed value opens only with its key, its household and its place", () =
   assert.deepEqual(parseDataKey(key.toString("base64")), key); assert.deepEqual(parseDataKey(key.toString("hex")), key); for (const bad of ["", "short", "a".repeat(44)]) assert.throws(() => parseDataKey(bad));
 });
 
+/** With spaces, so that it can never turn up by chance inside sealed text. A short name such as "Ana" does. */
+const named = <H extends { people: { name: string }[] }>(h: H): H => ({ ...h, people: h.people.map((p) => ({ ...p, name: `${p.name} from before` })) });
 test("a database from before the encryption is upgraded whole, and its folder gets a key", async () => {
-  const folder = tmp(), dir = path.join(folder, "db"), h = crypto.randomUUID(), p = crypto.randomUUID(), plan = crypto.randomUUID(), house = openHousehold("single"), { people, ...settings } = house, { labs: _, logs: __, weighIns: ___, eatenKcal: ____, ...profile } = people[0], day = "2026-12-20";
+  const folder = tmp(), dir = path.join(folder, "db"), h = crypto.randomUUID(), p = crypto.randomUUID(), plan = crypto.randomUUID(), house = named(openHousehold("single")), { people, ...settings } = house, { labs: _, logs: __, weighIns: ___, eatenKcal: ____, ...profile } = people[0], day = "2026-12-20";
   const built = buildPlan(catalog, { ...house, today: day }, { steps: 2000 }), k = "k".repeat(32);
   try {
     const old = await PGlite.create(dir); await old.exec(fs.readFileSync(new URL("./fixtures/before-encryption.sql", import.meta.url), "utf8"));

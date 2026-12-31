@@ -25,6 +25,7 @@ export const RULES: Record<string, { who: "all" | "owner" | "see" | "edit" | "no
   create_plan: { who: "all", admin: "done" }, plan: { who: "all", admin: "no" }, today: { who: "all", admin: "no" },
   purchases: { who: "all", admin: "result" }, mark_purchase: { who: "all", admin: "done" }, spending: { who: "all", admin: "result" }, add_price: { who: "all", admin: "done" }, foods: { who: "all", admin: "result" }, prices: { who: "all", admin: "result" },
   reminders_key: { who: "all", admin: "no" }, save_reminders: { who: "edit", admin: "no" }, remove_reminders: { who: "all", admin: "no" }, test_reminder: { who: "all", admin: "no" },
+  subscription: { who: "all", admin: "result" }, start_trial: { who: "owner", admin: "no" },
   budget: { who: "all", admin: "no" }, set_budget: { who: "all", admin: "done" }, remove_budget: { who: "all", admin: "done" }, add_eating_out: { who: "all", admin: "done" }, remove_eating_out: { who: "all", admin: "done" },
 };
 

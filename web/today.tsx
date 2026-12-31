@@ -10,6 +10,7 @@ import { SpentSheet } from "./budget.tsx";
 import { RewardStrip } from "./rewards.tsx";
 import { RuloCard } from "./reminders.tsx";
 import { FoodIcon, Plate } from "./plate.tsx";
+import { dayLocked, Locked } from "./plans.tsx";
 
 export const mealName = (m: Meal) => ({ breakfast: t("Breakfast", "Desayuno"), lunch: t("Lunch", "Almuerzo"), dinner: t("Dinner", "Cena"), snack: t("Snack", "Colación") })[m];
 const TIMES: [Meal, number][] = [["breakfast", 11], ["lunch", 15.5], ["snack", 18.5], ["dinner", 24]];
@@ -84,12 +85,12 @@ export function Menu({ onRebuild }: { onRebuild: () => void }) {
   useEffect(() => { strip.current?.querySelector<HTMLElement>("[aria-checked=true]")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [at]);
   const s = v.plan.summary.find((y) => y.name === p.profile.name);
   return <><header class="top"><div class="top-in"><div><small>{t(`${day(v.startsOn, { day: "numeric", month: "long" })} to ${day(addDays(v.startsOn, 27), { day: "numeric", month: "long" })}`, `${day(v.startsOn, { day: "numeric", month: "long" })} al ${day(addDays(v.startsOn, 27), { day: "numeric", month: "long" })}`)}</small><h1>{t("The menu", "El menú")}</h1></div></div><People /></header>
-    {!meals.length ? <NoMenu onRebuild={onRebuild} /> : <>
+    {!meals.length && !dayLocked(at) ? <NoMenu onRebuild={onRebuild} /> : <>
       <div class="pad"><Tabs label={t("Week", "Semana")} value={week} onChange={(w) => go((w - 1) * 7 + 1)} options={[1, 2, 3, 4].map((w) => ({ value: w, label: t(`Week ${w}`, `Sem. ${w}`) }))} /></div>
       <div class="days" ref={strip} role="radiogroup" aria-label={t("Day", "Día")}>{Array.from({ length: 7 }, (_, i) => { const d = (week - 1) * 7 + 1 + i, iso = addDays(v.startsOn, d - 1), k = MEALS.filter((m) => isDone(p.id, iso, m)).length; return <button type="button" role="radio" aria-checked={d === at} class={d === v.day ? "is-today" : ""} aria-label={day(iso)} onClick={() => go(d)}><small>{day(iso, { weekday: "short" }).replace(".", "")}</small><b>{+iso.slice(8)}</b><i class={k ? "on" : ""} /></button>; })}</div>
       <section class="pad" onPointerDown={(e) => { start.current = { x: e.clientX, y: e.clientY }; }} onPointerUp={(e) => { const a = start.current; start.current = null; if (a && Math.abs(e.clientX - a.x) > 60 && Math.abs(e.clientX - a.x) > 2 * Math.abs(e.clientY - a.y)) go(at + (e.clientX < a.x ? 1 : -1)); }}>
         <h2 class="date">{day(date)}{at === v.day && <em>{t("today", "hoy")}</em>}</h2>
-        <ul class="board" key={`${at}-${p.id}`} style={{ "--dir": dir } as any}>{meals.map((m, i) => <li style={{ "--i": i } as any}><button type="button" onClick={() => setOpen(m)}><Plate still id={m.dish.recipe} name={m.dish.name.en} foods={m.dish.ingredients} kind={m.dish.kind} /><small>{mealName(m.meal)}</small><b>{x(m.dish.name)}</b><small>{n(m.dish.kcal)} kcal</small>{isDone(p.id, date, m.meal) && <span class="ok"><Icon name="check" size={16} /></span>}</button></li>)}</ul></section>
+        {dayLocked(at) ? <Locked title={t("This day is in the Family plan", "Este día está en el plan Familia")}>{t("The free plan shows today and the next two days.", "El plan gratis muestra hoy y los dos días siguientes.")}</Locked> : <ul class="board" key={`${at}-${p.id}`} style={{ "--dir": dir } as any}>{meals.map((m, i) => <li style={{ "--i": i } as any}><button type="button" onClick={() => setOpen(m)}><Plate still id={m.dish.recipe} name={m.dish.name.en} foods={m.dish.ingredients} kind={m.dish.kind} /><small>{mealName(m.meal)}</small><b>{x(m.dish.name)}</b><small>{n(m.dish.kcal)} kcal</small>{isDone(p.id, date, m.meal) && <span class="ok"><Icon name="check" size={16} /></span>}</button></li>)}</ul>}</section>
       {s && !p.goals.regular && <section class="pad"><h3>{t("On an average day of this menu", "En un día promedio de este menú")}</h3><Average name={p.profile.name} /></section>}</>}
     {open && <DishSheet entry={open} dayNumber={at} date={date} onClose={() => setOpen(null)} />}</>;
 }

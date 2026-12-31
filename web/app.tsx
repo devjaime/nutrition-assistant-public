@@ -8,7 +8,8 @@ import { Menu, Today } from "./today.tsx";
 import { Shopping } from "./shopping.tsx";
 import { ProgressScreen } from "./progress.tsx";
 import { Family } from "./family.tsx";
-import { askWho, Join, WhoAreYou } from "./account.tsx";
+import { askWho, fromGoogle, Join, WhoAreYou } from "./account.tsx";
+import { Privacy } from "./privacy.tsx";
 import { refresh, turnOff } from "./push.ts";
 import { floatPoints, Unlocked } from "./rewards.tsx";
 import { FeelSheet, OffPlanSheet, Pause } from "./feel.tsx";
@@ -28,7 +29,7 @@ function App() {
       history.replaceState(null, "", "/");
       return !isIn() || state.key === token || state.accounts || confirm(t("Open another family on this device? Save the key of the current one first.", "¿Abrir otra familia en este equipo? Guarda antes la llave de la actual.")) ? token : "";
     };
-    document.documentElement.lang = state.lang; void start(link()).then(refresh).catch(() => { /* tried again the next time it opens */ });
+    document.documentElement.lang = state.lang; const news = fromGoogle(); void start(link()).then(news).then(refresh).catch(() => { /* tried again the next time it opens */ });
     const hash = () => { const token = link(); if (token) return void start(token); setTab(tabNow()); setMode(""); scrollTo(0, 0); }, back = () => { if (document.visibilityState === "visible" && isIn() && state.household) void reload(); };
     addEventListener("hashchange", hash); document.addEventListener("visibilitychange", back); return () => { stop(); removeEventListener("hashchange", hash); document.removeEventListener("visibilitychange", back); };
   }, []);
@@ -50,7 +51,7 @@ function App() {
 }
 whenPointsGrow(floatPoints);
 whenLeaving((key) => { void turnOff(key).catch(() => { /* the server forgets the phone when its address stops working */ }); });
-render(<><App /><Notice /></>, document.getElementById("app")!);
+render(<>{location.pathname === "/privacy" ? <Privacy /> : <App />}<Notice /></>, document.getElementById("app")!);
 /** Outside the app, so that a message survives a change of screen. */
 function Notice() { const [, draw] = useState(0); useEffect(() => { return onChange(() => draw((v) => v + 1)); }, []); return <><Toast /><Unlocked /></>; }
 if ("serviceWorker" in navigator && isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => { /* works the same, without the offline copy */ });

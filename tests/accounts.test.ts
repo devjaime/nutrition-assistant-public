@@ -1,10 +1,12 @@
 /** Accounts, who sees what, and that nothing about a family is readable in the database. PGlite, and Postgres with TEST_DATABASE_URL_2 (an empty database). */
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { after, before, describe, test } from "node:test";
 import { openDb, type Db } from "../backend/db.ts";
 import { ACCOUNT_ROUTES, createHttpServer, HOUSEHOLD_ROUTES } from "../backend/http.ts";
 import { noticesFor, RULES } from "../backend/privacy.ts";
+import { createGoogle, type GoogleApp } from "../backend/google.ts";
 import { createReminders } from "../backend/reminders.ts";
 import { DEFAULTS } from "../engine/reminders.ts";
 import { createService } from "../backend/service.ts";
@@ -25,6 +27,15 @@ test("notices about someone hidden are left out, and the others stay whole", () 
   assert.deepEqual(f("Something about Ana here", ["Luis"]), []);
   assert.deepEqual(f("The budget does not cover this menu.", ["Luis"]), ["The budget does not cover this menu."]);
 });
+
+/** Google, made up: `who` is the account the person picks there, and `lie` changes what the answer says. */
+const google = { who: { sub: "g-1", email: "ana@google.example.com" }, lie: {} as object, asked: new Map<string, URLSearchParams>() };
+const APP: GoogleApp = { id: "app-id", secret: "app-secret", site: "https://app.example/", fetch: (async (_url: string, o: { body: URLSearchParams }) => {
+  const b = o.body, q = google.asked.get(b.get("code")!); google.asked.delete(b.get("code")!);
+  if (!q || b.get("client_secret") !== "app-secret" || b.get("redirect_uri") !== q.get("redirect_uri") || createHash("sha256").update(b.get("code_verifier")!).digest("base64url") !== q.get("code_challenge")) return Response.json({ error: "invalid_grant" }, { status: 400 });
+  const token = { iss: "https://accounts.google.com", aud: q.get("client_id"), exp: Date.now() / 1000 + 3600, nonce: q.get("nonce"), email_verified: true, ...google.who, ...google.lie };
+  return Response.json({ id_token: `x.${Buffer.from(JSON.stringify(token)).toString("base64url")}.x` });
+}) as unknown as typeof fetch };
 
 const absent = (x: unknown, what: RegExp) => assert.equal(what.exec(JSON.stringify(x))?.[0], undefined);
 
@@ -134,6 +145,95 @@ for (const [name, open] of bases) describe(name, () => {
     await ok(call(T, "DELETE", "/session")); assert.deepEqual(await left(), ["nico", "rosa"]);
     await ok(call(S, "POST", "/account/password", { password: PASS, newPassword: "another good password" })); assert.deepEqual(await left(), ["nico"]);
     const again = (await ok(call("", "POST", "/session", { email: mail, password: "another good password" }))).session; await ok(on(again, ids.Rosa, "rosa")); await ok(call(again, "POST", "/reminders/off", { endpoint: phone("rosa").endpoint })); assert.deepEqual(await left(), ["nico"]);
+  });
+  describe("signing up and entering with Google", () => {
+    let server2: ReturnType<typeof createHttpServer>, at = "";
+    before(async () => { server2 = createHttpServer(createService(db, { steps: 4000 }), { closed: true, accounts: true, signUp: true, google: APP, contact: "hi@example.com", address: () => address }); await new Promise<void>((ok) => server2.listen(0, "127.0.0.1", ok)); at = `http://127.0.0.1:${(server2.address() as AddressInfo).port}`; });
+    after(() => { server2.closeAllConnections(); server2.close(); });
+    /** A browser: keeps its cookies, and does not follow the way back by itself. */
+    const browser = () => {
+      const jar = new Map<string, string>();
+      const go = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
+        const r = await fetch(at + path, { method, redirect: "manual", headers: { "accept-language": "en", cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; "), ...(body !== undefined && { "content-type": "application/json" }), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
+        for (const c of r.headers.getSetCookie()) { const [, k, v] = /^([^=]+)=([^;]*)/.exec(c)!; assert.match(c, /; HttpOnly; Secure; SameSite=(Lax|Strict)$/); if (v) jar.set(k, v); else jar.delete(k); }
+        return { status: r.status, x: (await r.json()) as any, to: r.headers.get("location") };
+      };
+      /** Goes to Google, picks an account there and comes back. */
+      const toGoogle = async (path = "/google", body: object = {}, change: (q: URLSearchParams) => void = () => {}) => {
+        const r = await go("POST", path, body); assert.equal(r.status, 200, JSON.stringify(r.x));
+        const q = new URL(r.x.url).searchParams, code = `code-${Math.random()}`; google.asked.set(code, q);
+        assert.deepEqual([q.get("redirect_uri"), q.get("scope")], ["https://app.example/google/return", "openid email"]);
+        const back = new URLSearchParams({ state: q.get("state")!, code }); change(back); return (await go("GET", `/google/return?${back}`)).to;
+      };
+      return { jar, go, toGoogle, session: async () => (await go("GET", "/session")).x };
+    };
+    const home = { name: "Los Boldos", settings: { monthlyBudget: 500000 }, agree: true }, someone = () => { address = `10.1.0.${++n}`; google.lie = {}; google.who = { sub: `g-${n}`, email: `person${n}@google.example.com` }; return google.who; };
+
+    test("closed by default, also for Google", async () => {
+      address = `10.2.0.${++n}`;
+      assert.equal((await call("", "POST", "/sign-up", { ...home, email: "new@example.com", password: PASS })).status, 403); assert.equal((await call("", "POST", "/google", {})).status, 404);
+      const s = (await call("", "GET", "/session")).x; assert.deepEqual([s.signUp, s.google], [false, false]);
+    });
+    test("with email and password", async () => {
+      const { email } = someone(), b = browser(), mine = { ...home, email, password: PASS };
+      for (const bad of [{ agree: false }, { agree: undefined }, { password: undefined }, { email: undefined }, { password: "short" }]) assert.equal((await b.go("POST", "/sign-up", { ...mine, ...bad })).status, 400, JSON.stringify(bad));
+      assert.equal((await b.go("POST", "/sign-up", mine, { origin: "https://evil.example" })).status, 403);
+      const count = async () => (await db.q("select count(*)::int as n from households"))[0].n, before = await count(), r = await b.go("POST", "/sign-up", mine);
+      assert.equal(r.status, 201, JSON.stringify(r.x)); assert.match(r.x.recoveryCode, /^(\w{4}-){4}\w{4}$/); assert.equal(r.x.key, undefined);
+      assert.equal((await b.go("GET", "/household")).x.name, "Los Boldos"); assert.deepEqual([(await b.session()).me.role, await count()], ["owner", before + 1]);
+      assert.equal((await browser().go("POST", "/sign-up", mine)).status, 409); assert.equal(await count(), before + 1, "nothing is left of a sign up that fails");
+      assert.equal((await db.q("select agreed_on::text as d from accounts where email_tag = $1", [db.vault.tag(`email:${email}`)]))[0].d.length, 10);
+    });
+    test("with Google: the family, coming back, and what needs confirming", async () => {
+      const who = someone(), b = browser();
+      assert.equal(await b.toGoogle(), "/#new"); assert.deepEqual((await b.session()).identity, { email: who.email, confirmed: false });
+      const r = await b.go("POST", "/sign-up", home); assert.equal(r.status, 201, JSON.stringify(r.x)); assert.equal(r.x.recoveryCode, undefined);
+      const s = await b.session(); assert.deepEqual([s.me.email, s.me.password, s.me.google, s.identity], [who.email, false, true, null]);
+      const c = browser(); assert.equal(await c.toGoogle(), "/#today"); assert.equal((await c.session()).me.id, s.me.id);
+      for (const password of [PASS, "null"]) assert.equal((await c.go("POST", "/session", { email: who.email, password })).status, 401, "it has no password");
+      assert.equal((await c.go("POST", "/accounts/recover", { email: who.email, code: "AAAA-AAAA-AAAA-AAAA-AAAA", password: PASS })).status, 401);
+      // Without a password, Google again before deleting. Another Google account does not do.
+      assert.equal((await c.go("POST", "/household/delete", {})).status, 403); assert.equal((await c.go("POST", "/account/code", {})).status, 403);
+      google.who = { sub: "somebody-else", email: "else@google.example.com" }; assert.equal(await c.toGoogle("/account/google/confirm"), "/#google=other"); assert.equal((await c.go("POST", "/household/delete", {})).status, 403);
+      google.who = who; assert.equal(await c.toGoogle("/account/google/confirm"), "/#google=confirmed"); assert.equal((await c.session()).identity.confirmed, true);
+      const p = await c.go("POST", "/account/password", { newPassword: PASS }); assert.equal(p.status, 200, JSON.stringify(p.x)); assert.ok(p.x.recoveryCode);
+      assert.equal((await c.go("POST", "/household/delete", {})).status, 403, "one confirmation, one use"); assert.equal((await c.go("POST", "/household/delete", { password: PASS })).status, 200);
+      assert.equal(await browser().toGoogle(), "/#new", "deleted is deleted");
+    });
+    test("Google does not open an account just because the email is the same", async () => {
+      const who = someone(), b = browser(); await b.go("POST", "/sign-up", { ...home, email: who.email, password: PASS });
+      assert.equal(await browser().toGoogle(), "/#google=password");
+      assert.equal((await b.go("POST", "/account/google", {})).status, 403); assert.equal((await b.go("POST", "/account/google", { password: "wrong one" })).status, 403);
+      assert.equal(await b.toGoogle("/account/google", { password: PASS }), "/#google=linked");
+      const c = browser(); assert.equal(await c.toGoogle(), "/#today"); assert.equal((await c.session()).me.id, (await b.session()).me.id);
+      const other = browser(); someone(); await other.go("POST", "/sign-up", { ...home, email: google.who.email, password: PASS }); google.who = who; assert.equal(await other.toGoogle("/account/google", { password: PASS }), "/#google=taken");
+      // Someone who knew the password cannot leave their own Google connected.
+      const thief = browser(); await thief.go("POST", "/session", { email: who.email, password: PASS }); await b.go("POST", "/account/google/remove", { password: PASS }); google.who = { sub: "thief", email: "thief@google.example.com" };
+      const r = await thief.go("POST", "/account/google", { password: PASS }), q = new URL(r.x.url).searchParams; google.asked.set("late", q);
+      const { recoveryCode } = (await b.go("POST", "/account/password", { password: PASS, newPassword: "another good password" })).x;
+      assert.equal((await thief.go("GET", `/google/return?state=${q.get("state")}&code=late`)).to, "/#google=again");
+      google.who = who; assert.equal(await b.toGoogle("/account/google", { password: "another good password" }), "/#google=linked");
+      assert.equal((await b.go("POST", "/accounts/recover", { email: who.email, code: recoveryCode, password: PASS })).status, 200); assert.equal((await b.session()).me.google, false, "recovering disconnects it");
+      assert.equal(await browser().toGoogle(), "/#google=password");
+    });
+    test("an invitation can be used with Google", async () => {
+      const { S, ids, h } = await family(), token = (await ok(call(S, "POST", "/invitations", { person: ids.Hugo }), 201)).x.token; const who = someone(), b = browser();
+      assert.equal(await b.toGoogle("/google", { token }), `/#invite=${token}`);
+      assert.equal((await b.go("POST", "/accounts", { token })).status, 400, "their permission is still needed");
+      assert.equal((await b.go("POST", "/accounts", { token, consent: true })).status, 201);
+      const { me } = await b.session(); assert.deepEqual([me.role, me.person, me.email], ["member", ids.Hugo, who.email]); assert.equal((await b.go("GET", "/household")).x.id, h.id);
+    });
+    test("a way back that was not asked for, or an answer that is not right, opens nothing", async () => {
+      someone(); const b = browser();
+      assert.equal(await b.toGoogle("/google", {}, (q) => q.set("state", "a".repeat(43))), "/#google=again"); assert.equal(await b.toGoogle("/google", {}, (q) => { q.delete("code"); q.set("error", "access_denied"); }), "/#google=again");
+      const r = await b.go("POST", "/google", {}), q = new URL(r.x.url).searchParams; google.asked.set("theirs", q);
+      assert.equal((await browser().go("GET", `/google/return?state=${q.get("state")}&code=theirs`)).to, "/#google=again", "another browser");
+      assert.equal((await b.go("GET", `/google/return?state=${q.get("state")}&code=unknown`)).to, "/#google=failed");
+      for (const lie of [{ aud: "another-app" }, { iss: "https://evil.example" }, { exp: 1 }, { nonce: "x" }, { sub: "" }, { email_verified: false }]) { google.lie = lie; assert.equal(await b.toGoogle(), "/#google=failed", JSON.stringify(lie)); }
+      assert.equal(b.jar.size, 0); assert.equal((await b.session()).identity, null);
+      b.jar.set("__Host-identity", Buffer.from("v1.made.up").toString("base64url")); assert.equal((await b.go("POST", "/sign-up", home)).status, 400);
+      const g = createGoogle(db.vault, APP), { flow } = g.start({ purpose: "enter" }, "es"); b.jar.set("__Host-identity", flow); assert.equal((await b.go("POST", "/sign-up", home)).status, 400, "a cookie does not pass for another");
+    });
   });
   test("one family does not reach another", async () => {
     const a = await family(), b = await family();

@@ -44,6 +44,7 @@ The backend creates its own local database in `local-data/`. Nothing else needs 
 - [CLI and MCP server](docs/tools.md), including administration
 - [Backend and API](docs/backend.md), including what the backoffice reads
 - [Accounts, privacy, encryption and backups](docs/security.md)
+- [Free and Family plans](docs/plans.md)
 - [Online: Vercel and Neon](docs/deploy.md)
 - [Price and recipe collection](docs/data.md)
 - [Ideas](docs/ideas.md) for later

@@ -181,10 +181,10 @@ export function createService(db: Db, o: Options = {}) {
   const s = {
     houseOf, peopleOf, personOf,
     db, today, catalogNow,
-    async createHousehold(x: z.input<typeof Inputs.household>) {
+    async createHousehold(x: z.input<typeof Inputs.household>, q: Query = db.q) {
       const key = crypto.randomBytes(24).toString("base64url");
       const id = crypto.randomUUID(), dataKey = db.vault.newKey(id);
-      await db.q("insert into households (id, key_hash, data_key, data, lang) values ($1, $2, $3, $4, $5)", [id, hash(key), dataKey, db.vault.box(id, dataKey).seal({ name: x.name, settings: x.settings, pantry: null }, `households:${id}`), x.lang ?? "es"]);
+      await q("insert into households (id, key_hash, data_key, data, lang) values ($1, $2, $3, $4, $5)", [id, hash(key), dataKey, db.vault.box(id, dataKey).seal({ name: x.name, settings: x.settings, pantry: null }, `households:${id}`), x.lang ?? "es"]);
       return { id, key };
     },
     async authenticate(key: string): Promise<{ id: string; lang: Lang }> {

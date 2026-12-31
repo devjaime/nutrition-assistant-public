@@ -4,7 +4,7 @@ Every flow of the app, the backoffice, the CLI and the MCP server, step by step,
 
 | Who | Journeys |
 |---|---|
-| Family, on a phone | [1. First menu](#1-from-nothing-to-the-first-menu) · [2. Blood tests](#2-blood-tests) · [3. A day](#3-a-day-with-the-menu) · [4. Shopping](#4-weekly-shopping) · [5. Feeling unwell or eating something else](#5-feeling-unwell-or-eating-something-else) · [6. Pause](#6-a-one-minute-pause) · [7. Progress](#7-progress-and-sharing) · [8. Changes and a new menu](#8-something-changes-and-the-menu-is-rebuilt) · [9. Data and access](#9-data-and-access) · [15. Rewards](#15-rewards) · [17. Eating out](#17-eating-out-or-ordering-in) · [18. Budget](#18-a-budget-that-changes) · [19. Accounts](#19-an-account-for-each-person) · [20. Reminders](#20-reminders-from-rulo) |
+| Family, on a phone | [1. First menu](#1-from-nothing-to-the-first-menu) · [2. Blood tests](#2-blood-tests) · [3. A day](#3-a-day-with-the-menu) · [4. Shopping](#4-weekly-shopping) · [5. Feeling unwell or eating something else](#5-feeling-unwell-or-eating-something-else) · [6. Pause](#6-a-one-minute-pause) · [7. Progress](#7-progress-and-sharing) · [8. Changes and a new menu](#8-something-changes-and-the-menu-is-rebuilt) · [9. Data and access](#9-data-and-access) · [15. Rewards](#15-rewards) · [17. Eating out](#17-eating-out-or-ordering-in) · [18. Budget](#18-a-budget-that-changes) · [19. Accounts](#19-an-account-for-each-person) · [20. Reminders](#20-reminders-from-rulo) · [22. Signing up](#22-signing-up-without-an-invitation) · [23. Plans](#23-the-free-plan-and-the-family-plan) |
 | Whoever runs it | [10. Backoffice](#10-looking-at-the-backoffice) · [11. Administration](#11-changing-something-with-the-cli-or-mcp) · [12. Prices](#12-keeping-prices-up-to-date) · [16. Online trial](#16-putting-a-trial-online) · [21. Backups](#21-backups-and-restoring) |
 | Whoever tests the engine | [13. CLI on files](#13-trying-a-household-in-the-terminal) · [14. MCP](#14-asking-claude) |
 
@@ -546,7 +546,7 @@ flowchart TD
   S -->|my family too| Y[The family looks, and only the person changes it]
 ```
 
-- There is no email service: people hand over the links themselves.
+- There is no email service: people hand over the links themselves. A site can also open sign-up or let people enter with Google ([journey 22](#22-signing-up-without-an-invitation)).
 - Everyone in the household always sees names, menus with portions, and what each person cannot eat. It is needed to cook.
 - Whoever manages the family can invite, cancel a link and let someone else manage it too. That does not let them see private health data.
 - The backoffice shows no health data. Whoever runs the site keeps the encryption key and could technically read it; the app says so before asking for permission.
@@ -619,3 +619,64 @@ sequenceDiagram
 - Backups are off until the two values are added in GitHub.
 - Losing the data key means losing the data and the backups. Nobody can recover them.
 - Up to a day of changes can be lost. The steps are in [security.md](security.md#backups).
+
+## 22. Signing up without an invitation
+
+**Who:** anyone of 18 or older, where the site opened sign-up. It is off by default. **Ends with:** a new household and its first account.
+
+```mermaid
+flowchart TD
+  W[Welcome: Start with my family] --> N[Family name, budget and kitchen]
+  N --> A{How will they enter?}
+  A -->|email and password| E[Types them]
+  A -->|Google, where it is set up| G[Google confirms the email]
+  E --> C[Says they are 18 or older and accepts how the data is used]
+  G --> C
+  C --> H[(The household and its first account)]
+  H -->|with a password| R[Recovery code, shown once]
+  H -->|with Google| P[Each person of the family]
+  R --> P
+  P --> M[First menu]
+```
+
+Entering with Google later:
+
+```mermaid
+flowchart TD
+  B[Continue with Google] --> Q{What does the app know?}
+  Q -->|that Google account is connected| IN[Enters]
+  Q -->|the same email, with a password| PW[Enters with the password and connects Google in My account]
+  Q -->|nothing, and sign-up is open| NEW[Makes a new household]
+  Q -->|nothing, and sign-up is closed| INV[Needs an invitation]
+```
+
+- Google only gives the email. It does not get anything about the family, and no Google token is kept.
+- An email typed by hand is not checked, because there is no email service.
+- Who only uses Google has no password or recovery code. They confirm with Google again before deleting something, and can create a password.
+- At most 30 households can be made in 24 hours. The page `/privacy` says what is kept and who to write to.
+
+The administrator turns each part on with the variables in [security.md](security.md#open-sign-up-and-google).
+
+## 23. The free plan and the Family plan
+
+**Who:** whoever manages the family, where the online site turned the plans on. They are off by default and nobody is charged. **Ends with:** knowing what is included, and trying the rest for 30 days.
+
+```mermaid
+flowchart TD
+  H[The household] --> F[Free plan: 2 people, three days of menu, one supermarket]
+  F --> X[Something outside the free plan]
+  X --> S[The app says what the Family plan adds]
+  S --> T{Trial already used?}
+  T -->|no| P[30 days of the Family plan, without a card]
+  T -->|yes| K[Stays on the free plan: it cannot be bought yet]
+  P -->|ends by itself| F
+  AD[The administration gives the plan: give_plan] --> FA[Family plan, with or without an end]
+  FA -->|its date, or end_plan| F
+```
+
+- **Always free:** allergies, health notices, blood tests, goals, what each person logs, reminders, rewards, and downloading or deleting the data.
+- Going back to the free plan deletes nothing. People over the limit stay, with their menu.
+- A change in health data always allows a new menu.
+- On your own computer everything is included.
+
+What each plan has is in [plans.md](plans.md).

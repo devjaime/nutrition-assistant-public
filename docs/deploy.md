@@ -8,7 +8,7 @@ The screens are files on Vercel and the backend is one Vercel function in São P
 
 `npm run build:online` writes `.vercel/output`. Only the screens in `static/` can be downloaded. The function, with the engine and the store prices inside, is private: a household sees only the products in its own list.
 
-- Nobody can create a household from the app. The administration creates it and hands over a link that opens its first account.
+- Nobody can create a household from the app, unless you open sign-up ([security.md](security.md#open-sign-up-and-google)). The administration creates it and hands over a link that opens its first account.
 - `/backoffice` opens for anyone, but shows nothing without the admin key.
 - A household can build 12 menus in 24 hours.
 - Search engines are asked not to index the site.

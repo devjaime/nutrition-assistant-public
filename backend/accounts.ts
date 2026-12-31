@@ -1,23 +1,28 @@
 /**
- * Accounts with email and password. There is no email service: links are handed over by whoever manages the family, and each account has a
- * recovery code. Passwords, codes, links and sessions are kept only as hashes; the email is sealed.
+ * Accounts with email and password, or with Google (google.ts). There is no email service: links are handed over by whoever manages the family,
+ * nobody checks that an email typed by hand belongs to who types it, and each password has a recovery code. Passwords, codes, links and
+ * sessions are kept only as hashes; the email is sealed.
  */
 import crypto from "node:crypto";
 import { z } from "zod";
 import { T } from "../engine/i18n.ts";
 import type { Db, Query } from "./db.ts";
+import type { Ask, Identity } from "./google.ts";
 import type { Viewer } from "./privacy.ts";
-import { ApiError, hash, type Service } from "./service.ts";
+import { ApiError, hash, Inputs, type Service } from "./service.ts";
 
 const email = z.string().trim().toLowerCase().max(200).pipe(z.email()), password = z.string().min(1).max(200), token = z.string().trim().min(20).max(100), newPassword = z.string().min(12).max(200), sharing = z.enum(["private", "household"]);
 export const AccountInputs = {
   signIn: z.strictObject({ email, password }),
   link: z.strictObject({ token }),
-  join: z.strictObject({ token, email, password: newPassword, consent: z.boolean().optional(), sharing: sharing.optional() }),
+  join: z.strictObject({ token, email: email.optional(), password: newPassword.optional(), consent: z.boolean().optional(), sharing: sharing.optional() }),
+  /** Without email and password, the account is of who Google said a moment ago. */
+  signUp: Inputs.household.extend({ email: email.optional(), password: newPassword.optional(), agree: z.literal(true) }),
+  google: z.strictObject({ token: token.optional() }),
   recover: z.strictObject({ email, code: z.string().max(60), password: newPassword }),
   reset: z.strictObject({ token, password: newPassword }),
-  changePassword: z.strictObject({ password, newPassword }),
-  confirm: z.strictObject({ password }),
+  changePassword: z.strictObject({ password: password.optional(), newPassword }),
+  confirm: z.strictObject({ password: password.optional() }),
   invite: z.strictObject({ person: z.uuid() }),
   me: z.strictObject({ person: z.uuid() }),
   sharing: z.strictObject({ sharing }),
@@ -38,6 +43,9 @@ const SESSION_DAYS = 30, SESSION_MAX_DAYS = 180, LINK_DAYS = 7;
 export const LIVE = `s.used_at > now() - interval '${SESSION_DAYS} days' and s.created_at > now() - interval '${SESSION_MAX_DAYS} days'`;
 /** Someone's reminders stay only on their own phones once they have an account. */
 const onlyOwnPhones = (q: Query, person: string, account: string) => q("delete from push_devices where person_id = $1 and (session_hash is null or session_hash not in (select token_hash from sessions where account_id = $2))", [person, account]);
+
+/** Households that can be made in a day by people who sign up on their own, so that nobody fills the database. */
+const NEW_A_DAY = 30;
 
 export function createAccounts(db: Db, s: Service) {
   /** At most `max` attempts in 15 minutes for the same address or email. */
@@ -61,14 +69,30 @@ export function createAccounts(db: Db, s: Service) {
     const [x] = await q(`insert into invitations (token_hash, household_id, person_id, account_id, expires_at) values ($1, $2, $3, $4, now() + interval '${LINK_DAYS} days') returning expires_at`, [hash(t), household, to.person ?? null, to.account ?? null]);
     return { token: t, expiresAt: new Date(x.expires_at).toISOString() };
   };
-  async function confirmPassword(v: Viewer, text: string) {
+  /** The password again, or Google again a moment ago, before something that matters. */
+  async function confirm(v: Viewer, text: string | undefined, who: Identity | null) {
+    if (text === undefined) { if (who?.account === v.account) return; throw new ApiError(403, T("First confirm that it is you.", "Primero confirma que eres tú.")); }
     await limit("confirm", v.account, 10);
     const [x] = await db.q("select password from accounts where id = $1", [v.account]);
-    if (!x || !(await matches(text, x.password))) throw new ApiError(403, T("That password is not right.", "Esa clave no es correcta."));
+    if (!x?.password || !(await matches(text, x.password))) throw new ApiError(403, T("That password is not right.", "Esa clave no es correcta."));
   }
-  /** Changes the password, closes every session and gives a new recovery code. */
-  async function renew(q: Query, account: string, text: string) {
-    const code = newCode(); await q("update accounts set password = $2, recovery_hash = $3 where id = $1", [account, await protect(text), hash(cleanCode(code))]);
+  const taken = () => new ApiError(409, T("There is already an account with that email. Use another one.", "Ya hay una cuenta con ese correo. Usa otro."));
+  /** How a new account will enter: with email and password, or as who Google said. The slow part, before the transaction. */
+  async function door(x: { email?: string; password?: string }, who: Identity | null) {
+    if (x.email && x.password) { goodPassword(x.password, x.email); const code = newCode(); return { email: x.email, password: await protect(x.password), recovery: hash(cleanCode(code)), google: null, code }; }
+    if (x.email || x.password || !who?.sub || !who.email) throw new ApiError(400, T("Write your email and a password, or continue with Google again.", "Escribe tu correo y una clave, o continúa con Google otra vez."));
+    return { email: who.email, password: null, recovery: null, google: db.vault.tag(`google:${who.sub}`), code: undefined };
+  }
+  async function create(q: Query, d: Awaited<ReturnType<typeof door>>, o: { household: string; person?: string; role: Viewer["role"]; agreedOn?: string }) {
+    const id = crypto.randomUUID();
+    const [made] = await q(`insert into accounts (id, household_id, person_id, role, email_tag, email, password, recovery_hash, google_tag, agreed_on) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) on conflict do nothing returning id`,
+      [id, o.household, o.person ?? null, o.role, db.vault.tag(`email:${d.email}`), db.vault.seal(d.email, `accounts:${id}`), d.password, d.recovery, d.google, o.agreedOn ?? null]);
+    if (!made) throw taken();
+    return id;
+  }
+  /** Changes the password, closes every session and gives a new recovery code. After losing the password it also disconnects Google, in case someone else connected theirs. */
+  async function renew(q: Query, account: string, text: string, keepGoogle = false) {
+    const code = newCode(); await q("update accounts set password = $2, recovery_hash = $3, google_tag = case when $4::boolean then google_tag end where id = $1", [account, await protect(text), hash(cleanCode(code)), keepGoogle]);
     await q("delete from sessions where account_id = $1", [account]); await q("delete from invitations where account_id = $1", [account]);
     return { session: await open(q, account), recoveryCode: code };
   }
@@ -98,29 +122,53 @@ export function createAccounts(db: Db, s: Service) {
       const { name } = await s.houseOf(db.q, h.id);
       return i ? { kind: "person" as const, household: name, person: (await s.personOf(db.q, h.id, i.person_id)).name } : { kind: "household" as const, household: name };
     },
-    async join(x: z.infer<typeof AccountInputs.join>) {
-      goodPassword(x.password, x.email);
-      const id = crypto.randomUUID(), code = newCode(), saved = await protect(x.password);
+    async join(x: z.infer<typeof AccountInputs.join>, who: Identity | null) {
+      const d = await door(x, who);
       return db.tx(async (q) => {
         const [i] = await q("delete from invitations where token_hash = $1 and expires_at > now() and person_id is not null returning household_id, person_id", [hash(x.token)]);
         // The key opens one account and stops working.
         const [h] = i ? [{ id: i.household_id }] : await q("update households set key_hash = $2 where key_hash = $1 returning id", [hash(x.token), hash(newToken())]);
         if (!h) throw badLink();
-        if (await byEmail(q, x.email)) throw new ApiError(409, T("There is already an account with that email. Use another one.", "Ya hay una cuenta con ese correo. Usa otro."));
         if (i) {
           if (!x.consent) throw new ApiError(400, T("To keep your health data we need your permission.", "Para guardar tus datos de salud necesitamos tu permiso."));
           const p = await s.personOf(q, h.id, i.person_id); // from here on, the permission is their own
           await q("update people set data = $2, sharing = $3 where id = $1", [p.id, p.box.seal({ profile: p.profile, consent: { grantedBy: p.name, isGuardian: false, own: true, date: s.today() } }, `people:${p.id}`), x.sharing ?? "private"]);
         }
-        await q("insert into accounts (id, household_id, person_id, role, email_tag, email, password, recovery_hash) values ($1, $2, $3, $4, $5, $6, $7, $8)", [id, h.id, i?.person_id ?? null, i ? "member" : "owner", db.vault.tag(`email:${x.email}`), db.vault.seal(x.email, `accounts:${id}`), saved, hash(cleanCode(code))]);
+        const id = await create(q, d, { household: h.id, person: i?.person_id, role: i ? "member" : "owner" });
         if (i) await onlyOwnPhones(q, i.person_id, id);
-        return { session: await open(q, id), recoveryCode: code, household: h.id as string };
+        return { session: await open(q, id), recoveryCode: d.code, household: h.id as string };
       });
+    },
+    /** Someone new makes their household and its first account, without a link. Only where the site is open to it. */
+    async signUp({ email, password, agree: _, ...x }: z.infer<typeof AccountInputs.signUp>, who: Identity | null) {
+      if ((await db.q("select count(*)::int as n from accounts where agreed_on is not null and created_at > now() - interval '1 day'"))[0].n >= NEW_A_DAY) throw new ApiError(429, T("Many families joined today. Try again tomorrow.", "Hoy entraron muchas familias. Prueba de nuevo mañana."));
+      const d = await door({ email, password }, who);
+      return db.tx(async (q) => {
+        const h = await s.createHousehold(x, q); // its key is not handed over: nobody knows it
+        return { session: await open(q, await create(q, d, { household: h.id, role: "owner", agreedOn: s.today() })), recoveryCode: d.code, household: h.id };
+      });
+    },
+    /** What to do with who comes back from Google: a session, an identity that waits for the person, or where the app has to say something. */
+    async google(ask: Ask, who: { sub: string; email: string }, signUp: boolean): Promise<{ session?: string; identity?: Identity; to: string }> {
+      const tag = db.vault.tag(`google:${who.sub}`), [known] = await db.q("select id from accounts where google_tag = $1", [tag]);
+      // Changing the password closes the sessions, so whoever was thrown out cannot finish connecting their own Google.
+      if (ask.purpose !== "enter" && !(await db.q("select 1 from sessions where token_hash = $1 and account_id = $2", [ask.session, ask.account])).length) return { to: "google=again" };
+      if (ask.purpose === "confirm") return known?.id === ask.account ? { identity: { account: ask.account }, to: "google=confirmed" } : { to: "google=other" };
+      if (ask.purpose === "link") {
+        if (known) return { to: known.id === ask.account ? "google=linked" : "google=taken" };
+        const [x] = await db.q("update accounts set google_tag = $2 where id = $1 and google_tag is null returning id", [ask.account, tag]);
+        return { to: x ? "google=linked" : "google=failed" };
+      }
+      if (known) return ask.token ? { to: "google=taken" } : { session: await open(db.q, known.id), to: "today" };
+      // An email typed by hand was never checked, so Google saying the same one does not open that account.
+      if (await byEmail(db.q, who.email)) return { to: "google=password" };
+      if (ask.token) return { identity: who, to: `invite=${ask.token}` };
+      return signUp ? { identity: who, to: "new" } : { to: "google=closed" };
     },
     async recover(x: z.infer<typeof AccountInputs.recover>) {
       await limit("recover", x.email, 10); goodPassword(x.password, x.email);
       const f = await byEmail(db.q, x.email);
-      if (!f || !crypto.timingSafeEqual(Buffer.from(f.recovery_hash), Buffer.from(hash(cleanCode(x.code))))) throw new ApiError(401, T("The email or the recovery code is not right.", "El correo o el código de recuperación no son correctos."));
+      if (!f?.recovery_hash || !crypto.timingSafeEqual(Buffer.from(f.recovery_hash), Buffer.from(hash(cleanCode(x.code))))) throw new ApiError(401, T("The email or the recovery code is not right.", "El correo o el código de recuperación no son correctos."));
       return db.tx((q) => renew(q, f.id, x.password));
     },
     reset: (x: z.infer<typeof AccountInputs.reset>) => db.tx(async (q) => {
@@ -132,8 +180,8 @@ export function createAccounts(db: Db, s: Service) {
 
     /** The account that is open. */
     async me(v: Viewer) {
-      const [x] = await db.q("select a.email, a.created_at::text as created, p.sharing from accounts a left join people p on p.id = a.person_id where a.id = $1", [v.account]);
-      return { id: v.account, role: v.role, person: v.person, sharing: (x.sharing ?? null) as "private" | "household" | null, email: db.vault.open(x.email, `accounts:${v.account}`) as string, createdAt: x.created as string };
+      const [x] = await db.q("select a.email, a.created_at::text as created, a.password is not null as password, a.google_tag is not null as google, p.sharing from accounts a left join people p on p.id = a.person_id where a.id = $1", [v.account]);
+      return { id: v.account, role: v.role, person: v.person, sharing: (x.sharing ?? null) as "private" | "household" | null, email: db.vault.open(x.email, `accounts:${v.account}`) as string, password: x.password as boolean, google: x.google as boolean, createdAt: x.created as string };
     },
     /** Who can enter, and who has a link waiting. Never their emails. */
     async list(household: string) {
@@ -141,14 +189,20 @@ export function createAccounts(db: Db, s: Service) {
       const invited = await db.q("select person_id as person, expires_at from invitations where household_id = $1 and person_id is not null and expires_at > now()", [household]);
       return { accounts: accounts as { id: string; person: string | null; role: Viewer["role"]; since: string }[], invited: invited.map((x) => ({ person: x.person as string, expiresAt: new Date(x.expires_at).toISOString() })) };
     },
-    async changePassword(v: Viewer, x: z.infer<typeof AccountInputs.changePassword>) {
-      await confirmPassword(v, x.password); goodPassword(x.newPassword, (await a.me(v)).email);
-      return db.tx((q) => renew(q, v.account, x.newPassword));
+    async changePassword(v: Viewer, x: z.infer<typeof AccountInputs.changePassword>, who: Identity | null) {
+      await confirm(v, x.password, who); goodPassword(x.newPassword, (await a.me(v)).email);
+      return db.tx((q) => renew(q, v.account, x.newPassword, true));
     },
-    async newCode(v: Viewer, x: z.infer<typeof AccountInputs.confirm>) {
-      await confirmPassword(v, x.password); const code = newCode();
-      await db.q("update accounts set recovery_hash = $2 where id = $1", [v.account, hash(cleanCode(code))]);
+    async newCode(v: Viewer, x: z.infer<typeof AccountInputs.confirm>, who: Identity | null) {
+      await confirm(v, x.password, who); const code = newCode();
+      if (!(await db.q("update accounts set recovery_hash = $2 where id = $1 and password is not null returning id", [v.account, hash(cleanCode(code))])).length) throw new ApiError(409, T("First create a password.", "Primero crea una clave."));
       return { recoveryCode: code };
+    },
+    /** Asks for the password before connecting a Google account, which from then on also opens this one. */
+    async mayLink(v: Viewer, x: z.infer<typeof AccountInputs.confirm>) { await confirm(v, x.password, null); },
+    async unlinkGoogle(v: Viewer, x: z.infer<typeof AccountInputs.confirm>) {
+      await confirm(v, x.password, null);
+      await db.q("update accounts set google_tag = null where id = $1 and password is not null", [v.account]); return { ok: true };
     },
     invite: (v: Viewer, x: z.infer<typeof AccountInputs.invite>) => db.tx(async (q) => {
       const p = await s.personOf(q, v.household, x.person);
@@ -178,8 +232,8 @@ export function createAccounts(db: Db, s: Service) {
       if (x.role === "member") await q("delete from push_devices d using sessions s, accounts a where s.token_hash = d.session_hash and a.id = s.account_id and a.id = $1 and d.person_id is distinct from a.person_id", [id]); return { ok: true };
     }),
     /** Deletes the account, the person and everything about them. */
-    async remove(v: Viewer, x: z.infer<typeof AccountInputs.confirm>) {
-      await confirmPassword(v, x.password);
+    async remove(v: Viewer, x: z.infer<typeof AccountInputs.confirm>, who: Identity | null) {
+      await confirm(v, x.password, who);
       return db.tx(async (q) => {
         await s.houseOf(q, v.household, true);
         const others = await q("select role from accounts where household_id = $1 and id <> $2", [v.household, v.account]);
@@ -189,9 +243,9 @@ export function createAccounts(db: Db, s: Service) {
         await q("delete from accounts where id = $1", [v.account]); return { ok: true };
       });
     },
-    async removeHousehold(v: Viewer, x: z.infer<typeof AccountInputs.confirm>) {
+    async removeHousehold(v: Viewer, x: z.infer<typeof AccountInputs.confirm>, who: Identity | null) {
       if (v.role !== "owner") throw new ApiError(403, T("Only who manages the family can do this.", "Solo quien administra la familia puede hacer esto."));
-      await confirmPassword(v, x.password); return s.deleteHousehold(v.household);
+      await confirm(v, x.password, who); return s.deleteHousehold(v.household);
     },
     /** For who lost both the password and the code. Only the administration makes this link. */
     async resetLink(household: string, account: string) {

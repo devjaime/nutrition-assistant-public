@@ -10,6 +10,7 @@ import { mealName, People } from "./today.tsx";
 import { RewardStrip } from "./rewards.tsx";
 import { ShareSheet } from "./share.tsx";
 import { WeighSheet } from "./feel.tsx";
+import { limits, Locked } from "./plans.tsx";
 
 const label = (b: Bucket, p: Period, short = false) => (b.meal ? mealName(b.meal) : p === "year" ? day(b.from, short ? { month: "narrow" } : { month: "long", year: "numeric" }) : day(b.from, short ? (p === "week" ? { weekday: "narrow" } : { day: "numeric" }) : { weekday: "long", day: "numeric", month: "long" }));
 function Bars({ p }: { p: Progress }) {
@@ -38,14 +39,15 @@ export function ProgressScreen() {
 }
 function Own({ m }: { m: Member }) {
   const own = canEdit(m), [period, setPeriod] = useState<Period>("week"), [p, setP] = useState<Progress | null>(null), [h, setH] = useState<HistoryData | null>(null), [share, setShare] = useState(false), [weigh, setWeigh] = useState(false), [again, setAgain] = useState(0);
-  useEffect(() => { let on = true; Promise.all([read<Progress>(`/people/${m.id}/progress?period=${period}`), read<HistoryData>(`/people/${m.id}/history`)]).then(([a, b]) => { if (on) { setP(a); setH(b); } }, (e) => on && failed(e)); return () => { on = false; }; }, [m.id, period, again, state.plan?.mealsDone.length]);
+  const locked = limits()?.longProgress === false && (period === "month" || period === "year");
+  useEffect(() => { if (locked) return; let on = true; Promise.all([read<Progress>(`/people/${m.id}/progress?period=${period}`), read<HistoryData>(`/people/${m.id}/history`)]).then(([a, b]) => { if (on) { setP(a); setH(b); } }, (e) => on && failed(e)); return () => { on = false; }; }, [m.id, period, again, state.plan?.mealsDone.length, locked]);
   const remove = async (path: string) => { try { await call("DELETE", `/people/${m.id}${path}`); await reload(); setAgain(again + 1); toast(T("Deleted.", "Borrado.")); } catch (e) { failed(e); } };
   const noWeight = m.profile.age < 18 || !!m.profile.conditions?.includes("eating_disorder");
   const diary = [...(h?.reflections ?? []).map((r) => ({ date: r.date, r, l: null })), ...(h?.logs ?? []).map((l) => ({ date: l.date, r: null, l }))].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 20);
   return <><header class="top"><div class="top-in"><div><small>{t("Your own pace", "A tu ritmo")}</small><h1>{t("Progress", "Progreso")}</h1></div>{own && p && p.activeDays > 0 && <Button kind="lime" icon="share" onClick={() => setShare(true)}>{t("Share", "Compartir")}</Button>}</div><People /></header>
     <RewardStrip />
     <div class="pad stack"><OnlyLooking name={m.profile.name} /><Tabs label={t("Period", "Período")} value={period} onChange={setPeriod} options={[{ value: "day", label: t("Day", "Día") }, { value: "week", label: t("Week", "Semana") }, { value: "month", label: t("Month", "Mes") }, { value: "year", label: t("Year", "Año") }]} />
-      {!p ? <div class="skeleton"><i /><i /><i /></div> : <div class="stack enter" key={period + m.id}><p class="message">{x(p.message)}</p>
+      {locked ? <Locked title={t("Month and year are in the Family plan", "El mes y el año están en el plan Familia")}>{t("What you log is kept, and you will see it all if you change plans.", "Lo que registras se guarda, y lo verás completo si cambias de plan.")}</Locked> : !p ? <div class="skeleton"><i /><i /><i /></div> : <div class="stack enter" key={period + m.id}><p class="message">{x(p.message)}</p>
         <div class="facts"><div><strong><Count to={p.mealsDone} show={(v) => n(Math.round(v))} /></strong>{p.mealsPlanned > p.mealsDone ? t(`of ${n(p.mealsPlanned)} meals`, `de ${n(p.mealsPlanned)} comidas`) : t("meals done", "comidas hechas")}</div><div><strong><Count to={p.streak} show={(v) => n(Math.round(v))} /></strong>{p.streak === 1 ? t("day in a row", "día seguido") : t("days in a row", "días seguidos")}</div>{p.averageMood !== null && <div><strong><Face mood={Math.round(p.averageMood)} /></strong>{moodName(p.averageMood).toLowerCase()}</div>}</div>
         <Bars p={p} />{p.weight && p.weight.points.length > 1 && <Weight w={p.weight} target={m.goals.firstTargetKg} />}</div>}
       {!noWeight && own && <Button wide kind="soft" icon="scale" onClick={() => setWeigh(true)}>{t("Write down my weight", "Anotar mi peso")}</Button>}

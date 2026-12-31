@@ -5,6 +5,7 @@ import { WEEKDAYS } from "../engine/budget.ts";
 import { T } from "../engine/i18n.ts";
 import type { Meal } from "../engine/types.ts";
 import { call, clp, day, failed, n, read, reload, state, t, toast } from "./state.ts";
+import { Locked } from "./plans.tsx";
 import { Button, Choice, Count, Field, Icon, MoneyField, Note, Sheet, Stepper } from "./ui.tsx";
 
 export interface BudgetData {
@@ -34,12 +35,12 @@ function MonthSheet({ data, month, onClose, onSaved }: { data: BudgetData; month
 }
 export function BudgetSheet({ onClose }: { onClose: () => void }) {
   const [data, load] = useBudget(), [open, setOpen] = useState("");
-  const now = data?.months.find((m) => m.month === data.month), s = now?.spent, part = (v: number) => `${Math.min(100, (v / now!.amount) * 100)}%`, past = data?.months.filter((m) => m.month < data.month && m.spent!.total > 0) ?? [];
-  return <Sheet title={t("Budget", "Presupuesto")} onClose={onClose}>{!data || !now || !s ? <Waiting /> : <div class="stack">
-    <div class={s.left < 0 ? "cost over" : "cost"}><small>{s.left < 0 ? t(`Over in ${monthName(now.month)}`, `De más en ${monthName(now.month).toLowerCase()}`) : t(`Left in ${monthName(now.month)}`, `Queda en ${monthName(now.month).toLowerCase()}`)}</small><strong><Count to={Math.abs(s.left)} show={(v) => clp(v)} /></strong><small>{t(`of ${clp(now.amount)}`, `de ${clp(now.amount)}`)}</small></div>
+  const now = data?.months.find((m) => m.month === data.month), s = now?.spent, part = (v: number) => `${Math.min(100, (v / now!.amount) * 100)}%`, past = data?.months.filter((m) => m.month < data.month && (m.spent?.total ?? 0) > 0) ?? [];
+  return <Sheet title={t("Budget", "Presupuesto")} onClose={onClose}>{!data || !now ? <Waiting /> : <div class="stack">
+    {!s ? <Locked title={t("Follow what you spend with the Family plan", "Sigan el gasto con el plan Familia")}>{t("The menu keeps to your budget in both plans.", "El menú respeta su presupuesto en los dos planes.")}</Locked> : <><div class={s.left < 0 ? "cost over" : "cost"}><small>{s.left < 0 ? t(`Over in ${monthName(now.month)}`, `De más en ${monthName(now.month).toLowerCase()}`) : t(`Left in ${monthName(now.month)}`, `Queda en ${monthName(now.month).toLowerCase()}`)}</small><strong><Count to={Math.abs(s.left)} show={(v) => clp(v)} /></strong><small>{t(`of ${clp(now.amount)}`, `de ${clp(now.amount)}`)}</small></div>
     <div class="split" aria-hidden="true"><i style={{ width: part(s.groceries) }} /><i class="out" style={{ width: part(s.eatingOut) }} /></div>
     <ul class="split-key"><li><i />{t("Supermarket", "Supermercado")}<b>{clp(s.groceries)}</b></li><li><i class="out" />{t("Meals out and delivery", "Salidas y pedidos")}<b>{clp(s.eatingOut)}</b></li></ul>
-    <p class="fine">{t("It counts what you ticked in Shopping and the meals out you wrote down.", "Cuenta lo que marcaste en Compras y las salidas que anotaste.")}</p>
+    <p class="fine">{t("It counts what you ticked in Shopping and the meals out you wrote down.", "Cuenta lo que marcaste en Compras y las salidas que anotaste.")}</p></>}
     <h3>{t("Coming months", "Próximos meses")}</h3>
     <ul class="lines">{data.months.filter((m) => m.month >= data.month).map((m) => <li><button type="button" class="line-item" onClick={() => setOpen(m.month)}><span><b>{monthName(m.month)}</b>{m.once ? <small>{t("Only this month", "Solo este mes")}</small> : data.changes.some((c) => c.month === m.month) && <small>{t("From here on", "Desde aquí en adelante")}</small>}</span><b class="amount">{clp(m.amount)}</b><Icon name="pen" size={18} /></button></li>)}</ul>
     {past.length > 0 && <><h3>{t("Months that went by", "Meses anteriores")}</h3><ul class="lines">{past.map((m) => <li class="saved"><span><b>{monthName(m.month)}</b><small>{m.spent!.left < 0 ? t(`${clp(-m.spent!.left)} over`, `${clp(-m.spent!.left)} de más`) : t(`${clp(m.spent!.left)} left over`, `Sobraron ${clp(m.spent!.left)}`)}</small></span><b class="amount">{clp(m.spent!.total)}</b></li>)}</ul></>}</div>}

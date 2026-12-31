@@ -126,6 +126,13 @@ create table if not exists invitations (
   expires_at timestamptz not null,
   check ((person_id is null) <> (account_id is null))
 );
+-- The plan of each household. Without a row, or without a kind, it is on the free one. No payment data is kept here.
+create table if not exists subscriptions (
+  household_id uuid primary key references households on delete cascade,
+  kind text check (kind in ('trial', 'gift')), until date, -- empty until = without an end
+  trial_used boolean not null default false,
+  created_at timestamptz not null default now(), changed_at timestamptz not null default now()
+);
 -- To limit attempts. The bucket is a tag of the address or the email, never the address itself.
 create table if not exists attempts (bucket text not null, at timestamptz not null default now());
 create index if not exists attempts_bucket on attempts (bucket, at);
@@ -149,3 +156,8 @@ create table if not exists push_sent (
 );
 -- Keys the app makes for itself, such as the pair that signs notifications.
 create table if not exists app_keys (name text primary key, value jsonb not null); -- sealed, as a JSON string
+-- Entering with Google: a tag of that account's id. Someone who only uses Google has no password or recovery code.
+alter table accounts add column if not exists google_tag text unique;
+alter table accounts alter column password drop not null, alter column recovery_hash drop not null;
+-- When someone who made their own household accepted the privacy notice.
+alter table accounts add column if not exists agreed_on date;

@@ -8,7 +8,7 @@ import type { Db, Query } from "./db.ts";
 import type { Vault } from "./vault.ts";
 
 /** In the order they are put back. Sessions, links, attempts and phones with reminders are left out: a restored database starts with everyone signed out. */
-export const TABLES = ["meta", "households", "people", "accounts", "labs", "logs", "weigh_ins", "meals_done", "reflections", "prices", "plans", "purchases", "eating_out", "catalog_changes", "store_prices", "price_syncs", "activity", "app_keys"] as const;
+export const TABLES = ["meta", "households", "people", "accounts", "subscriptions", "labs", "logs", "weigh_ins", "meals_done", "reflections", "prices", "plans", "purchases", "eating_out", "catalog_changes", "store_prices", "price_syncs", "activity", "app_keys"] as const;
 export const LEFT_OUT = ["sessions", "invitations", "attempts", "push_devices", "push_sent"];
 type Tables = Record<string, object[]>;
 const MAGIC = "NABK1";

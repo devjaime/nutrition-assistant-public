@@ -53,6 +53,8 @@ Everything is administered from here; the [backoffice](screens.md) only shows it
 ./assistant admin budget --household family
 ./assistant admin set_budget --household family --month 2027-03 --data '{"amount":750000,"once":true}'
 ./assistant admin add_eating_out --household family --data '{"kind":"out","cost":42000}'
+./assistant admin subscription --household family              # which plan it has
+./assistant admin give_plan --household family --data '{"until":"2027-06-30"}'
 ./assistant admin sync_prices                                  # check the stores now
 ./assistant admin prices                                       # when each one was last checked, and what changed
 ./assistant admin products --food rice

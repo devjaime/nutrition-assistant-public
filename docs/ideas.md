@@ -41,13 +41,7 @@ flowchart LR
 
 ## Free and paid
 
-A possible split, to be tested with real families. Health notices, allergies and data deletion should always be free.
-
-| Free | Paid |
-|---|---|
-| One household, weekly menu, shopping list | The whole month, several stores compared |
-| Blood tests by hand | Reading reports and receipts from photos |
-| Progress by week | Month and year, and the summary for the doctor |
+The two plans are built and off, see [plans.md](plans.md). What is missing is charging, and testing the split with real families.
 
 ## Fewer surprises for whoever runs it
 

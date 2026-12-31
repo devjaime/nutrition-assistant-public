@@ -15,7 +15,7 @@ export const Icon = ({ name, size = 22 }: { name: IconName; size?: number }) => 
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-interface ButtonProps { children: ComponentChildren; onClick?: () => unknown; kind?: "main" | "soft" | "plain" | "danger" | "lime"; disabled?: boolean; icon?: IconName; wide?: boolean; type?: "button" | "submit" }
+interface ButtonProps { children: ComponentChildren; onClick?: () => unknown; kind?: "main" | "soft" | "plain" | "danger" | "lime" | "google"; disabled?: boolean; icon?: IconName; wide?: boolean; type?: "button" | "submit" }
 /** Shows it is working while `onClick` runs, and does not let it run twice. */
 export function Button({ children, onClick, kind = "main", disabled, icon, wide, type = "button" }: ButtonProps) {
   const [busy, setBusy] = useState(false), alive = useRef(true);

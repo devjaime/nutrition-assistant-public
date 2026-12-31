@@ -15,6 +15,7 @@ Data stays in `local-data/`, which git ignores. It is Postgres running inside th
 | `PORT`, `HOST` | Address. By default 4600 and 127.0.0.1. `HOST=0.0.0.0` lets a phone on the same Wi-Fi open it |
 | `NUTRITION_DATA_KEY` | Encrypts health data. Needed with `DATABASE_URL`; otherwise one is created in `local-data/data-key` |
 | `NUTRITION_ADMIN_KEY` | Admin key. Without it, one is created in `local-data/admin-key` |
+| `NUTRITION_PLANS` | `on` turns on the limits of the free [plan](plans.md), only in the online version. Without it, everything is included |
 | `NUTRITION_DATA` | Another folder for the local data |
 | `NUTRITION_CATALOG` | Another folder with foods, prices and recipes. By default `local-data/catalog/` if it exists, see [data.md](data.md) |
 
@@ -62,6 +63,7 @@ They need `Authorization: Bearer <household key>`, except `POST /households` and
 | GET `/prices` | When each store's prices were last checked, and how that check went |
 | POST `/prices` | Own price, for example from a Lider receipt |
 | GET `/foods` | Food ids and names |
+| GET `/subscription`, POST `/subscription/trial` | Which [plan](plans.md) the household has, and start its trial |
 | GET `/reminders/key` | Public key a browser needs to turn on notifications |
 | PUT `/people/{id}/reminders` | Turns them on for a phone, with its times, or changes them |
 | POST `/reminders/off`, `/reminders/test` | Forgets a phone, or sends it a test, one a minute |
@@ -82,6 +84,7 @@ They need `Authorization: Bearer <admin key>`. The CLI and the MCP server use th
 | GET `/admin/prices` | The last check of each store and the prices that changed |
 | POST `/admin/prices/check` | Starts a check now. `?store=jumbo` checks one store |
 | POST `/admin/households` | Creates a household |
+| PUT, DELETE `/admin/households/{id}/subscription` | Give the Family plan without charge, or end it |
 | POST `/admin/households/{id}/key` | New key; the old one stops working |
 | any `/admin/households/{id}/...` | Any household route on that household: `/plan`, `/people`, `/purchases/1`, `/data`... |
 
@@ -107,6 +110,9 @@ With `accounts` (the online function, or `npm run demo -- --accounts`) the same 
 | GET, POST, DELETE `/session` | Who is in, sign in, sign out. In a local backend GET says `accounts: false` |
 | POST `/link` | What a link is for, before using it |
 | POST `/accounts` | Creates an account with a link. Returns the recovery code once |
+| POST `/sign-up` | Where it is open: a household and its first account, in one step |
+| POST `/google`, GET `/google/return` | The address of Google to enter, and the way back, which always ends in the app |
+| POST `/account/google`, `/account/google/confirm`, `/account/google/remove` | Connects Google, confirms with it who the person is, disconnects it |
 | POST `/accounts/recover`, `/accounts/reset` | New password, with the code or with a link |
 | GET `/accounts` | Who has an account and who has a link waiting |
 | POST `/account/password`, `/account/code`, `/account/delete` | Changes the password, gives a new code, deletes the account. They ask for the password |
