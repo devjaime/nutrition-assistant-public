@@ -80,3 +80,22 @@ create table if not exists activity (
   actor text not null check (actor in ('household', 'admin')),
   action text not null, household_id uuid, target text
 );
+-- What the family actually paid when eating out or ordering.
+create table if not exists eating_out (
+  id uuid primary key default gen_random_uuid(),
+  household_id uuid not null references households on delete cascade,
+  date date not null, kind text not null check (kind in ('out', 'delivery')), cost integer not null, place text,
+  created_at timestamptz not null default now()
+);
+-- The last price each store showed for a product, from the daily check. Without a price, the store no longer has it.
+create table if not exists store_prices (
+  product_id text primary key, store text not null, price integer, previous_price integer, available boolean not null,
+  checked_at timestamptz not null, changed_at timestamptz
+);
+create table if not exists price_syncs (
+  id bigint generated always as identity primary key, store text not null,
+  started_at timestamptz not null, finished_at timestamptz,
+  status text not null check (status in ('running', 'done', 'blocked', 'failed')),
+  checked integer not null default 0, changed integer not null default 0, missing integer not null default 0, unclear integer not null default 0,
+  detail text
+);

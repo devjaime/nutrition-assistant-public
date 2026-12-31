@@ -10,7 +10,7 @@ npm run backend      # http://127.0.0.1:4600 with your own data
 | Address | What it is | Key |
 |---|---|---|
 | `/` | The app, for a phone | The household key. Creating a family in the app gives it one |
-| `/backoffice` | Households, menus, spending, catalog and activity | The admin key, in `local-data/admin-key` (`demo` in the demo) |
+| `/backoffice` | Households, menus, spending, catalog, daily prices and activity | The admin key, in `local-data/admin-key` (`demo` in the demo) |
 
 A link such as `/#key=...` signs in directly. Whoever has the link has the household, so treat it as a password.
 
@@ -20,10 +20,12 @@ A link such as `/#key=...` signs in directly. Whoever has the link has the house
 2. **Each person**: body, activity and goal, conditions and medication, allergies, tastes, and consent.
 3. **Blood tests**: a PDF, a photo or by hand. The file is read on the device and is never uploaded. The person has to confirm every value before it is saved.
 4. **Menu**: 28 days with cost, notices, recipes and goals.
-5. **Shopping**: weekly list by store, ticked with the price paid, and prices from a receipt typed by hand.
+5. **Shopping**: weekly list by store, ticked with the price paid, and prices from a receipt typed by hand. It shows when each store was last checked, prices that moved since the menu was built, and which ones are examples.
 6. **Feelings and meals off plan**: serious symptoms lead to an emergency number, never to a menu change. Feeling unwell or hungry never makes the menu smaller.
 7. **Reflection**: a breathing pause, one question and a mood.
 8. **Progress**: day, week, month and year, with a picture to share. The picture never includes conditions, tests, symptoms or diary text, and weight only if the person turns it on.
+9. **Budget**, inside Family: what is left this month, and the budget of the coming ones.
+10. **Eating out and ordering in**, inside Family: weekend meals to set money aside for, how much each could cost, and what was really paid.
 
 The notice that no nutritionist has reviewed the rules stays visible.
 

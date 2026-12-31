@@ -9,9 +9,9 @@ import type { Meal } from "../engine/types.ts";
 export type Profile = Omit<Person, "labs" | "logs" | "weighIns" | "eatenKcal">;
 export interface Member { id: string; profile: Profile; consent: { grantedBy: string; isGuardian: boolean; date: string }; weightKg: number; goals: Goals }
 export type HouseholdSettings = Omit<Settings, "people" | "today" | "pantry" | "ownPrices">;
-export interface HouseholdData { id: string; name: string; lang: Lang; settings: HouseholdSettings; today: string; people: Member[]; atHome: Record<string, { grams: number; weeks: number }>; menuOutdated: boolean }
+export interface HouseholdData { id: string; name: string; lang: Lang; settings: HouseholdSettings; today: string; budget: { month: string; amount: number }; people: Member[]; atHome: Record<string, { grams: number; weeks: number }>; menuOutdated: boolean }
 export interface PlanData { id: string; startsOn: string; day: number; mealsDone: { personId: string; date: string; meal: Meal }[]; plan: Plan }
-export interface Line { food: string; name: Text; product: string; store: string; url: string; packages: number; grams: number; cost: number; done: boolean; actualPrice: number | null }
+export interface Line { food: string; name: Text; product: string; store: string; url: string; packages: number; grams: number; cost: number; done: boolean; actualPrice: number | null; currentCost: number; priceDate: string | null; sample?: boolean }
 export interface List { week: number; total: number; lines: Line[] }
 export interface HistoryData {
   weighIns: { date: string; kg: number }[]; labs: { test: LabTest; value: number; date: string }[]; meals: { date: string; meal: Meal }[];

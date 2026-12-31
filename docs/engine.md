@@ -69,6 +69,14 @@ Sources: [medication that lowers blood sugar, MedlinePlus (Spanish)](https://med
 - Weekly variety: up to 4 main dishes with legumes (2 on a regular diet, 7 without meat), at least 5 with meat, chicken or fish (7 on a regular diet), up to 3 breakfasts on the same base, and main dishes that do not repeat. These are tendencies, not limits: a small budget meets fewer of them. The amounts are our choice, to be reviewed.
 - If the budget is not enough, the plan says so and shows how much is missing. It is the cheapest plan found, not proof that no other exists.
 
+## Budget over time and family meals
+
+- `monthlyBudget` is the usual budget. `budgetChanges` changes it from a month on, or for one month with `once`. A menu that crosses two months uses the average of its 28 days.
+- `familyMeals` sets aside money to eat out (`out`) or order in (`delivery`): day of the week, lunch or dinner, 1 to 4 times every 4 weeks, and the total for the family each time. Nobody gets a dish cooked at home for that meal, its cost comes out of the budget first, and the rest of the menu is chosen with what is left.
+- The plan says how much each of those meals could cost on average without going over the budget. If they do not fit, it says so.
+- What people eat there is unknown. It counts as 40% of each person's energy for the day with a typical restaurant split, always marked as estimated. That share is our choice, to be reviewed. With insulin, the plan says not to use the estimate for doses.
+- Many meals out can make someone miss a goal, such as carbohydrates with diabetes. The plan names the goal; it does not remove the meal.
+
 ## Restaurant food
 
 Rappi and Uber Eats prices are not read. [Uber's terms](https://www.uber.com/legal/terms/cl) forbid extracting data with programs, and its [official API](https://developer.uber.com/docs/consumer-delivery/introduction) needs approval. The API Rappi publishes is for merchants. So the family saves the dishes it already knows, with their price. If only the calories are known, the other nutrients are estimated and the dish is not offered to anyone with a health condition.

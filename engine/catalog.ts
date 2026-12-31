@@ -32,3 +32,22 @@ export function withChanges(base: Catalog, changes: CatalogChange[]): Catalog {
     recipes: [...recipes.values()].filter((r) => Object.keys(r.ingredients).every((i) => foods.has(i))),
   };
 }
+
+/** The last price a store showed for a product. */
+export interface StorePrice { id: string; price: number | null; available: boolean; checkedAt: string }
+/**
+ * Puts the prices of the daily check over the catalog, unless the catalog is newer. A product the store no longer has
+ * is dropped only when there is another one for the same food: an old price is better than leaving a dish without one.
+ */
+export function withStorePrices(c: Catalog, prices: StorePrice[]): Catalog {
+  if (!prices.length) return c;
+  const now = new Map(prices.map((p) => [p.id, p])), gone = new Set<Product>();
+  const products = c.products.map((p) => {
+    const x = p.id ? now.get(p.id) : undefined;
+    if (!x || x.checkedAt.slice(0, 10) < p.capturedAt.slice(0, 10)) return p;
+    if (!x.available || !x.price) { gone.add(p); return p; }
+    return { ...p, price: x.price, capturedAt: x.checkedAt };
+  });
+  const covered = new Set(products.filter((p) => !gone.has(p)).map((p) => p.food));
+  return { ...c, products: products.filter((p) => !gone.has(p) || !covered.has(p.food)) };
+}

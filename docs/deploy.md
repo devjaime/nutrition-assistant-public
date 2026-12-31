@@ -33,6 +33,8 @@ DATABASE_URL=... npm run example:online     # one made-up family; prints its key
 NUTRITION_BACKEND=https://the-site NUTRITION_ADMIN_KEY=... ./assistant admin overview
 ```
 
+**Prices.** The function stops after each answer, so it cannot make the ten minute daily check. A computer can do it: `DATABASE_URL=... npm run backend` checks the stores once a day and saves the prices in the online database. Until then the app says that prices were not checked yet.
+
 Run the first one from a clean clone. A lost household key cannot be read again: `POST /admin/households/{id}/key` makes a new one.
 
 Deploy from GitHub or a clean clone, never from a folder with real households in it.

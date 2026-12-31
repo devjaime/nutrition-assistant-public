@@ -127,7 +127,7 @@ export function nutritionPenalty(week: Card[][], m: Goals, portions?: Portion[])
   if (m.carbsMax) c += 45 * excess((n.carbs * 4) / n.kcal, m.carbsMax);
   if (m.carbsPerMealG) {
     // Set by a professional: every meal of every day counts, not the average.
-    for (const p of ps) MEALS.forEach((k, i) => { const g = m.carbsPerMealG![k]; if (g !== undefined) c += Math.max(0, Math.abs(p.carbs[i] - g) - 5) / 40; });
+    ps.forEach((p, d) => MEALS.forEach((k, i) => { const g = m.carbsPerMealG![k]; if (g !== undefined && !week[d][i].recipe.order?.family) c += Math.max(0, Math.abs(p.carbs[i] - g) - 5) / 40; }));
   } else if (m.evenCarbs) c += Math.max(0, deviation - 6) / 10;
   return c;
 }
@@ -160,6 +160,8 @@ function varietyPenalty(s: Card[][], previousWeek: Card[][] | null, regular: boo
 export interface MonthOptions {
   budget: number; seed: number; cooking: CookingMode; pantry: Pantry;
   readyMealsPerWeek: number; ordersPerWeek: number; steps?: number;
+  /** Meals already decided, one recipe per person. The search does not change them. */
+  fixed?: { day: number; meal: number; recipes: Recipe[] }[];
 }
 export interface MenuPerson { person: Person; goals: Goals }
 
@@ -185,6 +187,8 @@ export function chooseMonth(catalog: Catalog, products: Product[], eaters: MenuP
   const P = eaters.length, W = WEEKS;
 
   const month: Month = lists.map((l) => Array.from({ length: DAYS }, () => l.map((x) => draw(x))));
+  const locked = new Set<number>();
+  for (const { day, meal, recipes } of o.fixed ?? []) { locked.add(day * 4 + meal); recipes.forEach((x, p) => { month[p][day][meal] = toCard(catalog, x, index); }); }
 
   // Grams per food and week, and cost of each food over the month.
   const options = ids.map((i) => products.filter((p) => p.food === i));
@@ -207,7 +211,7 @@ export function chooseMonth(catalog: Catalog, products: Product[], eaters: MenuP
   recost(all);
 
   const misfit = eaters.map(({ person }) => new Map(usable.map((f) => [f, mismatch(catalog, f, person.tastes)])));
-  const tasteScore = (p: number, w: number) => { let c = 0; for (const d of weekOf(p, w)) d.forEach((f, m) => (c += (m === 1 || m === 2 ? 0.6 : 0.3) * misfit[p].get(f)!)); return c; };
+  const tasteScore = (p: number, w: number) => { let c = 0; for (const d of weekOf(p, w)) d.forEach((f, m) => (c += (m === 1 || m === 2 ? 0.6 : 0.3) * (misfit[p].get(f) ?? 0))); return c; };
   // A favorite asks to appear on some days of the week, not in every dish. If that person cannot eat it, it does not count.
   const favorites = eaters.map(({ person }, p) => (person.favorites ?? []).map((t) => { const f = findFavorite(catalog, t); return { ...f, recipes: new Set([...f.recipes].filter((id) => lists[p].some((l) => l.some((x) => x.recipe.id === id)))) }; }).filter((f) => f.recipes.size));
   const favoritesScore = (p: number, w: number) => { let c = 0; for (const f of favorites[p]) c += Math.max(0, f.timesPerWeek - weekOf(p, w).filter((d) => d.some((x) => f.recipes.has(x.recipe.id))).length); return 0.7 * Math.min(1, 8 / favorites[p].length) * c; };
@@ -223,7 +227,7 @@ export function chooseMonth(catalog: Catalog, products: Product[], eaters: MenuP
         const seen = new Set<string>();
         for (let p = 0; p < P; p++) {
           const x = month[p][d][m].recipe;
-          if (x.order) hasOrder = true; else if (x.ready) hasReady = true;
+          if (x.order) hasOrder ||= !x.order.family; else if (x.ready) hasReady = true;
           if (!x.order) seen.add(x.id);
         }
         if (seen.size > 1) c += (m === 1 || m === 2 ? 1 : 0.4) * EXTRA_DISH[o.cooking] * (seen.size - 1);
@@ -246,6 +250,7 @@ export function chooseMonth(catalog: Catalog, products: Product[], eaters: MenuP
   for (let i = 0; i < steps; i++) {
     const T = 1.6 * (1 - i / steps) ** 2 + 0.004;
     const d = Math.floor(r() * DAYS), m = Math.floor(r() * 4), w = Math.floor(d / 7), roll = r(), who = Math.floor(r() * P);
+    if (locked.has(d * 4 + m)) continue;
     // Changes one person's dish, copies someone else's, or gives the same one to everyone who can eat it.
     let next: Card, affected = [who];
     if (P > 1 && roll < 0.35) { next = draw(lists[who][m]); affected = eaters.map((_, p) => p).filter((p) => allowedSets[p][m].has(next)); }

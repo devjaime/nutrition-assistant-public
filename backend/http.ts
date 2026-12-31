@@ -12,13 +12,14 @@ import { localize, parseLang, T, TextError, type Lang } from "../engine/i18n.ts"
 import { issues } from "../tools/schema.ts";
 import { AdminInputs, createAdmin, type Admin, type AdminFilter } from "./admin.ts";
 import { sendScreen } from "./screens.ts";
+import { createPriceSync, SITES, type PriceSync } from "./prices.ts";
 import { ApiError, Inputs, type Service } from "./service.ts";
 
 const gzip = promisify(zlib.gzip);
 
 interface Args { household: string; p: string[]; body: any; filter: AdminFilter }
 /** `name` is what gets written in the activity log. */
-interface Route { name: string; method: string; path: string; run: (s: Service, a: Args, admin: Admin) => unknown; body?: ZodType; status?: number }
+interface Route { name: string; method: string; path: string; run: (s: Service, a: Args, admin: Admin, prices: PriceSync) => unknown; body?: ZodType; status?: number }
 const week = (x: string) => { if (!/^[1-4]$/.test(x)) throw new ApiError(404, T("The week goes from 1 to 4.", "La semana va de 1 a 4.")); return +x; };
 
 export const HOUSEHOLD_ROUTES: Route[] = [
@@ -47,6 +48,12 @@ export const HOUSEHOLD_ROUTES: Route[] = [
   { name: "spending", method: "GET", path: "/spending", run: (s, a) => s.spending(a.household) },
   { name: "add_price", method: "POST", path: "/prices", run: (s, a) => s.savePrice(a.household, a.body), body: Inputs.price, status: 201 },
   { name: "foods", method: "GET", path: "/foods", run: (s) => s.foods() },
+  { name: "budget", method: "GET", path: "/budget", run: (s, a) => s.budget(a.household) },
+  { name: "set_budget", method: "PUT", path: "/budget/:x", run: (s, a) => s.setBudget(a.household, a.p[0], a.body), body: Inputs.budget },
+  { name: "remove_budget", method: "DELETE", path: "/budget/:x", run: (s, a) => s.removeBudget(a.household, a.p[0]) },
+  { name: "add_eating_out", method: "POST", path: "/eating-out", run: (s, a) => s.addEatingOut(a.household, a.body), body: Inputs.eatingOut, status: 201 },
+  { name: "remove_eating_out", method: "DELETE", path: "/eating-out/:x", run: (s, a) => s.removeEatingOut(a.household, a.p[0]) },
+  { name: "prices", method: "GET", path: "/prices", run: async (_s, _a, _ad, pr) => ({ stores: await pr.status() }) },
 ];
 
 const kinds: [CatalogKind, string][] = [["food", "foods"], ["product", "products"], ["recipe", "recipes"]];
@@ -66,6 +73,11 @@ export const ADMIN_ROUTES: Route[] = [
     { name: `remove_${kind}`, method: "DELETE", path: `/${path}/:x`, run: (_s, a, ad) => ad.remove(kind, a.p[0]) },
     { name: `restore_${kind}`, method: "POST", path: `/${path}/:x/restore`, run: (_s, a, ad) => ad.restore(kind, a.p[0]) },
   ]),
+  { name: "all_prices", method: "GET", path: "/prices", run: async (_s, _a, _ad, pr) => ({ stores: await pr.status(), changes: await pr.changes() }) },
+  { name: "sync_prices", method: "POST", path: "/prices/check", status: 202, run: (_s, a, _ad, pr) => {
+    if (a.filter.store && !SITES[a.filter.store]) throw new ApiError(400, T("Only jumbo and santaisabel can be checked. Lider's prices come from receipts.", "Solo se pueden consultar jumbo y santaisabel. Los precios de Lider vienen de las boletas."));
+    return { started: pr.start(a.filter.store ? [a.filter.store] : undefined) };
+  } },
   { name: "new_key", method: "POST", path: "/households/:x/key", run: async (s, a) => { await s.household(a.household); return s.newKey(a.household); } },
 ];
 
@@ -97,7 +109,7 @@ const UUID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 type Wanted = Lang | "all";
 const wanted = (url: URL, req: http.IncomingMessage): Wanted | undefined => (url.searchParams.get("lang") === "all" ? "all" : parseLang(url.searchParams.get("lang")) ?? parseLang(req.headers["accept-language"]));
 
-async function handle(s: Service, admin: Admin, { adminKey, closed }: HttpOptions, req: http.IncomingMessage, use: (l: Lang) => void): Promise<[number, unknown]> {
+async function handle(s: Service, admin: Admin, prices: PriceSync, { adminKey, closed, checksPrices = true }: HttpOptions, req: http.IncomingMessage, use: (l: Lang) => void): Promise<[number, unknown]> {
   const url = new URL(req.url ?? "/", "http://x"), method = req.method ?? "GET", key = /^Bearer (\S+)$/.exec(req.headers.authorization ?? "")?.[1] ?? "";
   if (method === "GET" && url.pathname === "/health") return [200, { ok: true }];
   if (method === "POST" && url.pathname === "/households") {
@@ -118,21 +130,22 @@ async function handle(s: Service, admin: Admin, { adminKey, closed }: HttpOption
     found = match(HOUSEHOLD_ROUTES, method, url.pathname);
   }
   const { route, p } = found, body = route.body && validBody(route.body, await readBody(req));
-  const result: any = await route.run(s, { household, p, body, filter: Object.fromEntries(url.searchParams) }, admin);
+  if (route.name === "sync_prices" && !checksPrices) throw new ApiError(409, T("This site cannot check prices. Run the backend on a computer with this database, see docs/deploy.md.", "Este sitio no puede consultar precios. Corre el backend en un computador con esta base de datos, ver docs/deploy.md."));
+  const result: any = await route.run(s, { household, p, body, filter: Object.fromEntries(url.searchParams) }, admin, prices);
   if (method !== "GET") await admin.record(actor, route.name, household || result?.id && route.name === "create_household" && result.id || null, p.at(-1) ?? null);
   return [route.status ?? 200, result];
 }
 
-export interface HttpOptions { adminKey?: string; screens?: string; /** Only the administration can create households. */ closed?: boolean }
+export interface HttpOptions { adminKey?: string; screens?: string; /** Only the administration can create households. */ closed?: boolean; prices?: PriceSync; /** False where nothing keeps running after an answer, so a ten minute check would be cut off. */ checksPrices?: boolean }
 export const createHttpServer = (s: Service, o: HttpOptions = {}): http.Server => http.createServer(createHandler(s, o));
 export function createHandler(s: Service, o: HttpOptions = {}): (req: http.IncomingMessage, res: http.ServerResponse) => Promise<void> {
-  const admin = createAdmin(s.db, s);
+  const admin = createAdmin(s.db, s), prices = o.prices ?? createPriceSync(s.db, s);
   return async (req, res) => {
     if (o.screens && sendScreen(o.screens, req, res)) return;
     let status = 500, body: unknown = { error: T("Something failed on the server.", "Algo falló en el servidor.") }, lang: Wanted = "en";
     const asked = (() => { try { return wanted(new URL(req.url ?? "/", "http://x"), req); } catch { return undefined; } })();
     if (asked) lang = asked;
-    try { [status, body] = await handle(s, admin, o, req, (l) => { lang = asked ?? l; }); } catch (e) {
+    try { [status, body] = await handle(s, admin, prices, o, req, (l) => { lang = asked ?? l; }); } catch (e) {
       if (e instanceof ApiError) { status = e.status; body = { error: e.text }; }
       else if (e instanceof TextError) { status = 422; body = { error: e.text }; }
       else console.error(req.method, req.url?.split("?")[0], e instanceof Error ? e.message : "unknown error"); // no household data

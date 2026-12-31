@@ -1,5 +1,6 @@
 /** Administration: what the CLI, the MCP server and the backoffice need beyond a single household. */
 import { z } from "zod";
+import { budgetOfMonth } from "../engine/budget.ts";
 import type { CatalogKind } from "../engine/catalog.ts";
 import { T } from "../engine/i18n.ts";
 import type { Catalog, Food, Product, Recipe } from "../engine/types.ts";
@@ -57,10 +58,10 @@ export function createAdmin(db: Db, s: Service) {
       };
     },
     async households() {
-      const rows = await db.q(`select h.id, h.name, h.lang, h.settings->'monthlyBudget' as budget, h.created_at::text as created, (select count(*)::int from people p where p.household_id = h.id) as people,
+      const rows = await db.q(`select h.id, h.name, h.lang, h.settings, h.created_at::text as created, (select count(*)::int from people p where p.household_id = h.id) as people,
         (select max(at)::text from activity x where x.household_id = h.id) as last from households h order by h.created_at, h.id`);
       const plans = new Map((await currentPlans()).map((p) => [p.household_id, planRow(p)]));
-      return rows.map((h) => { const p = plans.get(h.id); return { id: h.id, name: h.name, lang: h.lang, people: h.people, monthlyBudget: h.budget, plan: p ? { startsOn: p.startsOn, day: p.day, monthlyCost: p.monthlyCost, affordable: p.affordable } : null, createdAt: h.created, lastActivity: h.last }; });
+      return rows.map((h) => { const p = plans.get(h.id); return { id: h.id, name: h.name, lang: h.lang, people: h.people, monthlyBudget: budgetOfMonth(h.settings, s.today().slice(0, 7)), plan: p ? { startsOn: p.startsOn, day: p.day, monthlyCost: p.monthlyCost, affordable: p.affordable } : null, createdAt: h.created, lastActivity: h.last }; });
     },
     plans: async () => (await currentPlans()).map(planRow),
     /** Actual spending against the estimate, per household, for the current plans. */
@@ -86,7 +87,7 @@ export function createAdmin(db: Db, s: Service) {
     async products(f: AdminFilter) {
       const c = await s.catalogNow(db.q), ch = await changed(db.q, "product");
       return c.products.filter((p) => (!f.food || p.food === f.food) && (!f.store || p.store === f.store) && has(f.q, p.id!, p.name, p.food))
-        .slice(0, limit(f, 500)).map((p) => ({ id: p.id, name: p.name, food: p.food, store: p.store, grams: p.grams, price: p.price, pricePerKg: Math.round((p.price / p.grams) * 1000), capturedAt: p.capturedAt.slice(0, 10), changed: ch.has(p.id!) }));
+        .slice(0, limit(f, 500)).map((p) => ({ id: p.id, name: p.name, food: p.food, store: p.store, grams: p.grams, price: p.price, pricePerKg: Math.round((p.price / p.grams) * 1000), capturedAt: p.capturedAt.slice(0, 10), changed: ch.has(p.id!), ...(p.sample && { sample: true }) }));
     },
     async recipes(f: AdminFilter) {
       const c = await s.catalogNow(db.q), ch = await changed(db.q, "recipe");
@@ -105,11 +106,13 @@ export function createAdmin(db: Db, s: Service) {
       if (!id.safeParse(key).success || (kind === "recipe" && key.endsWith("_lf"))) throw new ApiError(400, T("That id does not work. Use letters, numbers, hyphens or underscores.", "Ese id no sirve. Usa letras, números o guiones."));
       const c = await s.catalogNow(q), old = find(c, kind, key) as any, merged: any = { ...(old ?? {}), ...x };
       if (kind === "product" && (!merged.capturedAt || "price" in x && !("capturedAt" in x))) merged.capturedAt = s.today();
+      if ("price" in x && !("sample" in x)) delete merged.sample; // a price someone writes is no longer an example
       const { id: _, lactoseFree: __, ...fields } = merged, r = FULL[kind].safeParse(fields);
       if (!r.success) { const list = r.error.issues.map((i) => i.path.join(".") || "*").join(", "); throw new ApiError(400, T(`These fields are missing or not valid: ${list}.`, `Estos campos faltan o no son válidos: ${list}.`)); }
       const data: any = { id: key, ...(kind === "product" && { url: "" }), ...r.data }, unknown = (kind === "recipe" ? Object.keys(data.ingredients) : kind === "product" ? [data.food] : []).filter((i: string) => !c.foods[i]);
       if (unknown.length) throw new ApiError(400, T(`I do not know these foods: ${unknown.join(", ")}.`, `No conozco estos alimentos: ${unknown.join(", ")}.`));
       await q("insert into catalog_changes (kind, id, data) values ($1, $2, $3::jsonb) on conflict (kind, id) do update set data = excluded.data, updated_at = now()", [kind, key, JSON.stringify(data)]);
+      if (kind === "product") await q("delete from store_prices where product_id = $1", [key]); // what was just written counts until the next check
       return data;
     }),
     /** Takes an entry out of the app. `restore` brings back the ones that came with it. */

@@ -3,7 +3,7 @@ import type { Text } from "./i18n.ts";
 import type { AtHome } from "./pantry.ts";
 import type { Catalog, Product } from "./types.ts";
 
-export interface PurchaseLine { food: string; name: Text; product: string; store: string; url: string; packages: number; grams: number; cost: number }
+export interface PurchaseLine { food: string; name: Text; product: string; store: string; url: string; packages: number; grams: number; cost: number; sample?: boolean }
 export interface Purchase { lines: PurchaseLine[]; total: number; unavailable: string[] }
 export interface Batch { grams: number; expires: number }
 export type Pantry = Map<string, Batch[]>;
@@ -57,7 +57,7 @@ export function buyWeek(catalog: Catalog, eat: Map<string, number>, pantry: Pant
       if (!op) unavailable.push(id);
       else {
         const g = op.n * op.p.grams;
-        lines.push({ food: id, name: a.name, product: op.p.name, store: op.p.store, url: op.p.url, packages: op.n, grams: Math.round(g), cost: op.cost });
+        lines.push({ food: id, name: a.name, product: op.p.name, store: op.p.store, url: op.p.url, packages: op.n, grams: Math.round(g), cost: op.cost, ...(op.p.sample && { sample: true }) });
         if (g > missing) batches.push({ grams: g - missing, expires: week + a.weeks });
       }
     }

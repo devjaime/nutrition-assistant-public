@@ -50,6 +50,11 @@ Everything is administered from here; the [backoffice](screens.md) only shows it
 ./assistant admin progress --household family --person Ana --period month
 ./assistant admin rewards --household family --person Ana
 ./assistant admin mark_meal --household family --person Ana --date 2027-01-15 --meal lunch --data '{"done":true}'
+./assistant admin budget --household family
+./assistant admin set_budget --household family --month 2027-03 --data '{"amount":750000,"once":true}'
+./assistant admin add_eating_out --household family --data '{"kind":"out","cost":42000}'
+./assistant admin sync_prices                                  # check the stores now
+./assistant admin prices                                       # when each one was last checked, and what changed
 ./assistant admin products --food rice
 ./assistant admin save_product --id <product id> --data '{"price":1190}'
 ./assistant admin save_recipe --id stewed_lentils --data '{"minutes":45}'
@@ -58,6 +63,7 @@ Everything is administered from here; the [backoffice](screens.md) only shows it
 ```
 
 - `--household` and `--person` take a name or an id. Use the id when two share a name.
+- Planned family meals are a household setting: `update_household` with `{"settings":{"familyMeals":[{"kind":"out","day":"sunday","meal":"lunch","times":2,"cost":45000}]}}`.
 - An operation that needs `--data` shows an example when you leave it out.
 - Changes to foods, products and recipes apply to the next menu of every household. They are kept in the database on top of the files in `engine/data/`, so `restore_...` undoes them.
 - To use another server, set `NUTRITION_BACKEND` and `NUTRITION_ADMIN_KEY`.

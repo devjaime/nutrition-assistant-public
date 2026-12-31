@@ -1,5 +1,5 @@
 /** `DATABASE_URL=... npm run example:online`: saves one made-up family in the online database and prints the key that opens it. */
-import { exampleFiller } from "../backend/example.ts";
+import { exampleFiller, FAMILY_MEALS } from "../backend/example.ts";
 import { openDb } from "../backend/db.ts";
 import { listHouseholds } from "../tools/households.ts";
 
@@ -10,5 +10,5 @@ const db = await openDb({ url });
 try {
   if ((await db.q("select 1 from households where name = $1", [name])).length) throw new Error(`"${name}" is already there. For a new key: ./assistant admin, see docs/deploy.md`);
   console.log("Building the made-up family, about half a minute...");
-  console.log(`Ready. Open the site with /#key=${await exampleFiller(db).fill("family", name, "es", 14, 0.92)}`);
+  console.log(`Ready. Open the site with /#key=${await exampleFiller(db).fill("family", name, "es", 14, 0.92, FAMILY_MEALS)}`);
 } finally { await db.close(); }

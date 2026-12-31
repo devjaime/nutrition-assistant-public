@@ -1,6 +1,6 @@
 # Nutrition assistant
 
-Builds a 28-day menu and weekly grocery lists for a family in Chile, from each person's body, health conditions and tastes, one monthly budget and supermarket prices.
+Builds a 28-day menu and weekly grocery lists for a family in Chile, from each person's body, health conditions and tastes, one monthly budget and supermarket prices. The budget can change over time and set money aside to eat out or order in.
 
 **The prices in this repository are examples**, rounded and not from any store. Real ones are loaded from outside it: see [prices](docs/data.md). Everything a person reads is available in English and Spanish.
 

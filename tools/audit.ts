@@ -2,6 +2,7 @@
  * Checks a finished plan without trusting the engine: it adds everything up again from the dishes and the purchases.
  * Anything that shows up here is a bug in the engine.
  */
+import { budgetFor } from "../engine/budget.ts";
 import { T, uniqueTexts, type Text } from "../engine/i18n.ts";
 import { canLowerSugar } from "../engine/medications.ts";
 import { computeGoals, type Person } from "../engine/goals.ts";
@@ -21,6 +22,10 @@ export function audit(catalog: Catalog, h: Household, p: Plan): Text[] {
       const x = person.get(name)!, where = T(`${name}, day ${i + 1}, ${MEAL_NAMES[c.meal].en}: ${dish.name.en}`, `${name}, día ${i + 1}, ${MEAL_NAMES[c.meal].es}: ${dish.name.es}`);
       const forbidden = [...(x.allergies ?? []), ...(x.conditions?.includes("celiac") ? ["gluten"] : []), ...(x.conditions?.includes("lactose_intolerance") ? ["lactose"] : [])];
       const k = days.get(name) ?? Array(p.days.length).fill(0); k[i] += dish.kcal; days.set(name, k);
+      if (dish.kind === "out" || dish.kind === "delivery") {
+        if (!p.familyMeals.some((y) => y.day === i + 1 && y.meal === c.meal && y.kind === dish.kind && y.cost === dish.price)) f.push(T(`${where.en}: family meal that nobody planned`, `${where.es}: comida familiar que nadie planificó`));
+        continue;
+      }
       if (dish.kind === "order") {
         const l = h.restaurantDishes?.find((y) => y.name === dish.name.en && y.price === dish.price);
         if (!l) f.push(T(`${where.en}: restaurant dish the household does not have`, `${where.es}: plato de local que el hogar no tiene`));
@@ -78,9 +83,12 @@ export function audit(catalog: Catalog, h: Household, p: Plan): Text[] {
   }
   for (const c of p.purchases) if (Math.abs(c.total - c.lines.reduce((s, l) => s + l.cost, 0)) > 1) f.push(T("The total of a week is not the sum of its lines", "El total de una semana no es la suma de sus líneas"));
   if (p.days.length) {
-    const total = (p.purchases.reduce((s, c) => s + c.total, 0) + p.orders.reduce((s, x) => s + x.cost, 0)) * (365 / 12 / 28);
+    const total = (p.purchases.reduce((s, c) => s + c.total, 0) + p.orders.reduce((s, x) => s + x.cost, 0) + p.familyMeals.reduce((s, x) => s + x.cost, 0)) * (365 / 12 / 28);
     if (Math.abs(total - p.monthlyCost) > 2) f.push(T(`The monthly cost says ${p.monthlyCost} and the sum is ${Math.round(total)}`, `El costo mensual dice ${p.monthlyCost} y la suma da ${Math.round(total)}`));
-    if (p.affordable !== p.monthlyCost <= h.monthlyBudget) f.push(T("It says it is affordable and the cost is over the budget, or the other way around", "Dice que alcanza y el costo supera el presupuesto, o al revés"));
+    if (p.affordable !== p.monthlyCost <= budgetFor(h, today)) f.push(T("It says it is affordable and the cost is over the budget, or the other way around", "Dice que alcanza y el costo supera el presupuesto, o al revés"));
+    const asked = (h.familyMeals ?? []).reduce((s, x) => s + x.times, 0);
+    if (p.familyMeals.length !== asked) f.push(T(`${asked} family meals were asked for and there are ${p.familyMeals.length}`, `Se pidieron ${asked} comidas familiares y hay ${p.familyMeals.length}`));
+    for (const x of h.familyMeals ?? []) for (const y of p.familyMeals.filter((z) => z.kind === x.kind && z.meal === x.meal && z.cost === x.cost)) if (!h.familyMeals!.some((q) => q.kind === y.kind && q.meal === y.meal && new Date(Date.parse(today) + (y.day - 1) * 864e5).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" }).toLowerCase() === q.day)) f.push(T(`Day ${y.day}: a family meal on the wrong weekday`, `Día ${y.day}: comida familiar en un día que no corresponde`));
     if (!p.affordable && !p.notices.some((a) => a.en.includes("does not cover"))) f.push(T("It is not affordable and there is no notice", "No alcanza y no avisa"));
   }
   return uniqueTexts(f);

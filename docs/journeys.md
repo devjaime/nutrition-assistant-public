@@ -4,7 +4,7 @@ Every flow of the app, the backoffice, the CLI and the MCP server, step by step,
 
 | Who | Journeys |
 |---|---|
-| Family, on a phone | [1. First menu](#1-from-nothing-to-the-first-menu) · [2. Blood tests](#2-blood-tests) · [3. A day](#3-a-day-with-the-menu) · [4. Shopping](#4-weekly-shopping) · [5. Feeling unwell or eating something else](#5-feeling-unwell-or-eating-something-else) · [6. Pause](#6-a-one-minute-pause) · [7. Progress](#7-progress-and-sharing) · [8. Changes and a new menu](#8-something-changes-and-the-menu-is-rebuilt) · [9. Data and access](#9-data-and-access) · [15. Rewards](#15-rewards) |
+| Family, on a phone | [1. First menu](#1-from-nothing-to-the-first-menu) · [2. Blood tests](#2-blood-tests) · [3. A day](#3-a-day-with-the-menu) · [4. Shopping](#4-weekly-shopping) · [5. Feeling unwell or eating something else](#5-feeling-unwell-or-eating-something-else) · [6. Pause](#6-a-one-minute-pause) · [7. Progress](#7-progress-and-sharing) · [8. Changes and a new menu](#8-something-changes-and-the-menu-is-rebuilt) · [9. Data and access](#9-data-and-access) · [15. Rewards](#15-rewards) · [17. Eating out](#17-eating-out-or-ordering-in) · [18. Budget](#18-a-budget-that-changes) |
 | Whoever runs it | [10. Backoffice](#10-looking-at-the-backoffice) · [11. Administration](#11-changing-something-with-the-cli-or-mcp) · [12. Prices](#12-keeping-prices-up-to-date) · [16. Online trial](#16-putting-a-trial-online) |
 | Whoever tests the engine | [13. CLI on files](#13-trying-a-household-in-the-terminal) · [14. MCP](#14-asking-claude) |
 
@@ -33,6 +33,7 @@ flowchart LR
   MCP -->|household files| ENG
   STORES[Supermarket sites] --> COL[Collector] --> CAT[Foods, products and recipes]
   CAT --> ENG
+  STORES -->|daily price check| DB
 ```
 
 The CLI and the MCP server work in two ways: directly on household files, without the backend, or on the backend through the administration operations.
@@ -49,6 +50,10 @@ flowchart LR
   J3 --> J7[Progress and sharing]
   J3 --> J15[Rewards]
   J15 --> J7
+  J3 --> J17[Eating out]
+  J3 --> J18[Budget]
+  J17 --> J8
+  J18 --> J8
   J2 --> J8[Rebuild the menu]
   J5 --> J8
   J4 -->|what is at home| J8
@@ -166,9 +171,9 @@ flowchart TD
   H --> F
 ```
 
-- The screen shows the date of the oldest price. The store has the last word on the price.
+- The screen shows when each store was last checked ([journey 12](#12-keeping-prices-up-to-date)). A product whose price moved since the menu was built says so, and one with a made-up price is labeled as an example. The store has the last word on the price.
 - Lider does not allow collecting its prices, so they come only from receipts the family types.
-- Delivery orders of the week are shown apart from the list.
+- Orders and family meals out of the week are shown apart from the list.
 
 ## 5. Feeling unwell or eating something else
 
@@ -280,12 +285,14 @@ flowchart TD
   H --> M[Menus] --> F1
   H --> S[Spending: estimated and actual]
   H --> P[Products] & A[Foods] & R[Recipes]
+  H --> D[Daily prices: last check and what moved]
   H --> L[Activity: the last 200 changes]
   F1 --> C[Copy the command]
   S --> C
   P --> C
   A --> C
   R --> C
+  D --> C
   C --> T[[Terminal or Claude]]
   T -->|refresh| H
 ```
@@ -317,9 +324,9 @@ sequenceDiagram
 
 | To... | CLI: `./assistant admin ...` | MCP tool |
 |---|---|---|
-| Look | `overview`, `household`, `plan`, `spending`, `progress`... | `admin_read` |
+| Look | `overview`, `household`, `plan`, `spending`, `budget`, `prices`... | `admin_read` |
 | Bring in a household from a file | `import_household` | `admin_import_household` |
-| Create or change | `create_household`, `add_person`, `create_plan`, `save_product`... | `admin_write` |
+| Create or change | `create_household`, `add_person`, `create_plan`, `set_budget`, `sync_prices`... | `admin_write` |
 | Replace a lost key | `new_key` | `admin_write` |
 | Delete | `delete_household`, `delete_person`, `remove_recipe`... | `admin_delete` |
 
@@ -327,7 +334,29 @@ If two households share a name, it asks for the id. An operation that needs data
 
 ## 12. Keeping prices up to date
 
-**Who:** whoever runs the project. Collection is started by hand today.
+**Who:** the backend, once a day while it runs, and whoever runs the project. **Ends with:** current prices, and the family knowing when each store was last checked.
+
+```mermaid
+flowchart TD
+  T[Every day from 6:00 in Chile, or sync_prices] --> R{Does robots.txt allow it?}
+  R -->|no| X[That store stops until the next day]
+  R -->|yes| O[Opens each product page, one request per second]
+  O -->|the store refuses| X
+  O --> Q{What does the page say?}
+  Q -->|a price| P[(Price of the day, in the database)]
+  Q -->|sold out or gone| G[Left out of new menus, unless it is the only one for its food]
+  Q -->|3 times higher or lower, or unreadable| U[Not used, reported as unclear]
+  P --> S[Shopping: last checked, and what went up or down]
+  P --> B[Backoffice: Daily prices]
+  P --> N[Next menu]
+```
+
+- It covers Jumbo and Santa Isabel. Lider does not allow it, so its prices come from receipts.
+- The current menu keeps the prices it was built with. The list shows the new one next to each product.
+- If the computer was off at 6:00, the check runs when the backend starts. One that was cut off goes on where it stopped.
+- The online trial cannot run the check by itself. A computer connected to its database has to do it, see [deploy.md](deploy.md). That setup has not been tried yet.
+
+The starting catalog, with foods, recipes and the first prices, is still collected by hand:
 
 ```mermaid
 flowchart LR
@@ -340,11 +369,12 @@ flowchart LR
   U[USDA nutrients] --> B
   O[Our own foods and recipes] --> B
   E --> N[Next menu]
+  DAY[Daily check] --> N
   AD[Price changed by the administrator] --> N
   RE[Receipts, Lider included] --> N
 ```
 
-Menus already built keep the prices they were built with. See [data.md](data.md) for the commands and the rules.
+See [data.md](data.md) for the commands and the rules.
 
 ## 13. Trying a household in the terminal
 
@@ -442,3 +472,55 @@ sequenceDiagram
 ```
 
 It is for made-up data only. The steps, and what is missing before real health data, are in [deploy.md](deploy.md).
+
+## 17. Eating out or ordering in
+
+**Who:** a family that wants to have lunch out or order in at the weekend. **Ends with:** the money set aside, and a menu that makes room for it.
+
+```mermaid
+flowchart TD
+  F[Family: Eating out and ordering in] --> A[Eat out or order in, day, lunch or dinner]
+  A --> C[1 to 4 times a month, and the total for the family each time]
+  C --> R[Rebuild the menu]
+  R --> E[That cost comes out of the budget first]
+  E --> H[The rest of the food at home is chosen with what is left]
+  H --> Q{Does it all fit?}
+  Q -->|yes| Y[How much each meal could cost at most, on average]
+  Q -->|no| N[The amount that would fit, or fewer times]
+  N --> A
+  Y --> D[That day, Today shows the meal out instead of a recipe]
+  D --> W[Write down what was really paid]
+  W --> S[(Spending of the month)]
+```
+
+- Nobody gets a dish cooked at home for that meal, so nothing is bought for it.
+- What each person eats there is unknown. It counts as 40% of their energy for the day, always marked as an estimate.
+- Anyone with a condition, an allergy or a special diet gets a reminder to ask what the dish contains. With insulin, the estimate must not be used for doses.
+- Many meals out leave less for the food at home and can make someone miss a goal. The menu says which one; it does not remove the outing.
+- A meal out that was not planned can be written down too.
+
+Prices from Rappi or Uber Eats are not read. The reasons are in [engine.md](engine.md#restaurant-food).
+
+## 18. A budget that changes
+
+**Who:** whoever looks after the money. **Ends with:** a budget for each month, and what is left of this one.
+
+```mermaid
+flowchart TD
+  F[Family: Monthly budget] --> L[Left this month: supermarket, meals out and delivery]
+  F --> M[Pick this month or a coming one]
+  M --> A[New amount]
+  A --> Q{For how long?}
+  Q -->|from that month on| G[It becomes the usual budget]
+  Q -->|only that month| O[Then it goes back to the usual]
+  G --> C{Does it change the days of the current menu?}
+  O --> C
+  C -->|yes| R[Offers to rebuild the menu]
+  C -->|no| K[It waits for its month]
+  F --> P[Months that went by: spent, and what was left or missing]
+```
+
+- What was spent is what the family ticked in Shopping plus the meals out they wrote down. A product ticked without a price counts at its estimate.
+- A menu that crosses two months uses the average of its 28 days.
+- Months that already went by cannot be changed. A change can be undone.
+- The administrator does the same with `budget`, `set_budget` and `remove_budget` ([journey 11](#11-changing-something-with-the-cli-or-mcp)).

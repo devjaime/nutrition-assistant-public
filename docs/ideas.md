@@ -9,13 +9,6 @@ flowchart LR
   EASY --> OPEN
 ```
 
-## In progress
-
-Being built, with its own documentation:
-
-- Budget set aside for eating out or ordering at the weekend, and a budget that can change over time.
-- Daily price updates, showing when each store was last checked.
-
 ## Before opening it to other families
 
 | Idea | Journey | Depends on |
@@ -35,6 +28,7 @@ Being built, with its own documentation:
 | "I have this in the fridge": dishes for what is about to expire | 3, 8 | Expiry dates for what is at home |
 | Reminders to defrost, soak legumes or shop | 3, 4 | Notifications, which need HTTPS |
 | Cook once for several days, with a two-hour Sunday plan | 3 | Engine: batches and how long they keep |
+| Fill in what each person ate at a meal out, instead of an estimate | 17 | Common restaurant dishes with their nutrients |
 | Send the list to the store's cart | 4 | Jumbo publishes a cart link; to be tried |
 | Large text and reading aloud for older people | 3 | Testing with them |
 
@@ -60,6 +54,6 @@ A possible split, to be tested with real families. Health notices, allergies and
 ## Fewer surprises for whoever runs it
 
 - Run the tests on every pull request.
-- A warning when a price moves more than usual, before it reaches a menu.
+- The daily price check for the online trial, without depending on a computer at home.
 - Prices by district, if a store starts to publish them.
 - More recipes, each tried by a family before it enters the menu.

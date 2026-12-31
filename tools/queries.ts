@@ -56,6 +56,7 @@ export function describePlan(p: Plan): Text {
     if (p.days.length) {
       l.push(t(`Estimated cost: ${clp(p.monthlyCost)} a month. Budget: ${clp(p.monthlyBudget)}. `, `Costo estimado: ${clp(p.monthlyCost)} al mes. Presupuesto: ${clp(p.monthlyBudget)}. `) + (p.affordable ? t("It is enough.", "Alcanza.") : t(`It is not enough, ${clp(p.monthlyShortfall)} short.`, `No alcanza, faltan ${clp(p.monthlyShortfall)}.`)));
       if (p.monthlyOrdersCost) l.push(t(`Includes ${clp(p.monthlyOrdersCost)} in restaurant orders.`, `Incluye ${clp(p.monthlyOrdersCost)} en pedidos a locales.`));
+      if (p.familyMeals.length) l.push(t(`Includes ${clp(p.monthlyFamilyMealsCost)} for eating out or ordering with the family, ${p.familyMeals.length} times in these 4 weeks. Each time could cost up to about ${clp(p.roomPerFamilyMeal!)}.`, `Incluye ${clp(p.monthlyFamilyMealsCost)} para salir a comer o pedir en familia, ${p.familyMeals.length} ${p.familyMeals.length === 1 ? "vez" : "veces"} en estas 4 semanas. Cada vez podría costar hasta cerca de ${clp(p.roomPerFamilyMeal!)}.`));
       const head = t("|kcal|goal|prot g|fiber g|sodium mg|satur %|carb %|fru+veg g|not met", "|kcal|meta|prot g|fibra g|sodio mg|satur %|carb %|fru+ver g|no cumple").split("|");
       l.push("", t("Daily average per person:", "Promedio diario por persona:"), table([head, ...p.summary.map((r) => {
         const a = r.average, m = p.goals.find((y) => y.name === r.name)!;
@@ -79,7 +80,7 @@ export function day(h: HouseholdJson, number: number, person?: string, recipes =
   return write(({ t, x, n, clp, meal }) => [t(`Day ${number}`, `Día ${number}`), ...p.days[number - 1].meals.map((c) => {
     const l = [meal(c.meal)];
     for (const { name, dish: d } of c.perPerson) if (!who || name === who) {
-      const extra = d.kind === "order" ? t(`. Order from ${d.restaurant}, ${clp(d.price!)}`, `. Pedir en ${d.restaurant}, ${clp(d.price!)}`) + (d.estimated ? t(", estimated nutrition", ", nutrientes estimados") : "") : d.kind === "bought" ? t(". Bought ready", ". Comprado listo") : "";
+      const extra = d.kind === "order" ? t(`. Order from ${d.restaurant}, ${clp(d.price!)}`, `. Pedir en ${d.restaurant}, ${clp(d.price!)}`) + (d.estimated ? t(", estimated nutrition", ", nutrientes estimados") : "") : d.kind === "bought" ? t(". Bought ready", ". Comprado listo") : d.kind !== "cook" ? t(`. ${clp(d.price!)} for the whole family, estimated nutrition`, `. ${clp(d.price!)} para toda la familia, nutrientes estimados`) : "";
       l.push(`  ${name}: ${x(d.name)} [${d.recipe}], ${n(d.kcal)} kcal, ${d.carbsG} g ${t("of carbohydrates", "de carbohidratos")}${extra}`);
       if (recipes && d.ingredients.length) l.push("    " + d.ingredients.map((i) => `${x(i.name)} ${n(i.grams)} g`).join(", "));
     }

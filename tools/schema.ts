@@ -1,5 +1,6 @@
 /** Exact shape of a household. Rejects misspelled fields instead of ignoring them. */
 import { z } from "zod";
+import { WEEKDAYS } from "../engine/budget.ts";
 import { CONDITIONS, type Condition } from "../engine/conditions.ts";
 import { T, TextError } from "../engine/i18n.ts";
 import { LAB_TESTS, type LabTest } from "../engine/labs.ts";
@@ -37,8 +38,17 @@ export const Person = z.strictObject({
   }).optional().describe("Only what a nutritionist or doctor set"),
   weighIns: z.array(z.strictObject({ date, kg: z.number() })).optional(), eatenKcal: z.number().optional(),
 });
+export const Month = z.string().regex(/^20\d\d-(0[1-9]|1[0-2])$/).describe("YYYY-MM");
+const budget = z.number().int().positive().max(100_000_000);
+export const BudgetChange = z.strictObject({ month: Month, amount: budget.describe("Chilean pesos a month"), once: z.boolean().optional().describe("true = only that month. Otherwise, from that month on") });
+export const FamilyMeal = z.strictObject({
+  kind: z.enum(["out", "delivery"]), day: z.enum(WEEKDAYS), meal: z.enum(["lunch", "dinner"]),
+  times: z.number().int().min(1).max(4).describe("How many times every 4 weeks"), cost: z.number().int().positive().max(5_000_000).describe("What the whole family pays each time, in Chilean pesos"),
+});
 export const Household = z.strictObject({
   people: z.array(Person).min(1).max(10), monthlyBudget: z.number().describe("Chilean pesos per month"),
+  budgetChanges: z.array(BudgetChange).max(60).optional().describe("Budgets that differ in some months"),
+  familyMeals: z.array(FamilyMeal).max(6).optional().describe("Meals out or ordered for the whole family, for example Sunday lunch. Their cost comes out of the budget"),
   today: date.optional(), stores: z.array(z.enum(STORES)).optional(),
   pantry: z.record(z.string(), z.union([z.number(), z.strictObject({ grams: z.number(), weeks: z.number().describe("How many more weeks it keeps") })])).optional().describe("Grams already at home, by food id"),
   seed: z.number().int().optional(), cooking: z.enum(["shared", "flexible", "individual"]).optional(),

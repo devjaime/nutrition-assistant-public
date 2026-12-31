@@ -55,6 +55,10 @@ They need `Authorization: Bearer <household key>`, except `POST /households` and
 | GET `/today` | Today's meals |
 | GET `/purchases/{week}`, PUT `/purchases/{week}/{food}` | List, and tick as bought with its actual price |
 | GET `/spending` | Actual against estimated spending |
+| GET `/budget` | The budget of each month, what was spent, planned family meals and meals out |
+| PUT, DELETE `/budget/{month}` | Change the budget from a month on, or only that month with `"once": true`, and undo it |
+| POST `/eating-out`, DELETE `/eating-out/{id}` | What a meal out or an order cost |
+| GET `/prices` | When each store's prices were last checked, and how that check went |
 | POST `/prices` | Own price, for example from a Lider receipt |
 | GET `/foods` | Food ids and names |
 
@@ -71,6 +75,8 @@ They need `Authorization: Bearer <admin key>`. The CLI and the MCP server use th
 | GET `/admin/foods`, `/admin/products`, `/admin/recipes` | Catalog lists. Filters: `q`, `food`, `store`, `meal`, `limit` |
 | GET, PUT, DELETE `/admin/{foods,products,recipes}/{id}` | See, create or change, and take out |
 | POST `/admin/{foods,products,recipes}/{id}/restore` | Undo the changes |
+| GET `/admin/prices` | The last check of each store and the prices that changed |
+| POST `/admin/prices/check` | Starts a check now. `?store=jumbo` checks one store |
 | POST `/admin/households` | Creates a household |
 | POST `/admin/households/{id}/key` | New key; the old one stops working |
 | any `/admin/households/{id}/...` | Any household route on that household: `/plan`, `/people`, `/purchases/1`, `/data`... |
@@ -82,6 +88,8 @@ The activity log keeps the operation and ids, not names or health data.
 - **Rebuilding the menu** subtracts what is left at home: what was ticked as bought minus what the plan says was eaten. If the household corrects its pantry, that correction wins.
 - **Deleting a person** also deletes the menus, because they hold a copy of their data. The pantry is kept.
 - **The scale** corrects the energy estimate with 5 weigh-ins over 14 days or more, only for the time they ate with these menus.
+- **Daily prices**: while the backend runs, it checks the prices of Jumbo and Santa Isabel once a day, from 6:00 in Chile, or when it starts if that day's check is missing. The rules are in [data.md](data.md). `NUTRITION_PRICE_CHECK=off` turns it off.
+- **A new price** applies to the next menu. The current list keeps the price the menu was built with and shows the new one next to it.
 - **Catalog changes** apply to the next menu. Plans already built do not change.
 
 ## Missing before going online with real data

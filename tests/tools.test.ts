@@ -143,8 +143,8 @@ describe("administration from the CLI and MCP, against a running backend", () =>
 
   test("products, prices and recipes from MCP", () => withMcp(async (use) => {
     const read = async (operation: string, a: object = {}) => JSON.parse((await use("admin_read", { operation, ...a })).text), id = (await read("products", { filter: { food: "rice" } }))[0].id;
-    const before = await read("product", { id }), saved = JSON.parse((await use("admin_write", { operation: "save_product", id, data: { price: 990 } })).text);
-    assert.deepEqual({ ...saved, capturedAt: "" }, { ...before, price: 990, capturedAt: "" }, "only what was sent changes");
+    const { sample, ...before } = await read("product", { id }), saved = JSON.parse((await use("admin_write", { operation: "save_product", id, data: { price: 990 } })).text);
+    assert.deepEqual({ ...saved, capturedAt: "" }, { ...before, price: 990, capturedAt: "" }, "only what was sent changes, and it is no longer an example"); assert.equal(sample, true);
     assert.equal((await read("products", { filter: { food: "rice" } })).find((x: any) => x.id === id).price, 990);
     const recipe = { name: { en: "Test rice", es: "Arroz de prueba" }, meal: "lunch", minutes: 20, steps: { en: "Cook.", es: "Cocina." }, ingredients: { rice: 80, egg: 55 } };
     assert.match((await use("admin_write", { operation: "save_recipe", id: "test_rice", data: { ...recipe, name: { en: "Test rice" } } })).text, /Check this data|es/, "both languages are required");

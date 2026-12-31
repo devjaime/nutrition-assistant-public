@@ -2,10 +2,11 @@
 import crypto from "node:crypto";
 import { Worker } from "node:worker_threads";
 import { z } from "zod";
-import { type CatalogChange, withChanges } from "../engine/catalog.ts";
+import { budgetFor, budgetOfMonth, changeBudget } from "../engine/budget.ts";
+import { type CatalogChange, type StorePrice, withChanges, withStorePrices } from "../engine/catalog.ts";
 import { joinTexts, same, T, TextError, type Lang, type Text } from "../engine/i18n.ts";
 import { catalog as builtIn } from "../tools/households.ts";
-import { LabResult, Household as HouseholdSchema, MealId, Person as PersonSchema, LogEntry } from "../tools/schema.ts";
+import { BudgetChange, FamilyMeal, LabResult, Household as HouseholdSchema, Month, MealId, Person as PersonSchema, LogEntry } from "../tools/schema.ts";
 import { leftovers } from "../engine/pantry.ts";
 import { computeGoals, validate, type Goals, type Person } from "../engine/goals.ts";
 import { interpret } from "../engine/labs.ts";
@@ -33,6 +34,8 @@ export const Inputs = {
   weighIn: z.strictObject({ kg: z.number().min(8).max(300), date: date.optional() }),
   mealDone: z.strictObject({ done: z.boolean() }),
   reflection: z.strictObject({ mood: z.number().int().min(1).max(5), note: z.string().trim().max(500).optional(), question: z.enum(QUESTIONS.map((x) => x.id) as [string, ...string[]]).optional(), date: date.optional() }),
+  budget: BudgetChange.omit({ month: true }),
+  eatingOut: z.strictObject({ kind: FamilyMeal.shape.kind, cost: FamilyMeal.shape.cost, date: date.optional(), place: z.string().trim().min(1).max(80).optional() }),
   purchase: z.strictObject({ done: z.boolean(), actualPrice: z.number().int().min(0).max(10_000_000).optional() }),
   price: z.strictObject({ food: z.string(), store: z.enum(["jumbo", "santaisabel", "lider"]), name: z.string().trim().min(1).max(200), grams: z.number().positive().max(50_000), price: z.number().int().positive().max(1_000_000), date: date.optional() }),
 };
@@ -51,14 +54,16 @@ export function createService(db: Db, o: Options = {}) {
 
   /** The tables that come with the app plus what the administration changed. */
   const changes = async (q: Query) => (await q("select kind, id, data from catalog_changes order by updated_at")) as CatalogChange[];
-  const catalogNow = async (q: Query) => withChanges(builtIn, await changes(q));
+  const storePrices = async (q: Query) => (await q("select product_id, price, available, checked_at from store_prices")).map((x): StorePrice => ({ id: x.product_id, price: x.price, available: x.available, checkedAt: new Date(x.checked_at).toISOString() }));
+  /** With the prices of the daily check, unless `synced` is false. */
+  const catalogNow = async (q: Query, synced = true) => { const c = withChanges(builtIn, await changes(q)); return synced ? withStorePrices(c, await storePrices(q)) : c; };
 
   async function build(household: Household): Promise<Plan> {
     if (busy >= (o.threads ?? 2)) await new Promise<void>((ok) => queue.push(ok)); else busy++;
     try {
-      const catalogChanges = await changes(db.q);
+      const catalogChanges = await changes(db.q), prices = await storePrices(db.q);
       return await new Promise<Plan>((ok, bad) => {
-        const w = new Worker(o.worker ?? new URL("./worker.ts", import.meta.url), { workerData: { household, steps: o.steps, changes: catalogChanges } });
+        const w = new Worker(o.worker ?? new URL("./worker.ts", import.meta.url), { workerData: { household, steps: o.steps, changes: catalogChanges, prices } });
         w.once("message", (m) => (m.error ? bad(new ApiError(422, m.error)) : ok(m.plan)));
         w.once("error", bad); w.once("exit", (c) => bad(new Error(`The engine closed on its own (${c}).`)));
       });
@@ -93,7 +98,8 @@ export function createService(db: Db, o: Options = {}) {
   /** Whether what the family entered since then would give a different menu. */
   function outdated(now: Household, goals: Goals[], v: { input: Household; plan: Plan }): boolean {
     const sorted = (x: any): any => (Array.isArray(x) ? x.map(sorted) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sorted(x[k])])) : x);
-    const key = ({ people, today: _, pantry: __, ownPrices: ___, ...settings }: Household) => json(sorted([settings, people.map(({ name, diet, tastes, favorites, allergies, avoid, conditions, noDiet, professionalGoals }) => ({ name, diet, tastes, favorites, allergies, avoid, conditions, noDiet, professionalGoals }))]));
+    if (budgetFor(now, v.input.today!) !== v.plan.monthlyBudget) return true;
+    const key = ({ people, today: _, pantry: __, ownPrices: ___, monthlyBudget: ____, budgetChanges: _____, ...settings }: Household) => json(sorted([settings, people.map(({ name, diet, tastes, favorites, allergies, avoid, conditions, noDiet, professionalGoals }) => ({ name, diet, tastes, favorites, allergies, avoid, conditions, noDiet, professionalGoals }))]));
     if (key(now) !== key(v.input)) return true;
     return goals.some((g) => { const w = v.plan.goals.find((x) => x.name === g.name); return !w || w.hasMenu !== g.hasMenu || Math.abs(w.kcal - g.kcal) >= 50 || json([...w.guidelines].sort()) !== json([...g.guidelines].sort()); });
   }
@@ -165,7 +171,7 @@ export function createService(db: Db, o: Options = {}) {
       const people = await db.q("select id, profile, consent from people where household_id = $1 order by created_at, id", [id]);
       const now = await householdOf(db.q, id, false), goals = now.people.map((p) => computeGoals(p, today())), v = await current(db.q, id);
       return {
-        ...(f as { id: string; name: string; lang: Lang; settings: any; createdAt: string }), today: today(), atHome: (await atHome(db.q, id)) ?? {}, menuOutdated: !!v && outdated(now, goals, v as any),
+        ...(f as { id: string; name: string; lang: Lang; settings: any; createdAt: string }), today: today(), budget: { month: today().slice(0, 7), amount: budgetOfMonth(f.settings, today().slice(0, 7)) }, atHome: (await atHome(db.q, id)) ?? {}, menuOutdated: !!v && outdated(now, goals, v as any),
         people: people.map((p, i) => ({ ...(p as { id: string; profile: any; consent: any }), weightKg: now.people[i].weightKg, goals: goals[i] })),
       };
     },
@@ -173,7 +179,10 @@ export function createService(db: Db, o: Options = {}) {
       const { foods } = await catalogNow(q), badItems = Object.keys(x.pantry ?? {}).filter((a) => !foods[a]);
       if (badItems.length) throw new ApiError(400, T(`I do not know these foods: ${badItems.join(", ")}.`, `No conozco estos alimentos: ${badItems.join(", ")}.`));
       const [f] = await q("select name, lang, settings from households where id = $1 for update", [id]);
-      await q("update households set name = $2, settings = $3::jsonb, lang = $4 where id = $1", [id, x.name ?? f.name, json({ ...f.settings, ...x.settings }), x.lang ?? f.lang]);
+      const changed = { ...f.settings, ...x.settings }, month = today().slice(0, 7);
+      // With a budget that changes over time, "the budget is X" means from this month on, and what was said for the past stays.
+      if (x.settings?.monthlyBudget !== undefined && !x.settings.budgetChanges && f.settings.budgetChanges?.length) { changed.monthlyBudget = f.settings.monthlyBudget; changed.budgetChanges = changeBudget(f.settings.budgetChanges, { month, amount: x.settings.monthlyBudget }); }
+      await q("update households set name = $2, settings = $3::jsonb, lang = $4 where id = $1", [id, x.name ?? f.name, json(changed), x.lang ?? f.lang]);
       if (x.pantry !== undefined) await q("update households set pantry = $2::jsonb where id = $1", [id, x.pantry && json(x.pantry)]);
       return { ok: true };
     }),
@@ -186,7 +195,8 @@ export function createService(db: Db, o: Options = {}) {
       const weighIns = await db.q("select p.name, x.date::text, x.kg from weigh_ins x join people p on p.id = x.person_id where p.household_id = $1 order by x.date", [id]);
       const mealsDone = await db.q("select p.name, x.date::text, x.meal from meals_done x join people p on p.id = x.person_id where p.household_id = $1 order by x.date", [id]);
       const reflections = await db.q("select p.name, x.date::text, x.mood, x.question, x.note from reflections x join people p on p.id = x.person_id where p.household_id = $1 order by x.date", [id]);
-      return { settings: f, consents, household: await householdOf(db.q, id), weighIns, mealsDone, reflections, plans, purchases };
+      const eatingOut = await db.q("select date::text, kind, cost, place from eating_out where household_id = $1 order by date", [id]);
+      return { settings: f, consents, eatingOut, household: await householdOf(db.q, id), weighIns, mealsDone, reflections, plans, purchases };
     },
 
     createPerson: (householdId: string, x: z.infer<typeof Inputs.person>) => db.tx(async (q) => {
@@ -323,7 +333,11 @@ export function createService(db: Db, o: Options = {}) {
       const v = await s.plan(householdId), c = v.plan.purchases[week - 1];
       if (!c) throw notFound(T("That week has no purchases.", "Esa semana no tiene compras."));
       const h = new Map((await doneItems(db.q, v.id)).filter((x) => x.week === week).map((x) => [x.food, x]));
-      return { week, total: c.total, lines: c.lines.map((l) => ({ ...l, done: h.has(l.food), actualPrice: h.get(l.food)?.actual_price ?? null })) };
+      const now = new Map((await catalogNow(db.q)).products.filter((p) => p.url).map((p) => [p.url, p]));
+      return { week, total: c.total, lines: c.lines.map((l) => {
+        const p = l.url ? now.get(l.url) : undefined; // `currentCost`: what the same packages cost at the last check
+        return { ...l, currentCost: p ? p.price * l.packages : l.cost, priceDate: p?.capturedAt.slice(0, 10) ?? null, done: h.has(l.food), actualPrice: h.get(l.food)?.actual_price ?? null };
+      }) };
     },
     async markPurchase(householdId: string, week: number, food: string, x: z.infer<typeof Inputs.purchase>) {
       const v = await s.plan(householdId);
@@ -350,6 +364,51 @@ export function createService(db: Db, o: Options = {}) {
       return { ok: true };
     },
     foods: async () => Object.values((await catalogNow(db.q)).foods).filter((a) => a.group !== "ready").map(({ id, name, group, allergens }) => ({ id, name, group, allergens })),
+
+    /** The budget month by month, with what was actually spent and what the current menu needs. */
+    async budget(householdId: string) {
+      const [f] = await db.q("select settings from households where id = $1", [householdId]), month = today().slice(0, 7), at = (n: number) => new Date(Date.UTC(+month.slice(0, 4), +month.slice(5) - 1 + n, 1)).toISOString().slice(0, 7);
+      const months = Array.from({ length: 10 }, (_, i) => at(i - 3)), since = `${months[0]}-01`, spent = new Map(months.map((m) => [m, { groceries: 0, eatingOut: 0 }]));
+      const plans = await db.q("select id, plan->'purchases' as weeks from plans where household_id = $1 and coalesce(ends_on, $2::date) >= $2::date", [householdId, since]), weeks = new Map(plans.map((p) => [p.id, p.weeks]));
+      for (const c of await db.q("select c.plan_id, c.week, c.food, c.date::text, c.actual_price from purchases c join plans p on p.id = c.plan_id where p.household_id = $1 and c.date >= $2::date", [householdId, since])) {
+        const m = spent.get(c.date.slice(0, 7)); if (m) m.groceries += c.actual_price ?? weeks.get(c.plan_id)?.[c.week - 1]?.lines.find((l: any) => l.food === c.food)?.cost ?? 0;
+      }
+      const outings = await db.q("select id, date::text, kind, cost, place from eating_out where household_id = $1 and date >= $2::date order by date desc, created_at desc", [householdId, since]);
+      for (const x of outings) { const m = spent.get(x.date.slice(0, 7)); if (m) m.eatingOut += x.cost; }
+      const v = await current(db.q, householdId), p = v?.plan as Plan | undefined;
+      return {
+        month, amount: budgetOfMonth(f.settings, month), changes: f.settings.budgetChanges ?? [],
+        months: months.map((m) => { const x = spent.get(m)!, amount = budgetOfMonth(f.settings, m), total = x.groceries + x.eatingOut; return { month: m, amount, once: !!f.settings.budgetChanges?.some((y: any) => y.once && y.month === m), spent: m > month ? null : { ...x, total, left: amount - total } }; }),
+        familyMeals: f.settings.familyMeals ?? [], eatingOut: outings as { id: string; date: string; kind: "out" | "delivery"; cost: number; place: string | null }[],
+        plan: p?.days.length ? { monthlyCost: p.monthlyCost, monthlyBudget: p.monthlyBudget, affordable: p.affordable, groceries: p.monthlyCost - p.monthlyOrdersCost - (p.monthlyFamilyMealsCost ?? 0), orders: p.monthlyOrdersCost, familyMealsCost: p.monthlyFamilyMealsCost ?? 0, roomPerFamilyMeal: p.roomPerFamilyMeal ?? null,
+          familyMeals: (p.familyMeals ?? []).map((x) => ({ ...x, date: addDays(v!.starts_on, x.day - 1) })) } : null,
+      };
+    },
+    setBudget: (householdId: string, month: string, x: z.infer<typeof Inputs.budget>) => db.tx(async (q) => {
+      if (!Month.safeParse(month).success) throw new ApiError(400, T("Write the month as 2027-03.", "Escribe el mes como 2027-03."));
+      if (month < today().slice(0, 7)) throw new ApiError(400, T("Months that already went by do not change.", "Los meses que ya pasaron no se cambian."));
+      const [f] = await q("select settings from households where id = $1 for update", [householdId]), budgetChanges = changeBudget(f.settings.budgetChanges, { month, ...x });
+      if (budgetChanges.length > 60) throw new ApiError(409, T("There are too many budget changes. Remove some.", "Hay demasiados cambios de presupuesto. Quita algunos."));
+      await q("update households set settings = $2::jsonb where id = $1", [householdId, json({ ...f.settings, budgetChanges })]);
+      return { month, amount: budgetOfMonth({ ...f.settings, budgetChanges }, month), changes: budgetChanges };
+    }),
+    /** The month goes back to what came before it. */
+    removeBudget: (householdId: string, month: string) => db.tx(async (q) => {
+      const [f] = await q("select settings from households where id = $1 for update", [householdId]), before = (f.settings.budgetChanges ?? []) as z.infer<typeof BudgetChange>[], budgetChanges = before.filter((x) => x.month !== month);
+      if (budgetChanges.length === before.length) throw notFound(T("That month has no change of its own.", "Ese mes no tiene un cambio propio."));
+      if (month < today().slice(0, 7)) throw new ApiError(400, T("Months that already went by do not change.", "Los meses que ya pasaron no se cambian."));
+      await q("update households set settings = $2::jsonb where id = $1", [householdId, json({ ...f.settings, budgetChanges })]);
+      return { month, amount: budgetOfMonth({ ...f.settings, budgetChanges }, month), changes: budgetChanges };
+    }),
+    async addEatingOut(householdId: string, x: z.infer<typeof Inputs.eatingOut>) {
+      const [r] = await db.q("insert into eating_out (household_id, date, kind, cost, place) values ($1, $2, $3, $4, $5) returning id", [householdId, notFuture(x.date ?? today()), x.kind, x.cost, x.place ?? null]);
+      return { id: r.id as string };
+    },
+    async removeEatingOut(householdId: string, id: string) {
+      const gone = isUuid(id) ? await db.q("delete from eating_out where id = $1 and household_id = $2 returning id", [id, householdId]) : [];
+      if (!gone.length) throw notFound(T("That expense does not exist.", "Ese gasto no existe."));
+      return { ok: true };
+    },
   };
   return s;
 }

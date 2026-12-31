@@ -30,6 +30,8 @@ export function randomHousehold(seed: number, today: string): HouseholdJson {
   return {
     people, today, monthlyBudget: Math.round(people.length * between(70000, 260000)), seed: 1 + Math.floor(r() * 1000), cooking: pick(["shared", "flexible", "individual"]),
     readyMealsPerWeek: pick([0, 0, 1, 2]), ordersPerWeek: pick([0, 0, 1, 2]), ...(prob(0.2) && { stores: [pick(["jumbo", "santaisabel"])] }), ...(prob(0.3) && { pantry: { rice: 1000, lentils: 500, sunflower_oil: 400 } }),
+    ...(prob(0.35) && { familyMeals: [{ kind: "out", day: pick(["saturday", "sunday"]), meal: "lunch", times: pick([1, 2, 4]), cost: Math.round(people.length * between(8000, 20000)) }, ...(prob(0.5) ? [{ kind: "delivery" as const, day: "friday" as const, meal: "dinner" as const, times: 2, cost: Math.round(people.length * between(5000, 12000)) }] : [])] }),
+    ...(prob(0.25) && { budgetChanges: [{ month: today.slice(0, 7), amount: Math.round(people.length * between(70000, 260000)), once: prob(0.5) }] }),
     restaurantDishes: [{ name: "Pollo con papas", restaurant: "Place A", price: 5990, kcal: 950 }, { name: "Vegan bowl", restaurant: "Place B", price: 6990, kcal: 600, forPeople: ["P1", "P3"], nutrition: { protein: 20, fat: 20, saturated: 3, carbs: 80, fiber: 12, sodium: 700 } }],
   };
 }

@@ -32,6 +32,18 @@ Restart the backend after changing them. On top of either one go the changes mad
 
 A single price or recipe can also be changed without collecting again: see administration in [tools.md](tools.md).
 
+## Daily check
+
+The files above are a starting point. While the backend runs, `backend/prices.ts` opens the public page of each product once a day and reads the price the page publishes for search engines (JSON-LD). The results go to the database, never to these files.
+
+- The rules below apply: `robots.txt` is read first, one request per second per store, and a refusal stops that store until the next day.
+- A product that is sold out or no longer has a page is left out of new menus, unless it is the only one for its food.
+- A price more than 3 times higher or lower than before is more likely another package, so it is not used and is reported as unclear.
+- Prices that an administrator changes and prices from receipts win over the check until the next one, or always for the household's own.
+- `"sample": true` marks a product whose price is made up. It is never checked, and the app labels it as an example price.
+
+A first full check on 2026-12-31 took 10 minutes for 375 products: 5 prices had changed and 32 products were sold out or gone.
+
 ## Collection rules
 
 - One request per second per site. On a 401, 403 or 429 it stops: blocks are not bypassed.

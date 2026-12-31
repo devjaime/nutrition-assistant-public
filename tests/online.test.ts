@@ -12,7 +12,7 @@ import { createService } from "../backend/service.ts";
 const root = path.join(import.meta.dirname, "..");
 
 test("online, only the administration creates households, and menus have a daily limit", async () => {
-  const db = await openDb({}), server = createHttpServer(createService(db, { steps: 3000, dailyPlans: 2 }), { adminKey: "a".repeat(32), closed: true });
+  const db = await openDb({}), server = createHttpServer(createService(db, { steps: 3000, dailyPlans: 2 }), { adminKey: "a".repeat(32), closed: true, checksPrices: false });
   await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
   const call = async (key: string, method: string, at: string, body?: unknown) => {
     const r = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}${at}`, { method, headers: { ...(key && { authorization: `Bearer ${key}` }), ...(body !== undefined && { "content-type": "application/json" }) }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -22,6 +22,7 @@ test("online, only the administration creates households, and menus have a daily
     const h = { name: "Trial", settings: { monthlyBudget: 300000 } };
     assert.equal((await call("", "POST", "/households", h)).status, 403);
     assert.equal((await call("", "GET", "/admin/products")).status, 401);
+    assert.equal((await call("a".repeat(32), "POST", "/admin/prices/check")).status, 409);
     const key = (await call("a".repeat(32), "POST", "/admin/households", h)).x.key as string;
     assert.equal((await call(key, "GET", "/admin/products")).status, 401);
     await call(key, "POST", "/people", { profile: { name: "Ana", age: 38, sex: "female", weightKg: 66, heightCm: 162, activity: "low" }, consent: { grantedBy: "Ana" } });

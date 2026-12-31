@@ -82,7 +82,7 @@ const lookOf = (food: string): Look | undefined => LOOKS[food] ?? (food.startsWi
 
 type Vessel = "plate" | "bowl" | "soup" | "clay" | "tray" | "bag";
 function vesselOf(name: string, foods: PlateFood[], kind: string): Vessel {
-  if (kind === "order") return "bag";
+  if (kind === "order" || kind === "delivery") return "bag";
   const n = name.toLowerCase();
   if (foods.some((x) => x.food.startsWith("prep_"))) return /corn pie|cottage pie/.test(n) ? "clay" : "tray";
   if (/soup|cream|cazuela/.test(n)) return "soup";
@@ -101,6 +101,7 @@ export function Plate({ id, name, foods, kind = "cook", still }: { id: string; n
   const R = vessel === "plate" ? 62 : 54, wet = vessel === "bowl" || vessel === "soup";
 
   if (vessel === "bag") add(0, <g transform="translate(100 104)"><path d="M-42 -34H42L48 52H-48Z" fill="#b98247" /><path d="M-42 -34H42L36 -46H-36Z" fill="#8f5f2e" /><path d="M-42 -34H0L-6 52H-48Z" fill="#cf9a5b" /><path d="M-18 -46Q-18 -70 0 -70T18 -46" stroke="#8f5f2e" stroke-width="5" fill="none" /><circle cy="10" r="19" fill="var(--lime, #d9ea4a)" /><path d="M-7 1V9Q-7 13 -4 13V21M-4 1V9M-1 1V9Q-1 13 -4 13M7 21V1Q1 5 3 13H7" stroke="#2b1322" stroke-width="2.2" fill="none" stroke-linecap="round" /></g>);
+  else if (kind === "out") add(1, <g transform="translate(100 100)"><circle r="40" fill="#f6922f" /><circle r="26" fill="#ffbd2e" />{Array.from({ length: 10 }, (_, i) => <path d="M-3.500 -34L0 -58L3.500 -34Z" fill="#f6922f" transform={turn(0, 0, i * 36)} />)}<path d="M-13 -14V-2Q-13 5 -8 5V16M-8 -14V-2M-3 -14V-2Q-3 5 -8 5M11 16V-14Q2 -8 5 5H11" stroke="#2b1322" stroke-width="3.400" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>);
   else if (sushi) { const fill = foods.some((x) => x.food === "tuna") ? "#dfae97" : "#efc88a"; [[-26, -28], [0, -32], [26, -28], [-34, 2], [-9, 0], [17, 0], [-22, 30], [5, 31]].forEach(([x, y]) => add(1, roll(fill)(100 + x, 100 + y, 13.5, rnd))); add(2, LOOKS.lemon.draw(137, 128, 11, rnd)); }
   else if (completo) { add(1, hotDog(foods.some((x) => x.food === "frankfurter") ? "#b9472f" : "#efc88a")(100, 100, 32, rnd)); }
   else if (vessel === "clay" || vessel === "tray") {

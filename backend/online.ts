@@ -14,7 +14,7 @@ async function start(): Promise<Handler> {
   if (!url) throw new Error("DATABASE_URL is missing.");
   if (key && key.length < 32) console.error("NUTRITION_ADMIN_KEY needs 32 characters or more, so the administration is off.");
   const db = await openDb({ url, onPool: attachDatabasePool });
-  return createHandler(createService(db, { threads: 1, dailyPlans: 12, worker: new URL("./worker.mjs", import.meta.url) }), { adminKey: key && key.length >= 32 ? key : undefined, closed: true });
+  return createHandler(createService(db, { threads: 1, dailyPlans: 12, worker: new URL("./worker.mjs", import.meta.url) }), { adminKey: key && key.length >= 32 ? key : undefined, closed: true, checksPrices: false });
 }
 let ready: Promise<Handler> | undefined;
 export default async function online(req: http.IncomingMessage, res: http.ServerResponse) {
