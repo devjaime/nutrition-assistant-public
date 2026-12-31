@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import { ALLERGEN_NAMES, CONDITIONS, type Condition } from "../engine/conditions.ts";
 import type { Activity, Diet, Taste } from "../engine/goals.ts";
 import { canLowerSugar } from "../engine/medications.ts";
+import { PrivacyPoints } from "./account.tsx";
 import { call, failed, me, state, t, x, type FoodName, type Profile } from "./state.ts";
 import { Button, Chips, Choice, Field, Icon, Note, NumberField, Sheet } from "./ui.tsx";
 
@@ -88,7 +89,7 @@ export function Consent({ draft, value, onChange }: { draft: Draft; value: Conse
   const child = (draft.age ?? 30) < 16;
   return <>
     <div class="paper"><p>{t(`The assistant will keep ${draft.name}'s age, weight, health conditions and what they log, to build the menu and the shopping list.`, `El asistente va a guardar la edad, el peso, las condiciones de salud y lo que registre ${draft.name}, para armar el menú y las compras.`)}</p>
-      <ul><li>{t("It stays in this household's own database.", "Queda en la base de datos de esta familia.")}</li><li>{t("The rest of the household can see it.", "El resto de la familia lo puede ver.")}</li><li>{t("You can delete it whenever you want, and it is really deleted.", "Puedes borrarlo cuando quieras, y se borra de verdad.")}</li></ul></div>
+      {state.accounts ? <PrivacyPoints who={child ? t("Whoever manages the family sees it.", "Los ve quien administra la familia.") : t(`Whoever manages the family sees it, until ${draft.name} has an account of their own and decides.`, `Los ve quien administra la familia, hasta que ${draft.name} tenga su propia cuenta y decida.`)} /> : <ul><li>{t("It stays in this household's own database.", "Queda en la base de datos de esta familia.")}</li><li>{t("The rest of the household can see it.", "El resto de la familia lo puede ver.")}</li><li>{t("You can delete it whenever you want, and it is really deleted.", "Puedes borrarlo cuando quieras, y se borra de verdad.")}</li></ul>}</div>
     <Field label={child ? t("Name of the parent or guardian who agrees", "Nombre de la madre, el padre o tutor que autoriza") : t("Name of who agrees", "Nombre de quien autoriza")} hint={child ? undefined : t(`It has to be ${draft.name}, or someone they asked.`, `Tiene que ser ${draft.name}, o alguien a quien se lo pidió.`)}><input value={value.grantedBy} maxLength={60} onInput={(e) => onChange({ ...value, grantedBy: e.currentTarget.value })} /></Field>
     <label class="agree"><input type="checkbox" checked={value.isGuardian} onChange={(e) => onChange({ ...value, isGuardian: e.currentTarget.checked })} /><span>{child ? t("I am their parent or guardian and I authorize the use of their data.", "Soy su madre, padre o tutor y autorizo el uso de sus datos.") : t("I authorize the use of this health data for the menu.", "Autorizo el uso de estos datos de salud para el menú.")}</span></label>
   </>;

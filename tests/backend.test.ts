@@ -16,7 +16,7 @@ import { catalog } from "../tools/households.ts";
 const ana = { name: "Ana", age: 38, sex: "female", weightKg: 66, heightCm: 162, activity: "low" }, luis = { name: "Luis", age: 40, sex: "male", weightKg: 95, heightCm: 174, activity: "moderate", targetWeightKg: 80 };
 const eva = { name: "Eva", age: 8, sex: "female", weightKg: 27, heightCm: 128, activity: "moderate" };
 const bases: [string, () => Promise<Db>][] = [["PGlite", () => openDb({})]];
-if (process.env.TEST_DATABASE_URL) bases.push(["Postgres", () => openDb({ url: process.env.TEST_DATABASE_URL })]);
+if (process.env.TEST_DATABASE_URL) bases.push(["Postgres", () => openDb({ url: process.env.TEST_DATABASE_URL, key: Buffer.alloc(32, 7) })]);
 
 for (const [name, open] of bases) describe(name, () => {
   let db: Db, server: ReturnType<typeof createHttpServer>, base = "", today = "2027-01-15";

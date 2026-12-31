@@ -42,7 +42,8 @@ The backend creates its own local database in `local-data/`. Nothing else needs 
 - [How the engine decides](docs/engine.md), with sources and limits
 - [App and backoffice](docs/screens.md), including how to open them on a phone
 - [CLI and MCP server](docs/tools.md), including administration
-- [Backend and API](docs/backend.md), including what the backoffice reads and what is missing before going online
+- [Backend and API](docs/backend.md), including what the backoffice reads
+- [Accounts, privacy, encryption and backups](docs/security.md)
 - [Online: Vercel and Neon](docs/deploy.md)
 - [Price and recipe collection](docs/data.md)
 - [Ideas](docs/ideas.md) for later

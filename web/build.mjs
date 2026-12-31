@@ -11,6 +11,7 @@ const copy = (from, to) => { const f = path.join(out, to); fs.mkdirSync(path.dir
 
 fs.rmSync(out, { recursive: true, force: true });
 for (const f of ["index.html", "backoffice.html", "manifest.webmanifest", "icons"]) copy(path.join(web, f), f);
+fs.rmSync(path.join(out, "icons", "mascot.mjs"));
 for (const f of ["gabarito", "figtree"]) copy(path.join(packageOf(`@fontsource-variable/${f}`), "files", `${f}-latin-wght-normal.woff2`), `fonts/${f}.woff2`);
 // Only used to read lab reports, and only downloaded then.
 copy(path.join(packageOf("pdfjs-dist"), "build/pdf.worker.min.mjs"), "vendor/pdf.worker.min.mjs");

@@ -16,6 +16,8 @@ import { rewards, type RewardHistory } from "../engine/rewards.ts";
 import { QUESTIONS } from "../engine/reflections.ts";
 import type { Meal } from "../engine/types.ts";
 import type { Db, Query } from "./db.ts";
+import { sealPlan } from "./upgrade.ts";
+import type { Box } from "./vault.ts";
 
 export class ApiError extends TextError { status: number; constructor(status: number, m: Text) { super(m); this.status = status; } }
 export const notFound = (m: Text) => new ApiError(404, m);
@@ -41,9 +43,17 @@ export const Inputs = {
 };
 
 const DAY_MS = 864e5, json = JSON.stringify;
-const hash = (x: string) => crypto.createHash("sha256").update(x).digest("hex");
+export const hash = (x: string) => crypto.createHash("sha256").update(x).digest("hex");
 const isUuid = (x: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(x);
 const withoutNulls = (o: object) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined));
+
+interface House { box: Box; lang: Lang; createdAt: string; name: string; settings: any; pantry: Household["pantry"] | null }
+export interface Member { id: string; name: string; sharing: "private" | "household"; profile: any; consent: any }
+/** Where each sealed value lives, see vault.ts. */
+const PLACES = {
+  labs: (x: any) => `labs:${x.person_id}:${x.date}:${x.tag}`, logs: (x: any) => `logs:${x.id}`,
+  weigh_ins: (x: any) => `weigh_ins:${x.person_id}:${x.date}`, reflections: (x: any) => `reflections:${x.person_id}:${x.date}`,
+};
 
 export interface Options { today?: () => string; steps?: number; threads?: number; /** Menus a household can build in 24 hours. */ dailyPlans?: number; /** Where the worker is, when the code is bundled. */ worker?: URL }
 
@@ -76,18 +86,36 @@ export function createService(db: Db, o: Options = {}) {
     if (e.length) throw new ApiError(400, joinTexts(e, " "));
     if (x.age < 16 && !c.isGuardian) throw new ApiError(400, T("For children under 16, a parent or guardian has to authorize the use of their data.", "Para menores de 16 años, su madre, padre o tutor debe autorizar el uso de sus datos."));
   }
-  async function personOf(q: Query, householdId: string, id: string) {
-    const [p] = isUuid(id) ? await q("select id, name, profile, consent from people where id = $1 and household_id = $2", [id, householdId]) : [];
-    if (!p) throw notFound(T("That person does not exist.", "No existe esa persona."));
-    return p;
+  /** The household with what it wrote, opened. `lock` holds the row until the transaction ends. */
+  async function houseOf(q: Query, id: string, lock = false): Promise<House> {
+    const [f] = isUuid(id) ? await q(`select id, lang, data_key, data, created_at::text as created from households where id = $1${lock ? " for update" : ""}`, [id]) : [];
+    if (!f) throw notFound(T("That household does not exist.", "Esa familia no existe."));
+    const box = db.vault.box(f.id, f.data_key);
+    return { box, lang: f.lang, createdAt: f.created, ...box.open(f.data, `households:${f.id}`) };
   }
-  const current = async (q: Query, householdId: string) => (await q("select id, starts_on::text, input, plan from plans where household_id = $1 and ends_on is null", [householdId]))[0];
+  const saveHouse = (q: Query, id: string, { box, name, settings, pantry }: House) => q("update households set data = $2 where id = $1", [id, box.seal({ name, settings, pantry: pantry ?? null }, `households:${id}`)]);
+  const openPerson = (box: Box, p: any): Member => { const x = box.open(p.data, `people:${p.id}`); return { id: p.id, name: x.profile.name, sharing: p.sharing, ...x }; };
+  const peopleOf = async (q: Query, id: string, box: Box) => (await q("select id, data, sharing from people where household_id = $1 order by created_at, id", [id])).map((p) => openPerson(box, p));
+  /** What the people of a household logged in a table, by date. */
+  const logged = async (q: Query, table: keyof typeof PLACES, box: Box, where: string, values: unknown[], order = "x.date") =>
+    (await q(`select x.*, x.date::text as date from ${table} x join people p on p.id = x.person_id where ${where} order by ${order}`, values)).map((x) => ({ id: x.id, person: x.person_id as string, date: x.date as string, ...box.open(x.data, PLACES[table](x)) }));
+  const putWeight = (q: Query, box: Box, person: string, day: string, kg: number) => q("insert into weigh_ins (person_id, date, data) values ($1, $2, $3) on conflict (person_id, date) do update set data = excluded.data", [person, day, box.seal({ kg }, PLACES.weigh_ins({ person_id: person, date: day }))]);
+
+  async function personOf(q: Query, householdId: string, id: string) {
+    const { box } = await houseOf(q, householdId), [p] = isUuid(id) ? await q("select id, data, sharing from people where id = $1 and household_id = $2", [id, householdId]) : [];
+    if (!p) throw notFound(T("That person does not exist.", "No existe esa persona."));
+    return { ...openPerson(box, p), box };
+  }
+  const current = async (q: Query, householdId: string) => {
+    const [v] = await q("select id, starts_on::text, data from plans where household_id = $1 and ends_on is null", [householdId]);
+    return v && { id: v.id as string, starts_on: v.starts_on as string, ...((await houseOf(q, householdId)).box.open(v.data, `plans:${v.id}`) as { input: Household; plan: Plan }) };
+  };
   const daysSince = (startsOn: string) => Math.max(0, Math.round((Date.parse(today()) - Date.parse(startsOn)) / DAY_MS));
   const doneItems = (q: Query, plan: string) => q("select week, food, actual_price, date::text from purchases where plan_id = $1", [plan]);
 
   /** What is at home today: what the household declared or, if nothing, what was bought from the plan minus what was eaten. */
   async function atHome(q: Query, householdId: string) {
-    const [f] = await q("select pantry from households where id = $1", [householdId]);
+    const f = await houseOf(q, householdId);
     if (f.pantry) return f.pantry as Household["pantry"];
     const v = await current(q, householdId);
     if (!v) return undefined;
@@ -106,13 +134,12 @@ export function createService(db: Db, o: Options = {}) {
 
   /** Puts everything saved into the shape the engine expects. */
   async function householdOf(q: Query, householdId: string, withPantry = true): Promise<Household> {
-    const [f] = await q("select settings from households where id = $1", [householdId]);
-    const ps = await q("select id, profile from people where household_id = $1 order by created_at, id", [householdId]);
-    const of = (t: string, c: string) => q(`select x.person_id, ${c} from ${t} x join people p on p.id = x.person_id where p.household_id = $1 order by x.date`, [householdId]);
-    const labs = await of("labs", "test, value, x.date::text"), logs = await of("logs", "kind, x.date::text, red_flags, approx_kcal"), weighIns = await of("weigh_ins", "x.date::text, kg");
+    const f = await houseOf(q, householdId), ps = await peopleOf(q, householdId, f.box);
+    const of = (t: keyof typeof PLACES) => logged(q, t, f.box, "p.household_id = $1", [householdId]);
+    const labs = await of("labs"), logs = await of("logs"), weighIns = await of("weigh_ins");
     const prices = await q("select food, store, name, grams, price, date::text from prices where household_id = $1", [householdId]);
     // The scale corrects the expenditure, only for the period in which they ate with these menus (up to 6 weeks).
-    const plans = await q("select starts_on::text, coalesce(ends_on, $2::date)::text as end, plan->'summary' as summary from plans where household_id = $1 and coalesce(ends_on, $2::date) >= $2::date - 42 order by starts_on", [householdId, today()]);
+    const plans = (await q("select id, starts_on::text, coalesce(ends_on, $2::date)::text as end, summary from plans where household_id = $1 and coalesce(ends_on, $2::date) >= $2::date - 42 order by starts_on", [householdId, today()])).map((v) => ({ starts_on: v.starts_on as string, end: v.end as string, summary: f.box.open(v.summary, `plans.summary:${v.id}`).summary }));
     const ateFrom = (name: string) => {
       let days = 0, kcal = 0, since = "";
       for (const v of plans) {
@@ -122,12 +149,12 @@ export function createService(db: Db, o: Options = {}) {
       return days ? { kcal: kcal / days, since } : null;
     };
     const people = ps.map((p) => {
-      const mine = (xs: any[]) => xs.filter((x) => x.person_id === p.id), c = ateFrom(p.profile.name);
+      const mine = (xs: any[]) => xs.filter((x) => x.person === p.id), c = ateFrom(p.profile.name);
       const kg = mine(weighIns), since = kg.filter((x) => c && x.date >= c.since).map((x) => ({ date: x.date, kg: x.kg }));
       return {
         ...p.profile, ...(kg.length && { weightKg: kg.at(-1).kg }),
         labs: mine(labs).map((x) => ({ test: x.test, value: x.value, date: x.date, confirmed: true })),
-        logs: mine(logs).map((x) => withoutNulls({ kind: x.kind, date: x.date, redFlags: x.red_flags, approxKcal: x.approx_kcal })),
+        logs: mine(logs).map((x) => withoutNulls({ kind: x.kind, date: x.date, redFlags: x.redFlags, approxKcal: x.approxKcal })),
         ...(c && since.length > 1 && { weighIns: since, eatenKcal: c.kcal }),
       } as Person;
     });
@@ -142,17 +169,23 @@ export function createService(db: Db, o: Options = {}) {
 
   /** Days on which the person had a menu to follow. */
   async function menuDatesOf(householdId: string, name: string): Promise<Set<string>> {
-    const plans = await db.q("select starts_on::text as since, coalesce(ends_on, $2::date)::text as until, ends_on is null as current, plan->'days' <> '[]'::jsonb and plan->'summary' @> $3::jsonb as mine from plans where household_id = $1", [householdId, today(), json([{ name }])]), dates = new Set<string>();
+    const { box } = await houseOf(db.q, householdId), rows = await db.q("select id, starts_on::text as since, coalesce(ends_on, $2::date)::text as until, ends_on is null as current, summary from plans where household_id = $1", [householdId, today()]), dates = new Set<string>();
+    const plans = rows.map((v) => { const x = box.open(v.summary, `plans.summary:${v.id}`); return { ...v, mine: x.days > 0 && x.summary.some((y: any) => y.name === name) } as any; });
     for (const v of plans) if (v.mine) for (let d = v.since, n = 0; n < 28 && (d < v.until || (v.current && d <= v.until)); d = addDays(d, 1), n++) dates.add(d);
     return dates;
   }
 
+  const outingsOf = async (householdId: string, box: Box, since = "1900-01-01") => (await db.q("select id, date::text, kind, data from eating_out where household_id = $1 and date >= $2::date order by eating_out.date desc, created_at desc", [householdId, since]))
+    .map(({ data, ...x }) => ({ ...x, ...box.open(data, `eating_out:${x.id}`) }) as { id: string; date: string; kind: "out" | "delivery"; cost: number; place: string | null });
+
   const s = {
+    houseOf, peopleOf, personOf,
     db, today, catalogNow,
     async createHousehold(x: z.input<typeof Inputs.household>) {
       const key = crypto.randomBytes(24).toString("base64url");
-      const [f] = await db.q("insert into households (name, key_hash, settings, lang) values ($1, $2, $3::jsonb, $4) returning id", [x.name, hash(key), json(x.settings), x.lang ?? "es"]);
-      return { id: f.id, key };
+      const id = crypto.randomUUID(), dataKey = db.vault.newKey(id);
+      await db.q("insert into households (id, key_hash, data_key, data, lang) values ($1, $2, $3, $4, $5)", [id, hash(key), dataKey, db.vault.box(id, dataKey).seal({ name: x.name, settings: x.settings, pantry: null }, `households:${id}`), x.lang ?? "es"]);
+      return { id, key };
     },
     async authenticate(key: string): Promise<{ id: string; lang: Lang }> {
       const [f] = key ? await db.q("select id, lang from households where key_hash = $1", [hash(key)]) : [];
@@ -163,67 +196,69 @@ export function createService(db: Db, o: Options = {}) {
     async newKey(id: string) {
       const key = crypto.randomBytes(24).toString("base64url");
       await db.q("update households set key_hash = $2 where id = $1", [id, hash(key)]);
+      await db.q("delete from push_devices where household_id = $1 and session_hash is null", [id]); // whoever had the old key stops getting notifications
       return { id, key };
     },
     async household(id: string) {
-      const [f] = await db.q(`select id, name, lang, settings, created_at::text as "createdAt" from households where id = $1`, [id]);
-      if (!f) throw notFound(T("That household does not exist.", "Esa familia no existe."));
-      const people = await db.q("select id, profile, consent from people where household_id = $1 order by created_at, id", [id]);
+      const f = await houseOf(db.q, id), people = await peopleOf(db.q, id, f.box);
       const now = await householdOf(db.q, id, false), goals = now.people.map((p) => computeGoals(p, today())), v = await current(db.q, id);
       return {
-        ...(f as { id: string; name: string; lang: Lang; settings: any; createdAt: string }), today: today(), budget: { month: today().slice(0, 7), amount: budgetOfMonth(f.settings, today().slice(0, 7)) }, atHome: (await atHome(db.q, id)) ?? {}, menuOutdated: !!v && outdated(now, goals, v as any),
-        people: people.map((p, i) => ({ ...(p as { id: string; profile: any; consent: any }), weightKg: now.people[i].weightKg, goals: goals[i] })),
+        id, name: f.name, lang: f.lang, settings: f.settings, createdAt: f.createdAt, today: today(), budget: { month: today().slice(0, 7), amount: budgetOfMonth(f.settings, today().slice(0, 7)) }, atHome: (await atHome(db.q, id)) ?? {}, menuOutdated: !!v && outdated(now, goals, v),
+        people: people.map(({ id, profile, consent, sharing }, i) => ({ id, profile, consent, sharing, weightKg: now.people[i].weightKg, goals: goals[i] })),
       };
     },
     updateHousehold: (id: string, x: z.infer<typeof Inputs.settings>) => db.tx(async (q) => {
       const { foods } = await catalogNow(q), badItems = Object.keys(x.pantry ?? {}).filter((a) => !foods[a]);
       if (badItems.length) throw new ApiError(400, T(`I do not know these foods: ${badItems.join(", ")}.`, `No conozco estos alimentos: ${badItems.join(", ")}.`));
-      const [f] = await q("select name, lang, settings from households where id = $1 for update", [id]);
+      const f = await houseOf(q, id, true);
       const changed = { ...f.settings, ...x.settings }, month = today().slice(0, 7);
       // With a budget that changes over time, "the budget is X" means from this month on, and what was said for the past stays.
       if (x.settings?.monthlyBudget !== undefined && !x.settings.budgetChanges && f.settings.budgetChanges?.length) { changed.monthlyBudget = f.settings.monthlyBudget; changed.budgetChanges = changeBudget(f.settings.budgetChanges, { month, amount: x.settings.monthlyBudget }); }
-      await q("update households set name = $2, settings = $3::jsonb, lang = $4 where id = $1", [id, x.name ?? f.name, json(changed), x.lang ?? f.lang]);
-      if (x.pantry !== undefined) await q("update households set pantry = $2::jsonb where id = $1", [id, x.pantry && json(x.pantry)]);
+      await saveHouse(q, id, { ...f, name: x.name ?? f.name, settings: changed, pantry: x.pantry === undefined ? f.pantry : x.pantry });
+      if (x.lang) await q("update households set lang = $2 where id = $1", [id, x.lang]);
       return { ok: true };
     }),
     async deleteHousehold(id: string) { await db.q("delete from households where id = $1", [id]); return { ok: true }; },
     async exportData(id: string) {
-      const [f] = await db.q("select name, lang, settings, created_at::text from households where id = $1", [id]);
-      const consents = await db.q("select name, consent from people where household_id = $1", [id]);
-      const plans = await db.q(`select id, starts_on::text as "startsOn", ends_on::text as "endsOn", input, plan from plans where household_id = $1 order by created_at`, [id]);
+      const { box, name, lang, settings, createdAt } = await houseOf(db.q, id), people = await peopleOf(db.q, id, box), names = new Map(people.map((p) => [p.id, p.name]));
+      const consents = people.map((p) => ({ name: p.name, consent: p.consent })), named = ({ person, id: _, ...x }: any) => ({ name: names.get(person), ...x });
+      const plans = (await db.q(`select id, starts_on::text as "startsOn", ends_on::text as "endsOn", data from plans where household_id = $1 order by created_at`, [id])).map(({ data, ...v }) => ({ ...v, ...(box.open(data, `plans:${v.id}`) as { input: Household; plan: Plan }) }));
       const purchases = await db.q(`select c.plan_id as "planId", c.week, c.food, c.date::text, c.actual_price as "actualPrice" from purchases c join plans p on p.id = c.plan_id where p.household_id = $1`, [id]);
-      const weighIns = await db.q("select p.name, x.date::text, x.kg from weigh_ins x join people p on p.id = x.person_id where p.household_id = $1 order by x.date", [id]);
-      const mealsDone = await db.q("select p.name, x.date::text, x.meal from meals_done x join people p on p.id = x.person_id where p.household_id = $1 order by x.date", [id]);
-      const reflections = await db.q("select p.name, x.date::text, x.mood, x.question, x.note from reflections x join people p on p.id = x.person_id where p.household_id = $1 order by x.date", [id]);
-      const eatingOut = await db.q("select date::text, kind, cost, place from eating_out where household_id = $1 order by date", [id]);
-      return { settings: f, consents, eatingOut, household: await householdOf(db.q, id), weighIns, mealsDone, reflections, plans, purchases };
+      const weighIns = (await logged(db.q, "weigh_ins", box, "p.household_id = $1", [id])).map(named), reflections = (await logged(db.q, "reflections", box, "p.household_id = $1", [id])).map(named);
+      const mealsDone = (await db.q("select x.person_id as person, x.date::text, x.meal from meals_done x join people p on p.id = x.person_id where p.household_id = $1 order by x.date", [id])).map(named);
+      const reminders = (await db.q("select person_id as person, lang, choices from push_devices where household_id = $1 order by created_at", [id])).map(named);
+      const eatingOut = (await outingsOf(id, box)).map(({ id: _, ...x }) => x).reverse();
+      return { settings: { name, lang, settings, created_at: createdAt }, consents, reminders, eatingOut, household: await householdOf(db.q, id), weighIns, mealsDone, reflections, plans, purchases };
     },
 
     createPerson: (householdId: string, x: z.infer<typeof Inputs.person>) => db.tx(async (q) => {
       checkPerson(x.profile, x.consent);
-      await q("select 1 from households where id = $1 for update", [householdId]);
-      const others = await q("select name from people where household_id = $1", [householdId]);
+      const { box } = await houseOf(q, householdId, true), others = await peopleOf(q, householdId, box);
       if (others.length >= 10) throw new ApiError(409, T("A household can have up to 10 people.", "Una familia puede tener hasta 10 personas."));
       if (others.some((p) => p.name === x.profile.name)) throw new ApiError(409, T("There is already someone with that name.", "Ya hay alguien con ese nombre."));
-      const [p] = await q("insert into people (household_id, name, profile, consent) values ($1, $2, $3::jsonb, $4::jsonb) returning id", [householdId, x.profile.name, json(x.profile), json({ ...x.consent, date: today() })]);
-      await q("insert into weigh_ins (person_id, date, kg) values ($1, $2, $3)", [p.id, today(), x.profile.weightKg]);
-      return { id: p.id, goals: await goalsOf(q, householdId, x.profile.name) };
+      const id = crypto.randomUUID();
+      await q("insert into people (id, household_id, data) values ($1, $2, $3)", [id, householdId, box.seal({ profile: x.profile, consent: { ...x.consent, date: today() } }, `people:${id}`)]);
+      await putWeight(q, box, id, today(), x.profile.weightKg);
+      return { id, goals: await goalsOf(q, householdId, x.profile.name) };
     }),
     updatePerson: (householdId: string, id: string, x: z.infer<typeof Inputs.profile>) => db.tx(async (q) => {
+      await houseOf(q, householdId, true); // one change at a time, so two people never end up with the same name
       const p = await personOf(q, householdId, id), profile = withoutNulls({ ...p.profile, ...x }) as any;
       checkPerson(profile, p.consent);
-      if (profile.name !== p.name && (await q("select 1 from people where household_id = $1 and name = $2", [householdId, profile.name])).length) throw new ApiError(409, T("There is already someone with that name.", "Ya hay alguien con ese nombre."));
-      await q("update people set name = $2, profile = $3::jsonb where id = $1", [id, profile.name, json(profile)]);
-      if (x.weightKg !== undefined) await q("insert into weigh_ins (person_id, date, kg) values ($1, $2, $3) on conflict (person_id, date) do update set kg = excluded.kg", [id, today(), x.weightKg]);
+      if (profile.name !== p.name && (await peopleOf(q, householdId, p.box)).some((y) => y.name === profile.name)) throw new ApiError(409, T("There is already someone with that name.", "Ya hay alguien con ese nombre."));
+      await q("update people set data = $2 where id = $1", [id, p.box.seal({ profile, consent: p.consent }, `people:${id}`)]);
+      if (x.weightKg !== undefined) await putWeight(q, p.box, id, today(), x.weightKg);
       return { goals: await goalsOf(q, householdId, profile.name) };
     }),
     /** Plans keep a copy of the person's data, so they are deleted too. What is at home is kept. */
-    deletePerson: (householdId: string, id: string) => db.tx(async (q) => {
-      await personOf(q, householdId, id);
-      const home = await atHome(q, householdId);
-      await q("update households set pantry = $2::jsonb where id = $1", [householdId, home ? json(home) : null]);
+    async removePerson(q: Query, householdId: string, id: string) {
+      const f = await houseOf(q, householdId, true); await personOf(q, householdId, id);
+      await saveHouse(q, householdId, { ...f, pantry: await atHome(q, householdId) });
       await q("delete from plans where household_id = $1", [householdId]);
       await q("delete from people where id = $1", [id]);
+    },
+    deletePerson: (householdId: string, id: string) => db.tx(async (q) => {
+      await s.removePerson(q, householdId, id);
       return { ok: true, notice: T("The menus were deleted too, because they contained their data. Create a new one.", "Se borraron también los menús, porque contenían sus datos. Crea uno nuevo.") };
     }),
 
@@ -233,20 +268,22 @@ export function createService(db: Db, o: Options = {}) {
       for (const x of xs) { // an impossible value is not saved
         const r = interpret([x], { age: 30 }, x.date);
         if (!r.readings.length) throw new ApiError(400, r.notices[0] ?? T("Check that value.", "Revisa ese valor."));
-        await q("insert into labs (person_id, test, value, date) values ($1, $2, $3, $4) on conflict (person_id, test, date) do update set value = excluded.value", [id, x.test, x.value, notFuture(x.date)]);
+        const tag = p.box.tag(x.test), day = notFuture(x.date);
+        await q("insert into labs (person_id, tag, date, data) values ($1, $2, $3, $4) on conflict (person_id, tag, date) do update set data = excluded.data", [id, tag, day, p.box.seal({ test: x.test, value: x.value }, PLACES.labs({ person_id: id, date: day, tag }))]);
       }
       return { goals: await goalsOf(q, householdId, p.name) };
     }),
     log: (householdId: string, id: string, x: z.infer<typeof Inputs.entry>) => db.tx(async (q) => {
       const p = await personOf(q, householdId, id), before = await goalsOf(q, householdId, p.name);
-      await q("insert into logs (person_id, date, kind, red_flags, approx_kcal) values ($1, $2, $3, $4::jsonb, $5)", [id, notFuture(x.date ?? today()), x.kind, x.redFlags?.length ? json(x.redFlags) : null, x.approxKcal ?? null]);
+      const log = crypto.randomUUID();
+      await q("insert into logs (id, person_id, date, data) values ($1, $2, $3, $4)", [log, id, notFuture(x.date ?? today()), p.box.seal({ kind: x.kind, redFlags: x.redFlags?.length ? x.redFlags : null, approxKcal: x.approxKcal ?? null }, PLACES.logs({ id: log }))]);
       const goals = await goalsOf(q, householdId, p.name), v = await current(q, householdId);
       const inPlan = v?.plan.goals.find((m: any) => m.name === p.name)?.kcal ?? before.kcal;
       return { urgent: goals.adjustment.urgent, messages: goals.adjustment.messages, kcal: goals.kcal, shouldRebuild: !goals.adjustment.urgent && Math.abs(goals.kcal - inPlan) >= 50 };
     }),
     weigh: (householdId: string, id: string, x: z.infer<typeof Inputs.weighIn>) => db.tx(async (q) => {
       const p = await personOf(q, householdId, id);
-      await q("insert into weigh_ins (person_id, date, kg) values ($1, $2, $3) on conflict (person_id, date) do update set kg = excluded.kg", [id, notFuture(x.date ?? today()), x.kg]);
+      await putWeight(q, p.box, id, notFuture(x.date ?? today()), x.kg);
       return { goals: await goalsOf(q, householdId, p.name) };
     }),
 
@@ -265,8 +302,8 @@ export function createService(db: Db, o: Options = {}) {
     },
     /** One a day: writing again replaces it. */
     async reflect(householdId: string, id: string, x: z.infer<typeof Inputs.reflection>) {
-      await personOf(db.q, householdId, id);
-      await db.q("insert into reflections (person_id, date, mood, question, note) values ($1, $2, $3, $4, $5) on conflict (person_id, date) do update set mood = excluded.mood, question = excluded.question, note = excluded.note", [id, notFuture(x.date ?? today()), x.mood, x.question ?? null, x.note || null]);
+      const { box } = await personOf(db.q, householdId, id), day = notFuture(x.date ?? today());
+      await db.q("insert into reflections (person_id, date, data) values ($1, $2, $3) on conflict (person_id, date) do update set data = excluded.data", [id, day, box.seal({ mood: x.mood, question: x.question ?? null, note: x.note || null }, PLACES.reflections({ person_id: id, date: day }))]);
       return { ok: true };
     },
     async removeReflection(householdId: string, id: string, day: string) {
@@ -277,11 +314,10 @@ export function createService(db: Db, o: Options = {}) {
     },
     /** Everything the person logged in the last 12 months or so. */
     async history(householdId: string, id: string) {
-      await personOf(db.q, householdId, id);
-      const since = addDays(today(), -400), get = (t: string, c: string, order = "x.date desc") => db.q(`select ${c} from ${t} x where x.person_id = $1 and x.date >= $2 order by ${order}`, [id, since]);
+      const { box } = await personOf(db.q, householdId, id), since = addDays(today(), -400), get = async (t: keyof typeof PLACES, order = "x.date desc") => (await logged(db.q, t, box, "x.person_id = $1 and x.date >= $2", [id, since], order)).map(({ person: _, id: log, ...x }) => (t === "logs" ? { id: log, ...x } : x));
       return {
-        weighIns: await get("weigh_ins", "x.date::text, x.kg"), labs: await get("labs", "x.test, x.value, x.date::text"), meals: await get("meals_done", "x.date::text, x.meal"),
-        logs: await get("logs", `x.id, x.date::text, x.kind, x.red_flags as "redFlags", x.approx_kcal as "approxKcal"`, "x.date desc, x.created_at desc"), reflections: await get("reflections", "x.date::text, x.mood, x.question, x.note"),
+        weighIns: await get("weigh_ins"), labs: await get("labs"), meals: await db.q("select date::text, meal from meals_done where person_id = $1 and date >= $2 order by meals_done.date desc", [id, since]),
+        logs: await get("logs", "x.date desc, x.created_at desc"), reflections: await get("reflections"),
       };
     },
     async progress(householdId: string, id: string, asked = "week") {
@@ -292,8 +328,8 @@ export function createService(db: Db, o: Options = {}) {
     },
     /** Streak, points, goals of the day and stickers, from everything ever logged. */
     async rewards(householdId: string, id: string) {
-      const p = await personOf(db.q, householdId, id), get = (t: string, c: string) => db.q(`select ${c} from ${t} x where x.person_id = $1`, [id]);
-      const h = { weighIns: await get("weigh_ins", "x.date::text"), meals: await get("meals_done", "x.date::text, x.meal"), logs: await get("logs", "x.date::text, x.kind"), reflections: await get("reflections", "x.date::text, x.note") };
+      const p = await personOf(db.q, householdId, id), get = (t: keyof typeof PLACES) => logged(db.q, t, p.box, "x.person_id = $1", [id]);
+      const h = { weighIns: await get("weigh_ins"), meals: await db.q("select date::text, meal from meals_done where person_id = $1", [id]), logs: await get("logs"), reflections: await get("reflections") };
       return rewards(h as unknown as RewardHistory, today(), await menuDatesOf(householdId, p.name), { off: !!p.profile.conditions?.includes("eating_disorder") });
     },
 
@@ -308,13 +344,13 @@ export function createService(db: Db, o: Options = {}) {
         const plan = await build(household);
         return await db.tx(async (q) => {
           // If someone left the household while it was being built, this plan no longer works.
-          await q("select 1 from households where id = $1 for update", [householdId]);
-          const now = (await q("select name from people where household_id = $1", [householdId])).map((p) => p.name).sort().join("|");
+          const f = await houseOf(q, householdId, true), now = (await peopleOf(q, householdId, f.box)).map((p) => p.name).sort().join("|");
           if (now !== household.people.map((p) => p.name).sort().join("|")) throw new ApiError(409, T("The household changed while we were building the menu. Create it again.", "La familia cambió mientras armábamos el menú. Créalo de nuevo."));
           await q("update plans set ends_on = $2 where household_id = $1 and ends_on is null", [householdId, today()]);
-          const [f] = await q("insert into plans (household_id, starts_on, input, plan) values ($1, $2, $3::jsonb, $4::jsonb) returning id", [householdId, today(), json(household), json(plan)]);
-          await q("update households set pantry = null where id = $1", [householdId]);
-          return { id: f.id, startsOn: today(), usedFromHome: Object.keys(household.pantry ?? {}).length, plan };
+          const id = crypto.randomUUID(), { data, summary_data } = sealPlan(f.box, id, household, plan);
+          await q("insert into plans (id, household_id, starts_on, data, summary) values ($1, $2, $3, $4, $5)", [id, householdId, today(), data, summary_data]);
+          await saveHouse(q, householdId, { ...f, pantry: null });
+          return { id, startsOn: today(), usedFromHome: Object.keys(household.pantry ?? {}).length, plan };
         });
       } finally { building.delete(householdId); }
     },
@@ -367,19 +403,19 @@ export function createService(db: Db, o: Options = {}) {
 
     /** The budget month by month, with what was actually spent and what the current menu needs. */
     async budget(householdId: string) {
-      const [f] = await db.q("select settings from households where id = $1", [householdId]), month = today().slice(0, 7), at = (n: number) => new Date(Date.UTC(+month.slice(0, 4), +month.slice(5) - 1 + n, 1)).toISOString().slice(0, 7);
+      const f = await houseOf(db.q, householdId), month = today().slice(0, 7), at = (n: number) => new Date(Date.UTC(+month.slice(0, 4), +month.slice(5) - 1 + n, 1)).toISOString().slice(0, 7);
       const months = Array.from({ length: 10 }, (_, i) => at(i - 3)), since = `${months[0]}-01`, spent = new Map(months.map((m) => [m, { groceries: 0, eatingOut: 0 }]));
-      const plans = await db.q("select id, plan->'purchases' as weeks from plans where household_id = $1 and coalesce(ends_on, $2::date) >= $2::date", [householdId, since]), weeks = new Map(plans.map((p) => [p.id, p.weeks]));
+      const plans = await db.q("select id, data from plans where household_id = $1 and coalesce(ends_on, $2::date) >= $2::date and exists (select 1 from purchases c where c.plan_id = plans.id and c.actual_price is null)", [householdId, since]), weeks = new Map(plans.map((p) => [p.id, f.box.open(p.data, `plans:${p.id}`).plan.purchases]));
       for (const c of await db.q("select c.plan_id, c.week, c.food, c.date::text, c.actual_price from purchases c join plans p on p.id = c.plan_id where p.household_id = $1 and c.date >= $2::date", [householdId, since])) {
         const m = spent.get(c.date.slice(0, 7)); if (m) m.groceries += c.actual_price ?? weeks.get(c.plan_id)?.[c.week - 1]?.lines.find((l: any) => l.food === c.food)?.cost ?? 0;
       }
-      const outings = await db.q("select id, date::text, kind, cost, place from eating_out where household_id = $1 and date >= $2::date order by date desc, created_at desc", [householdId, since]);
+      const outings = await outingsOf(householdId, f.box, since);
       for (const x of outings) { const m = spent.get(x.date.slice(0, 7)); if (m) m.eatingOut += x.cost; }
       const v = await current(db.q, householdId), p = v?.plan as Plan | undefined;
       return {
         month, amount: budgetOfMonth(f.settings, month), changes: f.settings.budgetChanges ?? [],
         months: months.map((m) => { const x = spent.get(m)!, amount = budgetOfMonth(f.settings, m), total = x.groceries + x.eatingOut; return { month: m, amount, once: !!f.settings.budgetChanges?.some((y: any) => y.once && y.month === m), spent: m > month ? null : { ...x, total, left: amount - total } }; }),
-        familyMeals: f.settings.familyMeals ?? [], eatingOut: outings as { id: string; date: string; kind: "out" | "delivery"; cost: number; place: string | null }[],
+        familyMeals: f.settings.familyMeals ?? [], eatingOut: outings,
         plan: p?.days.length ? { monthlyCost: p.monthlyCost, monthlyBudget: p.monthlyBudget, affordable: p.affordable, groceries: p.monthlyCost - p.monthlyOrdersCost - (p.monthlyFamilyMealsCost ?? 0), orders: p.monthlyOrdersCost, familyMealsCost: p.monthlyFamilyMealsCost ?? 0, roomPerFamilyMeal: p.roomPerFamilyMeal ?? null,
           familyMeals: (p.familyMeals ?? []).map((x) => ({ ...x, date: addDays(v!.starts_on, x.day - 1) })) } : null,
       };
@@ -387,22 +423,23 @@ export function createService(db: Db, o: Options = {}) {
     setBudget: (householdId: string, month: string, x: z.infer<typeof Inputs.budget>) => db.tx(async (q) => {
       if (!Month.safeParse(month).success) throw new ApiError(400, T("Write the month as 2027-03.", "Escribe el mes como 2027-03."));
       if (month < today().slice(0, 7)) throw new ApiError(400, T("Months that already went by do not change.", "Los meses que ya pasaron no se cambian."));
-      const [f] = await q("select settings from households where id = $1 for update", [householdId]), budgetChanges = changeBudget(f.settings.budgetChanges, { month, ...x });
+      const f = await houseOf(q, householdId, true), budgetChanges = changeBudget(f.settings.budgetChanges, { month, ...x });
       if (budgetChanges.length > 60) throw new ApiError(409, T("There are too many budget changes. Remove some.", "Hay demasiados cambios de presupuesto. Quita algunos."));
-      await q("update households set settings = $2::jsonb where id = $1", [householdId, json({ ...f.settings, budgetChanges })]);
+      await saveHouse(q, householdId, { ...f, settings: { ...f.settings, budgetChanges } });
       return { month, amount: budgetOfMonth({ ...f.settings, budgetChanges }, month), changes: budgetChanges };
     }),
     /** The month goes back to what came before it. */
     removeBudget: (householdId: string, month: string) => db.tx(async (q) => {
-      const [f] = await q("select settings from households where id = $1 for update", [householdId]), before = (f.settings.budgetChanges ?? []) as z.infer<typeof BudgetChange>[], budgetChanges = before.filter((x) => x.month !== month);
+      const f = await houseOf(q, householdId, true), before = (f.settings.budgetChanges ?? []) as z.infer<typeof BudgetChange>[], budgetChanges = before.filter((x) => x.month !== month);
       if (budgetChanges.length === before.length) throw notFound(T("That month has no change of its own.", "Ese mes no tiene un cambio propio."));
       if (month < today().slice(0, 7)) throw new ApiError(400, T("Months that already went by do not change.", "Los meses que ya pasaron no se cambian."));
-      await q("update households set settings = $2::jsonb where id = $1", [householdId, json({ ...f.settings, budgetChanges })]);
+      await saveHouse(q, householdId, { ...f, settings: { ...f.settings, budgetChanges } });
       return { month, amount: budgetOfMonth({ ...f.settings, budgetChanges }, month), changes: budgetChanges };
     }),
     async addEatingOut(householdId: string, x: z.infer<typeof Inputs.eatingOut>) {
-      const [r] = await db.q("insert into eating_out (household_id, date, kind, cost, place) values ($1, $2, $3, $4, $5) returning id", [householdId, notFuture(x.date ?? today()), x.kind, x.cost, x.place ?? null]);
-      return { id: r.id as string };
+      const { box } = await houseOf(db.q, householdId), id = crypto.randomUUID();
+      await db.q("insert into eating_out (id, household_id, date, kind, data) values ($1, $2, $3, $4, $5)", [id, householdId, notFuture(x.date ?? today()), x.kind, box.seal({ cost: x.cost, place: x.place ?? null }, `eating_out:${id}`)]);
+      return { id };
     },
     async removeEatingOut(householdId: string, id: string) {
       const gone = isUuid(id) ? await db.q("delete from eating_out where id = $1 and household_id = $2 returning id", [id, householdId]) : [];

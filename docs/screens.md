@@ -14,6 +14,8 @@ npm run backend      # http://127.0.0.1:4600 with your own data
 
 A link such as `/#key=...` signs in directly. Whoever has the link has the household, so treat it as a password.
 
+Online there are accounts instead: that link opens the first one, `/#invite=...` opens another person's, and each one sees what [security.md](security.md) says. Try it with `npm run demo -- --accounts`.
+
 ## The app
 
 1. **Family**: name, monthly budget, stores and how they cook.
@@ -42,6 +44,18 @@ A streak, points, levels, three goals a day and 12 stickers, in Today and Progre
 - They are off for people with an eating disorder, and anyone can hide them on their device.
 
 They are worked out from the logs each time, so unticking a meal takes back what it gave. No professional has reviewed these rules either.
+
+## Rulo and the reminders
+
+Rulo is the mascot: a cat with a raccoon's mask, drawn in `web/mascot.tsx` with five poses. An original character, so it can go with the public code. He speaks on Today, and sends notifications to the phones that turn them on, in Today or in Family.
+
+- Each phone gets the reminders of one person and has its own times: the four meals, shopping, the end of the menu and the pause.
+- A meal already ticked is not announced, nor is shopping with nothing left to buy. A person without a menu gets no meal reminders.
+- The text never has names, conditions, medication, weight or tests, because others can read a locked phone. The name of the dish is off unless the person asks for it.
+- He invites and never scolds: no lost streaks, no missed meals, no reminder to weigh in. After logging feeling unwell only the meals stay, with a calmer text; after a serious symptom, nothing that day.
+- On iPhone, notifications need the app added to the Home Screen. On any phone they need HTTPS or `localhost`.
+
+The rules and texts are in `engine/reminders.ts`. After changing the drawing, `node web/icons/mascot.mjs` makes the notification pictures again.
 
 ## On a phone
 

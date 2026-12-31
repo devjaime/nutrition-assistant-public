@@ -1,6 +1,7 @@
 /**
- * JSON API. A household uses its own key (`Authorization: Bearer <key>`). The administration uses the admin key and `/admin/...`,
- * where `/admin/households/:id` followed by any household route does the same thing for that household.
+ * JSON API. A household uses its own key (`Authorization: Bearer <key>`). With `accounts` (online),
+ * people enter with their own account instead, and privacy.ts decides what each one sees. The administration uses the admin key and
+ * `/admin/...`, where `/admin/households/:id` followed by any household route does the same thing for that household.
  */
 import crypto from "node:crypto";
 import http from "node:http";
@@ -10,16 +11,19 @@ import type { ZodType } from "zod";
 import type { CatalogKind } from "../engine/catalog.ts";
 import { localize, parseLang, T, TextError, type Lang } from "../engine/i18n.ts";
 import { issues } from "../tools/schema.ts";
+import { AccountInputs, createAccounts, SESSION_SECONDS, type Accounts } from "./accounts.ts";
 import { AdminInputs, createAdmin, type Admin, type AdminFilter } from "./admin.ts";
+import { createReminders, ReminderInputs, type Reminders } from "./reminders.ts";
 import { sendScreen } from "./screens.ts";
 import { createPriceSync, SITES, type PriceSync } from "./prices.ts";
-import { ApiError, Inputs, type Service } from "./service.ts";
+import { createPrivacy, RULES, type Privacy, type Viewer } from "./privacy.ts";
+import { ApiError, hash, Inputs, type Service } from "./service.ts";
 
 const gzip = promisify(zlib.gzip);
 
-interface Args { household: string; p: string[]; body: any; filter: AdminFilter }
+interface Args { /** The session that asks, hashed. Only with accounts. */ session?: string; household: string; p: string[]; body: any; filter: AdminFilter }
 /** `name` is what gets written in the activity log. */
-interface Route { name: string; method: string; path: string; run: (s: Service, a: Args, admin: Admin, prices: PriceSync) => unknown; body?: ZodType; status?: number }
+interface Route { name: string; method: string; path: string; run: (s: Service, a: Args, admin: Admin, prices: PriceSync, reminders: Reminders, accounts: Accounts) => unknown; body?: ZodType; status?: number }
 const week = (x: string) => { if (!/^[1-4]$/.test(x)) throw new ApiError(404, T("The week goes from 1 to 4.", "La semana va de 1 a 4.")); return +x; };
 
 export const HOUSEHOLD_ROUTES: Route[] = [
@@ -54,6 +58,10 @@ export const HOUSEHOLD_ROUTES: Route[] = [
   { name: "add_eating_out", method: "POST", path: "/eating-out", run: (s, a) => s.addEatingOut(a.household, a.body), body: Inputs.eatingOut, status: 201 },
   { name: "remove_eating_out", method: "DELETE", path: "/eating-out/:x", run: (s, a) => s.removeEatingOut(a.household, a.p[0]) },
   { name: "prices", method: "GET", path: "/prices", run: async (_s, _a, _ad, pr) => ({ stores: await pr.status() }) },
+  { name: "reminders_key", method: "GET", path: "/reminders/key", run: (_s, _a, _ad, _pr, r) => r.publicKey() },
+  { name: "save_reminders", method: "PUT", path: "/people/:x/reminders", run: (_s, a, _ad, _pr, r) => r.save(a.household, a.p[0], a.body, a.session), body: ReminderInputs.device },
+  { name: "remove_reminders", method: "POST", path: "/reminders/off", run: (_s, a, _ad, _pr, r) => r.remove(a.household, a.body), body: ReminderInputs.endpoint },
+  { name: "test_reminder", method: "POST", path: "/reminders/test", run: (_s, a, _ad, _pr, r) => r.test(a.household, a.body), body: ReminderInputs.endpoint },
 ];
 
 const kinds: [CatalogKind, string][] = [["food", "foods"], ["product", "products"], ["recipe", "recipes"]];
@@ -79,6 +87,7 @@ export const ADMIN_ROUTES: Route[] = [
     return { started: pr.start(a.filter.store ? [a.filter.store] : undefined) };
   } },
   { name: "new_key", method: "POST", path: "/households/:x/key", run: async (s, a) => { await s.household(a.household); return s.newKey(a.household); } },
+  { name: "reset_access", method: "POST", path: "/households/:x/accounts/:x/reset", run: (_s, a, _ad, _pr, _r, ac) => ac.resetLink(a.household, a.p[1]) },
 ];
 
 async function readBody(req: http.IncomingMessage): Promise<unknown> {
@@ -109,7 +118,78 @@ const UUID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 type Wanted = Lang | "all";
 const wanted = (url: URL, req: http.IncomingMessage): Wanted | undefined => (url.searchParams.get("lang") === "all" ? "all" : parseLang(url.searchParams.get("lang")) ?? parseLang(req.headers["accept-language"]));
 
-async function handle(s: Service, admin: Admin, prices: PriceSync, { adminKey, closed, checksPrices = true }: HttpOptions, req: http.IncomingMessage, use: (l: Lang) => void): Promise<[number, unknown]> {
+const COOKIE = "__Host-session";
+const cookieOf = (req: http.IncomingMessage) => new RegExp(`(?:^|;\\s*)${COOKIE}=([\\w-]+)`).exec(req.headers.cookie ?? "")?.[1] ?? "";
+const setCookie = (value: string, seconds: number) => ({ "set-cookie": `${COOKIE}=${value}; Path=/; Max-Age=${seconds}; HttpOnly; Secure; SameSite=Strict` });
+/** The browser says where a request comes from. One that changes something has to come from this same site. */
+function sameSite(req: http.IncomingMessage) {
+  const from = req.headers["sec-fetch-site"], origin = req.headers.origin;
+  let ok = !from || from === "same-origin";
+  if (origin) try { ok &&= new URL(origin).host === req.headers.host; } catch { ok = false; }
+  if (!ok) throw new ApiError(403, T("This request came from another site.", "Este pedido vino de otro sitio."));
+}
+
+interface AccountRoute { name: string; method: string; path: string; body?: ZodType; status?: number; /** Who can use it: anyone, someone signed in, or who manages the household. */ who: "anyone" | "account" | "owner"; run: (a: Accounts, v: Viewer, p: string[], body: any) => Promise<any> }
+/** Only where people have accounts. An answer with `session` opens it: it goes in a cookie that scripts cannot read, never in the body. */
+export const ACCOUNT_ROUTES: AccountRoute[] = [
+  { name: "sign_in", method: "POST", path: "/session", who: "anyone", body: AccountInputs.signIn, run: (a, _v, _p, x) => a.signIn(x) },
+  { name: "open_link", method: "POST", path: "/link", who: "anyone", body: AccountInputs.link, run: (a, _v, _p, x) => a.link(x) },
+  { name: "join", method: "POST", path: "/accounts", who: "anyone", body: AccountInputs.join, status: 201, run: (a, _v, _p, x) => a.join(x) },
+  { name: "recover", method: "POST", path: "/accounts/recover", who: "anyone", body: AccountInputs.recover, run: (a, _v, _p, x) => a.recover(x) },
+  { name: "reset_password", method: "POST", path: "/accounts/reset", who: "anyone", body: AccountInputs.reset, run: (a, _v, _p, x) => a.reset(x) },
+  { name: "accounts", method: "GET", path: "/accounts", who: "account", run: (a, v) => a.list(v.household) },
+  { name: "change_password", method: "POST", path: "/account/password", who: "account", body: AccountInputs.changePassword, run: (a, v, _p, x) => a.changePassword(v, x) },
+  { name: "new_recovery_code", method: "POST", path: "/account/code", who: "account", body: AccountInputs.confirm, run: (a, v, _p, x) => a.newCode(v, x) },
+  { name: "set_sharing", method: "PUT", path: "/account/sharing", who: "account", body: AccountInputs.sharing, run: (a, v, _p, x) => a.share(v, x) },
+  { name: "delete_account", method: "POST", path: "/account/delete", who: "account", body: AccountInputs.confirm, run: (a, v, _p, x) => a.remove(v, x) },
+  { name: "i_am", method: "PUT", path: "/account/person", who: "owner", body: AccountInputs.me, run: (a, v, _p, x) => a.iAm(v, x) },
+  { name: "invite", method: "POST", path: "/invitations", who: "owner", body: AccountInputs.invite, status: 201, run: (a, v, _p, x) => a.invite(v, x) },
+  { name: "cancel_invitation", method: "DELETE", path: "/invitations/:x", who: "owner", run: (a, v, p) => a.cancelInvitation(v, p[0]) },
+  { name: "set_role", method: "PUT", path: "/accounts/:x/role", who: "owner", body: AccountInputs.role, run: (a, v, p, x) => a.setRole(v, p[0], x) },
+  { name: "delete_household", method: "POST", path: "/household/delete", who: "owner", body: AccountInputs.confirm, run: (a, v, _p, x) => a.removeHousehold(v, x) },
+];
+const accountRoute = (method: string, path: string) => { for (const route of ACCOUNT_ROUTES) { const m = route.method === method && new RegExp(`^${route.path.replaceAll(":x", "([\\w-]+)")}$`).exec(path); if (m) return { route, p: m.slice(1) }; } return undefined; };
+
+type Answer = [number, unknown, Record<string, string>?];
+interface Context { s: Service; admin: Admin; prices: PriceSync; reminders: Reminders; accounts: Accounts; privacy: Privacy; o: HttpOptions; req: http.IncomingMessage; use: (l: Lang) => void }
+
+/** Requests of people with an account. */
+async function handleAccount({ s, admin, prices, reminders, accounts, privacy, o, req, use }: Context, method: string, url: URL): Promise<Answer> {
+  const token = cookieOf(req);
+  if (method !== "GET") sameSite(req);
+  const who = await accounts.authenticate(token);
+  if (who) use(who.lang);
+  if (url.pathname === "/session" && method === "GET") return [200, { accounts: true, me: who && (await accounts.me(who)) }];
+  if (url.pathname === "/session" && method === "DELETE") { await accounts.signOut(token); return [200, { ok: true }, setCookie("", 0)]; }
+  const found = accountRoute(method, url.pathname);
+  if (found) {
+    const { route, p } = found;
+    if (route.who === "anyone") await accounts.limit("address", o.address?.(req) ?? req.socket.remoteAddress ?? "", 40);
+    else if (!who) throw signedOut();
+    else if (route.who === "owner" && who.role !== "owner") throw new ApiError(403, T("Only who manages the family can do this.", "Solo quien administra la familia puede hacer esto."));
+    const { session, ...r } = await route.run(accounts, who!, p, route.body && validBody(route.body, await readBody(req)));
+    if (method !== "GET" && route.name !== "open_link") await admin.record("household", route.name, who?.household ?? r.household ?? null, p.at(-1) ?? null, route.name === "delete_account" ? null : who?.account ?? null);
+    return [route.status ?? 200, r, session ? setCookie(session, SESSION_SECONDS) : /^delete_/.test(route.name) ? setCookie("", 0) : undefined];
+  }
+  if (!who) throw signedOut();
+  const { route, p } = match(HOUSEHOLD_ROUTES, method, url.pathname);
+  await privacy.check(who, route.name, p[0]);
+  const body = route.body && validBody(route.body, await readBody(req)), result = await route.run(s, { household: who.household, session: hash(token), p, body, filter: Object.fromEntries(url.searchParams) }, admin, prices, reminders, accounts);
+  if (method !== "GET") await admin.record("household", route.name, who.household, p.at(-1) ?? null, who.account);
+  return [route.status ?? 200, await privacy.filter(who, route.name, result)];
+}
+const signedOut = () => new ApiError(401, T("Sign in to continue.", "Entra con tu cuenta para seguir."));
+
+/** Online, the administration manages households without reading anyone's health data. */
+function forAdmin(name: string, r: any) {
+  const rule = RULES[name]?.admin ?? "no";
+  if (rule === "no") throw new ApiError(403, T("Online, the administration does not see health data. The family sees it with their accounts.", "En línea, la administración no ve datos de salud. La familia los ve con sus cuentas."));
+  if (name === "household") return { id: r.id, name: r.name, lang: r.lang, createdAt: r.createdAt, today: r.today, budget: r.budget, people: r.people.map((p: any) => ({ id: p.id, profile: { name: p.profile.name } })), accounts: r.accounts };
+  return rule === "done" ? { ok: true, ...(r?.id && { id: r.id }), ...(r?.startsOn && { startsOn: r.startsOn }) } : r;
+}
+
+async function handle(c: Context): Promise<Answer> {
+  const { s, admin, prices, reminders, accounts, o: { adminKey, closed, checksPrices = true, accounts: withAccounts }, req, use } = c;
   const url = new URL(req.url ?? "/", "http://x"), method = req.method ?? "GET", key = /^Bearer (\S+)$/.exec(req.headers.authorization ?? "")?.[1] ?? "";
   if (method === "GET" && url.pathname === "/health") return [200, { ok: true }];
   if (method === "POST" && url.pathname === "/households") {
@@ -117,13 +197,15 @@ async function handle(s: Service, admin: Admin, prices: PriceSync, { adminKey, c
     const r = await s.createHousehold(validBody(Inputs.household, await readBody(req)) as any);
     await admin.record("household", "create_household", r.id, null); return [201, r];
   }
+  if (withAccounts && !/^\/admin(\/|$)/.test(url.pathname)) return handleAccount(c, method, url);
+  if (method === "GET" && url.pathname === "/session") return [200, { accounts: false, me: null }];
   let actor: "household" | "admin" = "household", household = "", found: ReturnType<typeof match>;
   if (/^\/admin(\/|$)/.test(url.pathname)) {
     actor = "admin";
     if (!adminKey || !key || !sameKey(key, adminKey)) throw new ApiError(401, T("The admin key is missing or not valid.", "Falta la llave de administración o no es válida."));
     const path = url.pathname.slice(6), inside = new RegExp(`^/households/(${UUID})(/.*)?$`, "i").exec(path);
     household = inside?.[1] ?? "";
-    if (inside && inside[2] !== "/key") { await s.household(household); found = match(HOUSEHOLD_ROUTES, method, !inside[2] ? "/household" : inside[2] === "/data" ? "/household/data" : inside[2]); }
+    if (inside && inside[2] !== "/key" && !/^\/accounts\//.test(inside[2] ?? "")) { await s.household(household); found = match(HOUSEHOLD_ROUTES, method, !inside[2] ? "/household" : inside[2] === "/data" ? "/household/data" : inside[2]); }
     else found = match(ADMIN_ROUTES, method, path);
   } else {
     const h = await s.authenticate(key); household = h.id; use(h.lang);
@@ -131,28 +213,30 @@ async function handle(s: Service, admin: Admin, prices: PriceSync, { adminKey, c
   }
   const { route, p } = found, body = route.body && validBody(route.body, await readBody(req));
   if (route.name === "sync_prices" && !checksPrices) throw new ApiError(409, T("This site cannot check prices. Run the backend on a computer with this database, see docs/deploy.md.", "Este sitio no puede consultar precios. Corre el backend en un computador con esta base de datos, ver docs/deploy.md."));
-  const result: any = await route.run(s, { household, p, body, filter: Object.fromEntries(url.searchParams) }, admin, prices);
+  if (withAccounts && household && RULES[route.name]?.admin === "no") forAdmin(route.name, null);
+  let result: any = await route.run(s, { household, p, body, filter: Object.fromEntries(url.searchParams) }, admin, prices, reminders, accounts);
   if (method !== "GET") await admin.record(actor, route.name, household || result?.id && route.name === "create_household" && result.id || null, p.at(-1) ?? null);
+  if (withAccounts && household && HOUSEHOLD_ROUTES.includes(route)) result = forAdmin(route.name, route.name === "household" ? { ...result, accounts: (await accounts.list(household)).accounts } : result);
   return [route.status ?? 200, result];
 }
 
-export interface HttpOptions { adminKey?: string; screens?: string; /** Only the administration can create households. */ closed?: boolean; prices?: PriceSync; /** False where nothing keeps running after an answer, so a ten minute check would be cut off. */ checksPrices?: boolean }
+export interface HttpOptions { /** People enter with their own account, and the household's key only opens the first one. */ accounts?: boolean; /** Where a request comes from, to limit attempts. */ address?: (req: http.IncomingMessage) => string | undefined; adminKey?: string; screens?: string; /** Only the administration can create households. */ closed?: boolean; prices?: PriceSync; /** False where nothing keeps running after an answer, so a ten minute check would be cut off. */ checksPrices?: boolean; reminders?: Reminders }
 export const createHttpServer = (s: Service, o: HttpOptions = {}): http.Server => http.createServer(createHandler(s, o));
 export function createHandler(s: Service, o: HttpOptions = {}): (req: http.IncomingMessage, res: http.ServerResponse) => Promise<void> {
-  const admin = createAdmin(s.db, s), prices = o.prices ?? createPriceSync(s.db, s);
+  const admin = createAdmin(s.db, s), prices = o.prices ?? createPriceSync(s.db, s), reminders = o.reminders ?? createReminders(s, { accounts: o.accounts }), accounts = createAccounts(s.db, s), privacy = createPrivacy(s.db, s);
   return async (req, res) => {
     if (o.screens && sendScreen(o.screens, req, res)) return;
-    let status = 500, body: unknown = { error: T("Something failed on the server.", "Algo falló en el servidor.") }, lang: Wanted = "en";
+    let status = 500, body: unknown = { error: T("Something failed on the server.", "Algo falló en el servidor.") }, lang: Wanted = "en", more: Record<string, string> | undefined;
     const asked = (() => { try { return wanted(new URL(req.url ?? "/", "http://x"), req); } catch { return undefined; } })();
     if (asked) lang = asked;
-    try { [status, body] = await handle(s, admin, prices, o, req, (l) => { lang = asked ?? l; }); } catch (e) {
+    try { [status, body, more] = await handle({ s, admin, prices, reminders, accounts, privacy, o, req, use: (l) => { lang = asked ?? l; } }); } catch (e) {
       if (e instanceof ApiError) { status = e.status; body = { error: e.text }; }
       else if (e instanceof TextError) { status = 422; body = { error: e.text }; }
       else console.error(req.method, req.url?.split("?")[0], e instanceof Error ? e.message : "unknown error"); // no household data
     }
     if (res.destroyed) return;
     const text = JSON.stringify(lang === "all" ? body : localize(body, lang)), zip = text.length > 2000 && /\bgzip\b/.test(String(req.headers["accept-encoding"])), out = zip ? await gzip(text) : text;
-    res.writeHead(status, { ...(zip && { "content-encoding": "gzip" }), "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...(lang !== "all" && { "content-language": lang }), ...(status === 413 && { connection: "close" }) });
+    res.writeHead(status, { ...more, ...(zip && { "content-encoding": "gzip" }), "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", ...(lang !== "all" && { "content-language": lang }), ...(status === 413 && { connection: "close" }) });
     res.end(out);
   };
 }

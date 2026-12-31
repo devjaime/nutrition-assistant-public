@@ -12,6 +12,9 @@
     "demo": "node backend/demo.ts",
     "build": "npm run build:web && esbuild tools/cli.ts tools/mcp.ts --bundle --platform=node --format=esm --target=node20 --outdir=dist --out-extension:.js=.mjs --legal-comments=linked",
     "build:online": "node deploy/build.mjs",
+    "keys": "node deploy/keys.ts",
+    "backup": "node deploy/backup.ts",
+    "restore": "node deploy/restore.ts",
     "example:online": "node deploy/example.ts",
     "build:web": "node web/build.mjs",
     "prepare": "npm run build",
@@ -23,6 +26,7 @@
     "@electric-sql/pglite": "0.6.4",
     "@vercel/functions": "4.0.10",
     "pg": "8.23.1",
+    "web-push": "^4.0.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -33,6 +37,7 @@
     "@tesseract.js-data/spa": "1.0.0",
     "@types/node": "22.20.8",
     "@types/pg": "8.23.1",
+    "@types/web-push": "^3.6.4",
     "esbuild": "0.28.2",
     "pdfjs-dist": "6.5.438",
     "preact": "11.3.0",

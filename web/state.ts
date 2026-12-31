@@ -7,7 +7,9 @@ import type { Rewards, Sticker } from "../engine/rewards.ts";
 import type { Meal } from "../engine/types.ts";
 
 export type Profile = Omit<Person, "labs" | "logs" | "weighIns" | "eatenKcal">;
-export interface Member { id: string; profile: Profile; consent: { grantedBy: string; isGuardian: boolean; date: string }; weightKg: number; goals: Goals }
+/** With accounts, someone who keeps their health data private comes `hidden`: only the name and what they cannot eat. */
+export interface Member { id: string; profile: Profile; consent: { grantedBy: string; isGuardian: boolean; date: string }; weightKg: number; goals: Goals; hidden?: boolean; hasAccount?: boolean; canEdit?: boolean }
+export interface Account { id: string; role: "owner" | "member"; person: string | null; email: string; sharing: "private" | "household" | null }
 export type HouseholdSettings = Omit<Settings, "people" | "today" | "pantry" | "ownPrices">;
 export interface HouseholdData { id: string; name: string; lang: Lang; settings: HouseholdSettings; today: string; budget: { month: string; amount: number }; people: Member[]; atHome: Record<string, { grams: number; weeks: number }>; menuOutdated: boolean }
 export interface PlanData { id: string; startsOn: string; day: number; mealsDone: { personId: string; date: string; meal: Meal }[]; plan: Plan }
@@ -20,22 +22,31 @@ export interface HistoryData {
 export interface FoodName { id: string; name: Text; group: string; allergens: string[] }
 
 export type Won = { kind: "sticker"; sticker: Sticker } | { kind: "level"; level: Rewards["level"] };
-interface State { key: string; lang: Lang; household: HouseholdData | null; plan: PlanData | null; person: string; offline: boolean; ready: boolean; toast: { text: Text; bad?: boolean; id: number } | null; rewards: { person: string; data: Rewards } | null; won: Won[] }
+/** What to do with this phone's notifications when the family is closed on it. Set by app.tsx. */
+let onLeave: (key: string) => void = () => {};
+export const whenLeaving = (f: typeof onLeave) => { onLeave = f; };
+interface State { /** Online, people enter with their own account. Without accounts, the household's key opens everything. */ accounts: boolean; me: Account | null; /** A link waiting to be used. */ link: string; key: string; lang: Lang; household: HouseholdData | null; plan: PlanData | null; person: string; offline: boolean; ready: boolean; toast: { text: Text; bad?: boolean; id: number } | null; rewards: { person: string; data: Rewards } | null; won: Won[] }
 const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* full or blocked: the app works without the copy */ } } };
 const startLang = (): Lang => { const l = store.get("lang"); return l === "en" || l === "es" ? l : /^en/i.test(navigator.language) ? "en" : "es"; };
-export const state: State = { key: store.get("key") ?? "", lang: startLang(), household: null, plan: null, person: store.get("person") ?? "", offline: false, ready: false, toast: null, rewards: null, won: [] };
+export const state: State = { accounts: store.get("accounts") === "1", me: null, link: "", key: store.get("key") ?? "", lang: startLang(), household: null, plan: null, person: store.get("person") ?? "", offline: false, ready: false, toast: null, rewards: null, won: [] };
 const listeners = new Set<() => void>();
 export const onChange = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 export function set(x: Partial<State>) {
+  const leaving = x.key === "" && (!!state.key || !!state.me), left = state.key;
+  if (leaving) onLeave(left);
   Object.assign(state, x);
   if (x.lang) { store.set("lang", x.lang); document.documentElement.lang = x.lang; }
   if (x.person !== undefined) store.set("person", x.person);
   if (x.key !== undefined) { if (x.key) store.set("key", x.key); else forget(); }
   for (const f of listeners) f();
-  if (x.person !== undefined && state.key && state.rewards?.person !== me()?.id) void loadRewards();
+  if (x.person !== undefined && isIn() && state.rewards?.person !== me()?.id) void loadRewards();
 }
+/** Whether a family is open on this phone. */
+export const isIn = () => (state.accounts ? !!state.me : !!state.key);
+/** Closes the family here and removes its copies from this phone. */
+export const leave = (more: Partial<State> = {}) => { set({ key: "", me: null, household: null, plan: null, rewards: null, won: [], person: "", ...more }); };
 /** Removes from this phone everything about the family. */
-function forget() { try { for (const k of Object.keys(localStorage)) if (k !== "lang") localStorage.removeItem(k); } catch { /* nothing was saved */ } }
+function forget() { try { for (const k of Object.keys(localStorage)) if (k !== "lang" && k !== "accounts") localStorage.removeItem(k); } catch { /* nothing was saved */ } }
 
 export const t = (en: string, es: string) => (state.lang === "en" ? en : es);
 export const x = (text: Text) => text[state.lang];
@@ -70,19 +81,35 @@ export async function read<X>(path: string): Promise<X> {
 }
 export const failed = (e: unknown) => toast(e instanceof Failure ? e.text : T("Something went wrong. Try again.", "Algo salió mal. Prueba de nuevo."), true);
 
+/** Finds out how people enter here, and opens the family if this phone was already in. */
+export async function start(link = "") {
+  try {
+    const s = await read<{ accounts: boolean; me: Account | null }>("/session"); store.set("accounts", s.accounts ? "1" : "");
+    if (!s.accounts) state.accounts = false;
+    if (!s.accounts) { if (link) { if (state.key !== link) set({ key: "" }); set({ key: link }); } }
+    else {
+      const old = state.key; // a key kept from before there were accounts opens the first one
+      if (!s.me && (old || state.household)) leave();
+      set({ accounts: true, me: s.me, link: link || (s.me ? "" : old) });
+    }
+  } catch (e) { if (link) set({ link }); if (!isIn()) failed(e); }
+  await reload();
+}
 export async function reload() {
-  if (!state.key) return set({ ready: true });
+  if (!isIn()) return set({ ready: true });
   try {
     const household = await read<HouseholdData>("/household"), plan = await read<PlanData>("/plan").catch((e) => { if (e instanceof Failure && e.status === 404) return null; throw e; });
-    set({ household, plan, ready: true, person: household.people.some((p) => p.id === state.person) ? state.person : household.people[0]?.id ?? "" });
+    set({ household, plan, ready: true, person: household.people.some((p) => p.id === state.person) ? state.person : state.me?.person ?? household.people[0]?.id ?? "" });
     void loadRewards();
   } catch (e) {
-    if (e instanceof Failure && e.status === 401) set({ key: "", household: null, plan: null, rewards: null, ready: true });
+    if (e instanceof Failure && e.status === 401) leave({ ready: true });
     else set({ ready: true });
     failed(e);
   }
 }
 
+export const canEdit = (p = me()) => !!p && !p.hidden && p.canEdit !== false;
+export const manages = () => !state.accounts || state.me?.role === "owner";
 export const me = (): Member | undefined => state.household?.people.find((p) => p.id === state.person) ?? state.household?.people[0];
 /** Dish of a person on a day of the menu, counted from 1. */
 export const mealsOf = (name: string, dayNumber: number) => (state.plan?.plan.days[dayNumber - 1]?.meals ?? []).flatMap((m) => { const p = m.perPerson.find((y) => y.name === name); return p ? [{ meal: m.meal, dish: p.dish, cook: m.cook, perPerson: m.perPerson }] : []; });
@@ -96,7 +123,7 @@ export async function markMeal(personId: string, date: string, meal: Meal, done:
 let asked = 0, onGain: (points: number) => void = () => {};
 export const whenPointsGrow = (f: typeof onGain) => { onGain = f; };
 export async function loadRewards(cheer = false) {
-  const p = me(), turn = ++asked; if (!p) return;
+  const p = me(), turn = ++asked; if (!p || p.hidden) return;
   try {
     const data = await read<Rewards>(`/people/${p.id}/rewards`); if (turn !== asked) return;
     const before = state.rewards?.person === p.id && state.rewards.data.today === data.today ? state.rewards.data : null; set({ rewards: { person: p.id, data } });

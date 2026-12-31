@@ -7,12 +7,13 @@ npm install          # the first time, with Node 22.18 or newer
 npm run backend      # http://127.0.0.1:4600
 ```
 
-Data stays in `local-data/`, which git ignores. It is Postgres running inside the program ([PGlite](https://pglite.dev)), so there is no database to install. It is not encrypted: anyone who can open that folder can read it.
+Data stays in `local-data/`, which git ignores. It is Postgres running inside the program ([PGlite](https://pglite.dev)), so there is no database to install. Health data is encrypted, but the key is in the same folder: anyone who can open it can read everything.
 
 | Variable | Use |
 |---|---|
 | `DATABASE_URL` | A real Postgres, such as Neon. Tables are created on their own. The tests pass on PGlite and Postgres 16; Neon has not been tried yet |
 | `PORT`, `HOST` | Address. By default 4600 and 127.0.0.1. `HOST=0.0.0.0` lets a phone on the same Wi-Fi open it |
+| `NUTRITION_DATA_KEY` | Encrypts health data. Needed with `DATABASE_URL`; otherwise one is created in `local-data/data-key` |
 | `NUTRITION_ADMIN_KEY` | Admin key. Without it, one is created in `local-data/admin-key` |
 | `NUTRITION_DATA` | Another folder for the local data |
 | `NUTRITION_CATALOG` | Another folder with foods, prices and recipes. By default `local-data/catalog/` if it exists, see [data.md](data.md) |
@@ -61,6 +62,9 @@ They need `Authorization: Bearer <household key>`, except `POST /households` and
 | GET `/prices` | When each store's prices were last checked, and how that check went |
 | POST `/prices` | Own price, for example from a Lider receipt |
 | GET `/foods` | Food ids and names |
+| GET `/reminders/key` | Public key a browser needs to turn on notifications |
+| PUT `/people/{id}/reminders` | Turns them on for a phone, with its times, or changes them |
+| POST `/reminders/off`, `/reminders/test` | Forgets a phone, or sends it a test, one a minute |
 
 ## Admin routes
 
@@ -92,11 +96,23 @@ The activity log keeps the operation and ids, not names or health data.
 - **A new price** applies to the next menu. The current list keeps the price the menu was built with and shows the new one next to it.
 - **Catalog changes** apply to the next menu. Plans already built do not change.
 
-## Missing before going online with real data
+- **Reminders** are checked every minute while the backend runs. Each one goes out once a day per phone, with a second try within 50 minutes. The server only writes to the push services of Google, Apple, Mozilla and Microsoft. The pair of keys that signs them is made the first time and stays sealed in the database (`app_keys`). A new household key, or deleting the person, forgets the phones. With accounts, a phone gets them while it is signed in.
 
-A trial with made-up data can go online now, see [deploy.md](deploy.md). There, only the administration creates households.
+## Online: accounts instead of the household key
 
-- Accounts with email and access recovery. Today there is one key per household; if it is lost, an administrator has to issue a new one.
-- Limits on attempts per minute, encrypted health data and backups.
-- Separate administrators. Today there is a single admin key.
-- Reading receipts from a photo. Blood tests are already read on the phone, see [screens.md](screens.md).
+With `accounts` (the online function, or `npm run demo -- --accounts`) the same household routes use the session cookie, and each person gets what [security.md](security.md) says. `/admin/households/{id}/...` then answers without health data.
+
+| Method and address | What it does |
+|---|---|
+| GET, POST, DELETE `/session` | Who is in, sign in, sign out. In a local backend GET says `accounts: false` |
+| POST `/link` | What a link is for, before using it |
+| POST `/accounts` | Creates an account with a link. Returns the recovery code once |
+| POST `/accounts/recover`, `/accounts/reset` | New password, with the code or with a link |
+| GET `/accounts` | Who has an account and who has a link waiting |
+| POST `/account/password`, `/account/code`, `/account/delete` | Changes the password, gives a new code, deletes the account. They ask for the password |
+| PUT `/account/sharing`, `/account/person` | Who sees my data; which person I am |
+| POST `/invitations`, DELETE `/invitations/{person}` | Makes or cancels a link. Only who manages the household |
+| PUT `/accounts/{id}/role` | `owner` or `member` |
+| POST `/household/delete` | Deletes the household, with the password |
+| POST `/admin/households/{id}/accounts/{account}/reset` | A link for who lost the password and the code |
+

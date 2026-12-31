@@ -8,5 +8,8 @@ dist/
 households/*
 !households/README.md
 local-data/
+
+backups/
+*.backup
 data/*
 !data/README.md

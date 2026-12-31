@@ -1,11 +1,12 @@
 /** From nothing to the first menu: the household, its budget, each person and the plan. */
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
-import { call, clp, Failure, failed, reload, set, state, t, toast, x, type HouseholdSettings } from "./state.ts";
+import { call, canEdit, clp, Failure, failed, manages, reload, set, state, t, toast, x, type HouseholdSettings } from "./state.ts";
 import { T } from "../engine/i18n.ts";
 import type { Plan } from "../engine/plan.ts";
 import { Plate, type PlateFood } from "./plate.tsx";
 import { clean, Consent, SECTIONS, type ConsentDraft, type Draft } from "./person.tsx";
+import { SignIn } from "./account.tsx";
 import { LabsSheet } from "./labs.tsx";
 import { Avatar, Button, celebrate, Choice, Chips, Count, Field, Icon, LangSwitch, MoneyField, NotReviewed, Note, Sheet, Stepper } from "./ui.tsx";
 
@@ -22,7 +23,7 @@ export function Rotating({ every = 2600 }: { every?: number }) {
   return <div class="rotating" key={i}><Plate {...SHOW[i]} /></div>;
 }
 
-function Frame({ step, of, title, lead, children, foot, onBack }: { step: number; of: number; title: string; lead?: string; children: ComponentChildren; foot: ComponentChildren; onBack?: () => void }) {
+export function Frame({ step, of, title, lead, children, foot, onBack }: { step: number; of: number; title: string; lead?: string; children: ComponentChildren; foot: ComponentChildren; onBack?: () => void }) {
   const top = useRef<HTMLHeadingElement>(null);
   useEffect(() => { scrollTo(0, 0); top.current?.focus({ preventScroll: true }); }, [step, of]); // not the title: it changes while the name is being typed
   return <main class="flow"><header>{onBack ? <button type="button" class="round" aria-label={t("Back", "Volver")} onClick={onBack}><Icon name="back" /></button> : <i />}<div class="bar" role="progressbar" aria-label={t("Progress", "Avance")} aria-valuenow={step} aria-valuemin={0} aria-valuemax={of}><i style={{ width: `${(step / of) * 100}%` }} /></div></header>
@@ -88,17 +89,17 @@ export function Reveal({ plan, onClose }: { plan: Plan; onClose: () => void }) {
 }
 
 export function Onboarding({ onBuild }: { onBuild: () => void }) {
-  const h = state.household, [step, setStep] = useState<"welcome" | "name" | "budget" | "kitchen" | "person" | "people">(h ? (h.people.length ? "people" : "person") : "welcome");
+  const h = state.household, [step, setStep] = useState<"welcome" | "name" | "budget" | "kitchen" | "person" | "people">(h ? (h.people.length || !manages() ? "people" : "person") : "welcome");
   const [name, setName] = useState(""), [settings, setSettings] = useState<HouseholdSettings>({ monthlyBudget: 400000, stores: ["santaisabel", "jumbo", "lider"], cooking: "flexible", readyMealsPerWeek: 1, ordersPerWeek: 0 }), [labs, setLabs] = useState(false);
   const create = async () => { try { const r = await call<{ key: string }>("POST", "/households", { name: name.trim(), lang: state.lang, settings }, ""); set({ key: r.key }); await reload(); if (state.household) setStep("person"); } catch (e) { failed(e); } };
-  if (step === "welcome") return <Welcome onStart={() => setStep("name")} />;
+  if (step === "welcome") return state.accounts ? <SignIn /> : <Welcome onStart={() => setStep("name")} />;
   if (step === "name") return <Frame step={1} of={4} onBack={() => setStep("welcome")} title={t("What do we call your family?", "¿Cómo le decimos a tu familia?")} foot={<Button wide disabled={!name.trim()} onClick={() => setStep("budget")}>{t("Continue", "Seguir")}</Button>}><Field label={t("Family name", "Nombre de la familia")}><input value={name} maxLength={60} placeholder={t("The ones from the third floor", "Los del tercer piso")} onInput={(e) => setName(e.currentTarget.value)} /></Field></Frame>;
   if (step === "budget") return <Frame step={2} of={4} onBack={() => setStep("name")} title={t("How much do you spend on food?", "¿Cuánto gastan en comida?")} foot={<Button wide disabled={settings.monthlyBudget < 20000} onClick={() => setStep("kitchen")}>{t("Continue", "Seguir")}</Button>}><div class="price-tag big"><Count to={settings.monthlyBudget} show={(v) => clp(Math.round(v / 1000) * 1000)} /><small>{t("a month", "al mes")}</small></div><BudgetFields value={settings} onChange={setSettings} /></Frame>;
   if (step === "kitchen") return <Frame step={3} of={4} onBack={() => setStep("budget")} title={t("Your kitchen and your shopping", "Tu cocina y tus compras")} foot={<Button wide disabled={!settings.stores?.length} onClick={create}>{t("Continue", "Seguir")}</Button>}><KitchenFields value={settings} onChange={setSettings} /></Frame>;
   if (step === "person") return <PersonFlow key={h!.people.length} onDone={() => { set({ person: state.household!.people[0].id }); setStep("people"); }} onCancel={h!.people.length ? () => setStep("people") : undefined} />;
   return <Frame step={4} of={4} title={t("Who eats at home", "Quiénes comen en casa")} lead={t("Add everyone who shares the shopping, also those who do not follow a diet.", "Agrega a todos los que comparten las compras, también a quienes no hacen dieta.")} foot={<Button wide onClick={onBuild} icon="spark">{t("Build the menu", "Armar el menú")}</Button>}>
-    <ul class="people">{h!.people.map((p) => <li><Avatar id={p.id} name={p.profile.name} size={48} /><div><b>{p.profile.name}</b><small>{t(`${p.profile.age} years old`, `${p.profile.age} años`)}{p.goals.hasMenu ? "" : t(", no menu yet", ", sin menú todavía")}</small></div><button type="button" class="mini" onClick={() => { set({ person: p.id }); setLabs(true); }}><Icon name="file" size={16} />{p.goals.labs.length ? t("Tests saved", "Con exámenes") : t("Add tests", "Agregar exámenes")}</button></li>)}</ul>
-    {h!.people.length < 10 && <Button kind="soft" wide icon="plus" onClick={() => setStep("person")}>{t("Add another person", "Agregar otra persona")}</Button>}
+    <ul class="people">{h!.people.map((p) => <li><Avatar id={p.id} name={p.profile.name} size={48} /><div><b>{p.profile.name}</b><small>{p.hidden ? t("Private data", "Datos privados") : t(`${p.profile.age} years old`, `${p.profile.age} años`)}{p.goals.hasMenu ? "" : t(", no menu yet", ", sin menú todavía")}</small></div>{canEdit(p) && <button type="button" class="mini" onClick={() => { set({ person: p.id }); setLabs(true); }}><Icon name="file" size={16} />{p.goals.labs.length ? t("Tests saved", "Con exámenes") : t("Add tests", "Agregar exámenes")}</button>}</li>)}</ul>
+    {h!.people.length < 10 && manages() && <Button kind="soft" wide icon="plus" onClick={() => setStep("person")}>{t("Add another person", "Agregar otra persona")}</Button>}
     {h!.people.flatMap((p) => (p.goals.hasMenu ? [] : p.goals.notices.slice(-2).map((q) => <Note kind="warn"><b>{p.profile.name}. </b>{x(q)}</Note>)))}
     {labs && <LabsSheet onClose={() => setLabs(false)} />}</Frame>;
 }

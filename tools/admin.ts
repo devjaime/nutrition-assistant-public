@@ -29,7 +29,8 @@ export const OPERATIONS: Record<string, Operation> = {
 
   create_household: { method: "POST", path: "/households", about: T("Create a household. Returns its key once", "Crea una familia. Entrega su llave una sola vez"), data: '{"name":"Test","lang":"es","settings":{"monthlyBudget":400000}}' },
   update_household: { method: "PATCH", path: H, about: T("Change name, language, settings or pantry", "Cambia nombre, idioma, ajustes o despensa"), data: '{"settings":{"monthlyBudget":450000}}' },
-  new_key: { method: "POST", path: `${H}/key`, about: T("Give a new key and cancel the old one", "Entrega una llave nueva y anula la anterior") },
+  new_key: { method: "POST", path: `${H}/key`, about: T("Give a new key and cancel the old one. Online, it opens one more account that manages the family", "Entrega una llave nueva y anula la anterior. En línea, abre una cuenta más que administra la familia") },
+  reset_access: { method: "POST", path: `${H}/accounts/{account}/reset`, about: T("Online: a link for who lost the password and the recovery code. household lists the accounts", "En línea: un enlace para quien perdió la clave y el código de recuperación. household muestra las cuentas") },
   add_person: { method: "POST", path: `${H}/people`, about: T("Add a member, with their consent", "Agrega un integrante, con su consentimiento"), data: '{"profile":{"name":"Ana","age":38,"sex":"female","weightKg":66,"heightCm":162,"activity":"low"},"consent":{"grantedBy":"Ana"}}' },
   update_person: { method: "PATCH", path: P, about: T("Change a member's details", "Cambia los datos de un integrante"), data: '{"favorites":["lentils","palta"]}' },
   add_labs: { method: "POST", path: `${P}/labs`, about: T("Save confirmed test values", "Guarda valores de exámenes ya confirmados"), data: '[{"test":"hba1c","value":5.4,"date":"2027-01-02","confirmed":true}]' },

@@ -4,7 +4,7 @@ Nothing here is built or promised. Each idea says which [journey](journeys.md) i
 
 ```mermaid
 flowchart LR
-  NOW[Family pilot] --> TRUST[Trust: nutritionist and lawyer review, accounts, encryption] --> OPEN[Open to other families] --> PAY[Free and paid plans]
+  NOW[Family pilot] --> TRUST[Trust: nutritionist and lawyer review] --> OPEN[Open to other families] --> PAY[Free and paid plans]
   NOW --> EASY[Easier every day: receipts, reminders, voice]
   EASY --> OPEN
 ```
@@ -14,8 +14,6 @@ flowchart LR
 | Idea | Journey | Depends on |
 |---|---|---|
 | A nutritionist reviews the rules with [the cases](cases.md), and the app shows who and when | 1, 2, 5 | Finding the professional |
-| Accounts with email, access recovery and separate permissions per member, so a diary can be private | 6, 9 | Choosing the login service |
-| Encryption of health data, backups and limits on attempts | 9, 11 | Hosting |
 | Consent texts and data requests reviewed under Law 21.719 | 1, 9 | A lawyer |
 | Written permission from the supermarkets to use their data | 12 | Cencosud, Walmart Chile |
 
@@ -26,7 +24,7 @@ flowchart LR
 | Read a supermarket receipt from a photo, on the phone, confirming each line as with blood tests | 4 | Trying it with real receipts |
 | Swap one dish for another of similar cost and nutrition, without rebuilding the month | 3 | Engine: change one meal and its purchases |
 | "I have this in the fridge": dishes for what is about to expire | 3, 8 | Expiry dates for what is at home |
-| Reminders to defrost, soak legumes or shop | 3, 4 | Notifications, which need HTTPS |
+| Reminders to defrost or soak legumes the night before | 3 | Marking those recipes; the notifications already exist |
 | Cook once for several days, with a two-hour Sunday plan | 3 | Engine: batches and how long they keep |
 | Fill in what each person ate at a meal out, instead of an estimate | 17 | Common restaurant dishes with their nutrients |
 | Send the list to the store's cart | 4 | Jumbo publishes a cart link; to be tried |

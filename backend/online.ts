@@ -7,14 +7,15 @@ import { attachDatabasePool } from "@vercel/functions";
 import { openDb } from "./db.ts";
 import { createHandler } from "./http.ts";
 import { createService } from "./service.ts";
+import { envDataKey } from "./vault.ts";
 
 type Handler = ReturnType<typeof createHandler>;
 async function start(): Promise<Handler> {
   const url = process.env.DATABASE_URL, key = process.env.NUTRITION_ADMIN_KEY?.trim();
   if (!url) throw new Error("DATABASE_URL is missing.");
   if (key && key.length < 32) console.error("NUTRITION_ADMIN_KEY needs 32 characters or more, so the administration is off.");
-  const db = await openDb({ url, onPool: attachDatabasePool });
-  return createHandler(createService(db, { threads: 1, dailyPlans: 12, worker: new URL("./worker.mjs", import.meta.url) }), { adminKey: key && key.length >= 32 ? key : undefined, closed: true, checksPrices: false });
+  const db = await openDb({ url, key: envDataKey(), onPool: attachDatabasePool });
+  return createHandler(createService(db, { threads: 1, dailyPlans: 12, worker: new URL("./worker.mjs", import.meta.url) }), { adminKey: key && key.length >= 32 ? key : undefined, closed: true, accounts: true, address: (req) => String(req.headers["x-vercel-forwarded-for"] ?? ""), checksPrices: false });
 }
 let ready: Promise<Handler> | undefined;
 export default async function online(req: http.IncomingMessage, res: http.ServerResponse) {

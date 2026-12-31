@@ -4,10 +4,11 @@ import { addDays } from "../engine/progress.ts";
 import { MEALS, type Meal } from "../engine/types.ts";
 import type { Dish, ToCook } from "../engine/plan.ts";
 import { phraseFor } from "../engine/reflections.ts";
-import { clp, day, isDone, list, markMeal, mealsOf, me, n, rewardsHidden, set, state, t, x } from "./state.ts";
+import { canEdit, clp, day, isDone, list, markMeal, mealsOf, me, n, rewardsHidden, set, state, t, x } from "./state.ts";
 import { Avatar, Button, celebrate, Check, Icon, NotReviewed, Note, Ring, Sheet, Tabs } from "./ui.tsx";
 import { SpentSheet } from "./budget.tsx";
 import { RewardStrip } from "./rewards.tsx";
+import { RuloCard } from "./reminders.tsx";
 import { FoodIcon, Plate } from "./plate.tsx";
 
 export const mealName = (m: Meal) => ({ breakfast: t("Breakfast", "Desayuno"), lunch: t("Lunch", "Almuerzo"), dinner: t("Dinner", "Cena"), snack: t("Snack", "Colación") })[m];
@@ -25,7 +26,7 @@ export function People() {
   return <div class="who" role="radiogroup" aria-label={t("Person", "Persona")}>{ps.map((y) => <button type="button" role="radio" aria-checked={y.id === p.id} onClick={() => set({ person: y.id })}><Avatar id={y.id} name={y.profile.name} size={44} /><span>{y.profile.name}</span></button>)}</div>;
 }
 export function DishSheet({ entry, dayNumber, date, onClose }: { entry: Entry; dayNumber: number; date: string; onClose: () => void }) {
-  const p = me()!, { dish: d, meal } = entry, cook: ToCook | undefined = entry.cook.find((c) => c.recipe === d.recipe), together = !!cook && cook.forPeople.length > 1, [all, setAll] = useState(together), [spent, setSpent] = useState(false), done = isDone(p.id, date, meal), can = date <= state.household!.today;
+  const p = me()!, { dish: d, meal } = entry, cook: ToCook | undefined = entry.cook.find((c) => c.recipe === d.recipe), together = !!cook && cook.forPeople.length > 1, [all, setAll] = useState(together), [spent, setSpent] = useState(false), done = isDone(p.id, date, meal), can = date <= state.household!.today && canEdit(p);
   const items = (all && cook ? cook.ingredients : d.ingredients).filter((i) => i.grams > 0).sort((a, b) => b.grams - a.grams), steps = cook ? x(cook.steps).split(/(?<=\.)\s+/).filter(Boolean) : [];
   return <Sheet title={x(d.name)} onClose={onClose} foot={can ? <Button wide kind={done ? "soft" : "main"} icon="check" onClick={() => { void markMeal(p.id, date, meal, !done); onClose(); }}>{done ? t("I did not eat it", "No lo comí") : t("I ate it", "Ya lo comí")}</Button> : undefined}>
     <div class="dish-top"><Plate id={d.recipe} name={d.name.en} foods={d.ingredients} kind={d.kind} /></div>
@@ -36,7 +37,7 @@ export function DishSheet({ entry, dayNumber, date, onClose }: { entry: Entry; d
       {together && all && <p class="fine">{t(`For ${list(cook!.forPeople)}. Serve each person their own portion.`, `Para ${list(cook!.forPeople)}. Sirve a cada persona su porción.`)}</p>}</>}
     {steps.length > 0 && <><h3>{t("How to make it", "Cómo se hace")}</h3><ol class="steps">{steps.map((s) => <li>{s}</li>)}</ol></>}
     {together && <><h3>{t("Portions", "Porciones")}</h3><ul class="portions">{entry.perPerson.filter((y) => y.dish.recipe === d.recipe).map((y) => { const q = state.household!.people.find((z) => z.profile.name === y.name); return <li><Avatar id={q?.id ?? ""} name={y.name} size={30} /><span>{y.name}</span><i style={{ width: `${Math.min(100, (y.dish.kcal / Math.max(...entry.perPerson.map((z) => z.dish.kcal))) * 100)}%` }} /><b>{n(y.dish.kcal)} kcal</b></li>; })}</ul></>}
-    {isFamilyMeal(d) && <><p>{t("Choose what each one feels like. If you can, start with a salad and share the dessert.", "Que cada uno elija lo que quiera. Si se puede, partan con una ensalada y compartan el postre.")}</p>{can && <Button wide kind="soft" icon="pen" onClick={() => setSpent(true)}>{t("Write down what we spent", "Anotar lo que gastamos")}</Button>}{spent && <SpentSheet kind={d.kind as "out" | "delivery"} cost={d.price} date={date} onClose={() => setSpent(false)} />}</>}
+    {isFamilyMeal(d) && <><p>{t("Choose what each one feels like. If you can, start with a salad and share the dessert.", "Que cada uno elija lo que quiera. Si se puede, partan con una ensalada y compartan el postre.")}</p>{date <= state.household!.today && <Button wide kind="soft" icon="pen" onClick={() => setSpent(true)}>{t("Write down what we spent", "Anotar lo que gastamos")}</Button>}{spent && <SpentSheet kind={d.kind as "out" | "delivery"} cost={d.price} date={date} onClose={() => setSpent(false)} />}</>}
     <p class="fine">{isFamilyMeal(d) ? t(`Day ${dayNumber} of the menu.`, `Día ${dayNumber} del menú.`) : t(`Day ${dayNumber} of the menu. Weights are raw and without peel or bones.`, `Día ${dayNumber} del menú. Los pesos son en crudo y sin cáscara ni huesos.`)}</p></Sheet>;
 }
 
@@ -46,7 +47,7 @@ const tick = (personId: string, date: string, meal: Meal, on: boolean) => { cons
 function Row({ entry, date, onOpen, i }: { entry: Entry; date: string; onOpen: () => void; i: number }) {
   const p = me()!, { dish: d, meal } = entry, done = isDone(p.id, date, meal);
   return <li class={done ? "meal done" : "meal"} style={{ "--i": i } as any}><button type="button" class="open" onClick={onOpen}><Plate still id={d.recipe} name={d.name.en} foods={d.ingredients} kind={d.kind} /><span><small>{mealName(meal)}{kindOf(d) && `. ${kindOf(d)}`}</small><b>{x(d.name)}</b><small>{n(d.kcal)} kcal</small></span></button>
-    {date <= state.household!.today && <Check on={done} label={t(`I ate ${mealName(meal).toLowerCase()}`, `Hice ${mealName(meal).toLowerCase()}`)} onChange={(v) => tick(p.id, date, meal, v)} />}</li>;
+    {date <= state.household!.today && canEdit(p) && <Check on={done} label={t(`I ate ${mealName(meal).toLowerCase()}`, `Hice ${mealName(meal).toLowerCase()}`)} onChange={(v) => tick(p.id, date, meal, v)} />}</li>;
 }
 export function NoMenu({ onRebuild }: { onRebuild: () => void }) {
   const p = me()!, days = state.plan?.plan.days.length ?? 0, over = days > 0 && state.plan!.day > days, waiting = p.goals.hasMenu;
@@ -62,15 +63,16 @@ export function Today({ onFeel, onOff, onPause, onRebuild }: { onFeel: () => voi
   const hour = new Date().getHours() + new Date().getMinutes() / 60, done = meals.filter((m) => isDone(p.id, h.today, m.meal)).length, from = TIMES.findIndex(([, end]) => hour < end);
   const next = [...meals.slice(from), ...meals.slice(0, from)].find((m) => !isDone(p.id, h.today, m.meal));
   const greeting = hour < 5 || hour >= 20 ? t("Good evening", "Buenas noches") : hour < 12 ? t("Good morning", "Buenos días") : t("Good afternoon", "Buenas tardes");
-  const mine = v.plan.notices.filter((q) => q.en.startsWith(`${p.profile.name}:`)).length;
-  return <><header class="top"><div class="top-in"><div><small>{day(h.today)}</small><h1>{greeting}, {p.profile.name}</h1></div>{meals.length > 0 && <Ring value={done} of={meals.length}><b>{done}</b><small>{t(`of ${meals.length}`, `de ${meals.length}`)}</small></Ring>}</div><People /></header>
-    {!rewardsHidden() && <RewardStrip />}
+  const own = canEdit(p), mine = v.plan.notices.filter((q) => q.en.startsWith(`${p.profile.name}:`)).length;
+  return <><header class="top"><div class="top-in"><div><small>{day(h.today)}</small><h1>{own ? `${greeting}, ${p.profile.name}` : t(`${p.profile.name}'s menu`, `El menú de ${p.profile.name}`)}</h1></div>{meals.length > 0 && !p.hidden && <Ring value={done} of={meals.length}><b>{done}</b><small>{t(`of ${meals.length}`, `de ${meals.length}`)}</small></Ring>}</div><People /></header>
+    {!rewardsHidden() && own && <RewardStrip />}
+    {own && meals.length > 0 && <RuloCard key={p.id} next={next?.meal} />}
     {!meals.length ? <NoMenu onRebuild={onRebuild} /> : <div key={p.id} class="enter">
-      {next ? <section class="now"><button type="button" class="hero" onClick={() => setOpen(next)} aria-label={t(`See ${x(next.dish.name)}`, `Ver ${x(next.dish.name)}`)}><Plate key={next.dish.recipe} id={next.dish.recipe} name={next.dish.name.en} foods={next.dish.ingredients} kind={next.dish.kind} /></button><small class="eyebrow">{mealName(next.meal)}{kindOf(next.dish) && `. ${kindOf(next.dish)}`}</small><h2>{x(next.dish.name)}</h2><p>{n(next.dish.kcal)} kcal{(() => { const c = next.cook.find((y) => y.recipe === next.dish.recipe); return c?.minutes ? `, ${c.minutes} min` : ""; })()}</p><div class="pair"><Button kind="soft" onClick={() => setOpen(next)}>{isFamilyMeal(next.dish) ? t("See details", "Ver detalle") : t("See recipe", "Ver receta")}</Button><Button icon="check" onClick={() => tick(p.id, h.today, next.meal, true)}>{t("I ate it", "Ya lo comí")}</Button></div></section>
+      {next ? <section class="now"><button type="button" class="hero" onClick={() => setOpen(next)} aria-label={t(`See ${x(next.dish.name)}`, `Ver ${x(next.dish.name)}`)}><Plate key={next.dish.recipe} id={next.dish.recipe} name={next.dish.name.en} foods={next.dish.ingredients} kind={next.dish.kind} /></button><small class="eyebrow">{mealName(next.meal)}{kindOf(next.dish) && `. ${kindOf(next.dish)}`}</small><h2>{x(next.dish.name)}</h2><p>{n(next.dish.kcal)} kcal{(() => { const c = next.cook.find((y) => y.recipe === next.dish.recipe); return c?.minutes ? `, ${c.minutes} min` : ""; })()}</p><div class={own ? "pair" : ""}><Button kind="soft" wide={!own} onClick={() => setOpen(next)}>{isFamilyMeal(next.dish) ? t("See details", "Ver detalle") : t("See recipe", "Ver receta")}</Button>{own && <Button icon="check" onClick={() => tick(p.id, h.today, next.meal, true)}>{t("I ate it", "Ya lo comí")}</Button>}</div></section>
         : <section class="now all"><div class="medal"><Icon name="check" size={54} /></div><h2>{t("Four out of four", "Cuatro de cuatro")}</h2><p>{t("That is it for today. Rest.", "Por hoy, listo. Descansa.")}</p></section>}
       <ul class="meals">{meals.filter((m) => m !== next).map((m, i) => <Row key={m.meal} i={i} entry={m} date={h.today} onOpen={() => setOpen(m)} />)}</ul></div>}
-    <section class="pair tiles"><button type="button" onClick={onFeel}><Icon name="heart" /><b>{t("I do not feel well", "No me siento bien")}</b></button><button type="button" onClick={onOff}><Icon name="pen" /><b>{t("I ate something else", "Comí otra cosa")}</b></button></section>
-    <button type="button" class="moment" onClick={onPause}><span class="sun"><i /><i /></span><span><b>{x(phraseFor(h.today))}</b><small>{t("Take a one-minute pause", "Haz una pausa de un minuto")}</small></span><Icon name="next" /></button>
+    {own && <><section class="pair tiles"><button type="button" onClick={onFeel}><Icon name="heart" /><b>{t("I do not feel well", "No me siento bien")}</b></button><button type="button" onClick={onOff}><Icon name="pen" /><b>{t("I ate something else", "Comí otra cosa")}</b></button></section>
+    <button type="button" class="moment" onClick={onPause}><span class="sun"><i /><i /></span><span><b>{x(phraseFor(h.today))}</b><small>{t("Take a one-minute pause", "Haz una pausa de un minuto")}</small></span><Icon name="next" /></button></>}
     {v.plan.notices.length > 0 && <button type="button" class="notices" onClick={() => setNotices(true)}><Icon name="alert" /><span><b>{t(`${v.plan.notices.length} notices about this menu`, `${v.plan.notices.length} avisos sobre este menú`)}</b><small>{mine ? t(`${mine} are about ${p.profile.name}`, `${mine} son sobre ${p.profile.name}`) : t("For the household", "Para la casa")}</small></span><Icon name="next" /></button>}
     <NotReviewed />
     {open && <DishSheet entry={open} dayNumber={v.day} date={h.today} onClose={() => setOpen(null)} />}{notices && <Notices onClose={() => setNotices(false)} />}</>;

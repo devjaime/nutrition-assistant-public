@@ -53,17 +53,17 @@ function createServer(): McpServer {
   const target = {
     household: z.string().optional().describe("Name or id of a household in the backend"), person: z.string().optional().describe("Name or id of a member"),
     week: z.string().regex(/^[1-4]$/).optional(), id: z.string().optional().describe("Id of a food, product, recipe or log"),
-    date: z.string().optional().describe("YYYY-MM-DD"), month: z.string().optional().describe("YYYY-MM"), meal: z.string().optional().describe("breakfast, lunch, dinner or snack"),
+    account: z.string().optional().describe("Id of an account, only for reset_access"), date: z.string().optional().describe("YYYY-MM-DD"), month: z.string().optional().describe("YYYY-MM"), meal: z.string().optional().describe("breakfast, lunch, dinner or snack"),
   };
   s.registerTool("admin_read", { title: "Admin: read", description: `Reads the administration of the backend. Operations:\n${list("read")}\nLists accept filter.`, inputSchema: z.strictObject({ operation: names("read"), ...target, filter: z.strictObject({ q: z.string(), food: z.string(), store: z.string(), meal: z.string(), limit: z.string(), period: z.enum(["day", "week", "month", "year"]) }).partial().optional(), lang }), annotations: reads },
-    (a) => answer(a.lang, async () => JSON.stringify(await runOperation(a.operation, { household: a.household, person: a.person, week: a.week, id: a.id, date: a.date, month: a.month, meal: a.meal, ...a.filter }, a.lang), null, 1)));
+    (a) => answer(a.lang, async () => JSON.stringify(await runOperation(a.operation, { household: a.household, person: a.person, week: a.week, id: a.id, date: a.date, month: a.month, account: a.account, meal: a.meal, ...a.filter }, a.lang), null, 1)));
   s.registerTool("admin_write", { title: "Admin: write", description: `Creates or changes things in the backend. Operations:\n${list("write")}`, inputSchema: z.strictObject({ operation: names("write"), ...target, data: z.unknown().optional(), lang }), annotations: writes },
     (a) => answer(a.lang, async () => {
-      const r = await runOperation(a.operation, { household: a.household, person: a.person, week: a.week, id: a.id, date: a.date, month: a.month, meal: a.meal }, a.operation === "create_plan" ? "all" : a.lang, a.data);
+      const r = await runOperation(a.operation, { household: a.household, person: a.person, week: a.week, id: a.id, date: a.date, month: a.month, account: a.account, meal: a.meal }, a.operation === "create_plan" ? "all" : a.lang, a.data);
       return a.operation === "create_plan" ? q.describePlan(r.plan) : JSON.stringify(r, null, 1);
     }));
   s.registerTool("admin_delete", { title: "Admin: delete", description: `Deletes things in the backend. Ask the person first. Operations:\n${list("delete")}`, inputSchema: z.strictObject({ operation: names("delete"), ...target, confirmed: z.literal(true).describe("true only after the person said yes to this exact deletion"), lang }), annotations: writes },
-    (a) => answer(a.lang, async () => JSON.stringify(await runOperation(a.operation, { household: a.household, person: a.person, week: a.week, id: a.id, date: a.date, month: a.month, meal: a.meal }, a.lang))));
+    (a) => answer(a.lang, async () => JSON.stringify(await runOperation(a.operation, { household: a.household, person: a.person, week: a.week, id: a.id, date: a.date, month: a.month, account: a.account, meal: a.meal }, a.lang))));
   s.registerTool("admin_import_household", { title: "Admin: import household", description: "Copies a household saved on this computer (list_households) into the backend, with its members, tests and logs. Returns the household's key once.", inputSchema: z.strictObject({ name: z.string(), grantedBy: z.string().min(1).describe("Who authorizes the use of the members' data"), lang }), annotations: { ...writes, destructiveHint: false } },
     (a) => answer(a.lang, async () => JSON.stringify(await importHousehold(a.name, a.grantedBy, a.lang))));
   return s;

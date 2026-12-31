@@ -3,7 +3,8 @@ import { useEffect, useState } from "preact/hooks";
 import type { Bucket, Period, Progress } from "../engine/progress.ts";
 import { QUESTIONS } from "../engine/reflections.ts";
 import { T } from "../engine/i18n.ts";
-import { call, day, failed, me, n, read, reload, state, t, toast, x, type HistoryData } from "./state.ts";
+import { KeptPrivate, OnlyLooking } from "./account.tsx";
+import { canEdit, call, day, failed, me, n, read, reload, state, t, toast, x, type HistoryData, type Member } from "./state.ts";
 import { Button, Count, Face, Icon, moodName, Tabs } from "./ui.tsx";
 import { mealName, People } from "./today.tsx";
 import { RewardStrip } from "./rewards.tsx";
@@ -31,18 +32,23 @@ function Weight({ w, target }: { w: NonNullable<Progress["weight"]>; target: num
 const KINDS = (): Record<string, string> => ({ hunger: t("Hunger", "Hambre"), headache: t("Headache", "Dolor de cabeza"), fatigue: t("Tiredness", "Cansancio"), dizziness: t("Dizziness", "Mareo"), nausea: t("Nausea", "Náuseas"), other_discomfort: t("Discomfort", "Molestia"), off_plan: t("Ate something else", "Comió otra cosa") });
 
 export function ProgressScreen() {
-  const m = me()!, [period, setPeriod] = useState<Period>("week"), [p, setP] = useState<Progress | null>(null), [h, setH] = useState<HistoryData | null>(null), [share, setShare] = useState(false), [weigh, setWeigh] = useState(false), [again, setAgain] = useState(0);
+  const m = me()!;
+  if (m.hidden) return <><header class="top"><div class="top-in"><div><small>{t("Their own pace", "A su ritmo")}</small><h1>{t("Progress", "Progreso")}</h1></div></div><People /></header><KeptPrivate name={m.profile.name} /></>;
+  return <Own key={m.id} m={m} />;
+}
+function Own({ m }: { m: Member }) {
+  const own = canEdit(m), [period, setPeriod] = useState<Period>("week"), [p, setP] = useState<Progress | null>(null), [h, setH] = useState<HistoryData | null>(null), [share, setShare] = useState(false), [weigh, setWeigh] = useState(false), [again, setAgain] = useState(0);
   useEffect(() => { let on = true; Promise.all([read<Progress>(`/people/${m.id}/progress?period=${period}`), read<HistoryData>(`/people/${m.id}/history`)]).then(([a, b]) => { if (on) { setP(a); setH(b); } }, (e) => on && failed(e)); return () => { on = false; }; }, [m.id, period, again, state.plan?.mealsDone.length]);
   const remove = async (path: string) => { try { await call("DELETE", `/people/${m.id}${path}`); await reload(); setAgain(again + 1); toast(T("Deleted.", "Borrado.")); } catch (e) { failed(e); } };
   const noWeight = m.profile.age < 18 || !!m.profile.conditions?.includes("eating_disorder");
   const diary = [...(h?.reflections ?? []).map((r) => ({ date: r.date, r, l: null })), ...(h?.logs ?? []).map((l) => ({ date: l.date, r: null, l }))].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 20);
-  return <><header class="top"><div class="top-in"><div><small>{t("Your own pace", "A tu ritmo")}</small><h1>{t("Progress", "Progreso")}</h1></div>{p && p.activeDays > 0 && <Button kind="lime" icon="share" onClick={() => setShare(true)}>{t("Share", "Compartir")}</Button>}</div><People /></header>
+  return <><header class="top"><div class="top-in"><div><small>{t("Your own pace", "A tu ritmo")}</small><h1>{t("Progress", "Progreso")}</h1></div>{own && p && p.activeDays > 0 && <Button kind="lime" icon="share" onClick={() => setShare(true)}>{t("Share", "Compartir")}</Button>}</div><People /></header>
     <RewardStrip />
-    <div class="pad stack"><Tabs label={t("Period", "Período")} value={period} onChange={setPeriod} options={[{ value: "day", label: t("Day", "Día") }, { value: "week", label: t("Week", "Semana") }, { value: "month", label: t("Month", "Mes") }, { value: "year", label: t("Year", "Año") }]} />
+    <div class="pad stack"><OnlyLooking name={m.profile.name} /><Tabs label={t("Period", "Período")} value={period} onChange={setPeriod} options={[{ value: "day", label: t("Day", "Día") }, { value: "week", label: t("Week", "Semana") }, { value: "month", label: t("Month", "Mes") }, { value: "year", label: t("Year", "Año") }]} />
       {!p ? <div class="skeleton"><i /><i /><i /></div> : <div class="stack enter" key={period + m.id}><p class="message">{x(p.message)}</p>
         <div class="facts"><div><strong><Count to={p.mealsDone} show={(v) => n(Math.round(v))} /></strong>{p.mealsPlanned > p.mealsDone ? t(`of ${n(p.mealsPlanned)} meals`, `de ${n(p.mealsPlanned)} comidas`) : t("meals done", "comidas hechas")}</div><div><strong><Count to={p.streak} show={(v) => n(Math.round(v))} /></strong>{p.streak === 1 ? t("day in a row", "día seguido") : t("days in a row", "días seguidos")}</div>{p.averageMood !== null && <div><strong><Face mood={Math.round(p.averageMood)} /></strong>{moodName(p.averageMood).toLowerCase()}</div>}</div>
         <Bars p={p} />{p.weight && p.weight.points.length > 1 && <Weight w={p.weight} target={m.goals.firstTargetKg} />}</div>}
-      {!noWeight && <Button wide kind="soft" icon="scale" onClick={() => setWeigh(true)}>{t("Write down my weight", "Anotar mi peso")}</Button>}
-      {diary.length > 0 && <section><h2>{t("Diary", "Diario")}</h2><ul class="diary">{diary.map(({ date, r, l }) => <li key={r ? date : l!.id}>{r ? <Face mood={r.mood} /> : <span class="bubble"><Icon name={l!.kind === "off_plan" ? "pen" : "heart"} size={18} /></span>}<div><small>{day(date, { weekday: "short", day: "numeric", month: "long" })}</small>{r ? <>{r.note ? <><i>{x(QUESTIONS.find((q) => q.id === r.question)?.text ?? T("", ""))}</i><p>{r.note}</p></> : <p>{moodName(r.mood)}</p>}</> : <p>{KINDS()[l!.kind]}{l!.approxKcal ? t(`, about ${n(l!.approxKcal)} kcal`, `, cerca de ${n(l!.approxKcal)} kcal`) : ""}</p>}</div><button type="button" class="round" aria-label={t("Delete", "Borrar")} onClick={() => remove(r ? `/reflections/${date}` : `/logs/${l!.id}`)}><Icon name="trash" size={18} /></button></li>)}</ul></section>}</div>
+      {!noWeight && own && <Button wide kind="soft" icon="scale" onClick={() => setWeigh(true)}>{t("Write down my weight", "Anotar mi peso")}</Button>}
+      {diary.length > 0 && <section><h2>{t("Diary", "Diario")}</h2><ul class="diary">{diary.map(({ date, r, l }) => <li key={r ? date : l!.id}>{r ? <Face mood={r.mood} /> : <span class="bubble"><Icon name={l!.kind === "off_plan" ? "pen" : "heart"} size={18} /></span>}<div><small>{day(date, { weekday: "short", day: "numeric", month: "long" })}</small>{r ? <>{r.note ? <><i>{x(QUESTIONS.find((q) => q.id === r.question)?.text ?? T("", ""))}</i><p>{r.note}</p></> : <p>{moodName(r.mood)}</p>}</> : <p>{KINDS()[l!.kind]}{l!.approxKcal ? t(`, about ${n(l!.approxKcal)} kcal`, `, cerca de ${n(l!.approxKcal)} kcal`) : ""}</p>}</div>{own && <button type="button" class="round" aria-label={t("Delete", "Borrar")} onClick={() => remove(r ? `/reflections/${date}` : `/logs/${l!.id}`)}><Icon name="trash" size={18} /></button>}</li>)}</ul></section>}</div>
     {share && p && <ShareSheet progress={p} onClose={() => setShare(false)} />}{weigh && <WeighSheet onClose={() => { setWeigh(false); setAgain(again + 1); }} />}</>;
 }

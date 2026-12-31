@@ -78,7 +78,7 @@ async function main(): Promise<number> {
   const s = { type: "string" } as const, b = { type: "boolean" } as const;
   const { values: o, positionals: [command, first, second] } = parseArgs({ allowPositionals: true, options: {
     lang: s, person: s, dish: s, how: s, kcal: s, data: s, from: s, seed: s, show: s, recipes: b, json: b, help: { type: "boolean", short: "h" },
-    household: s, week: s, id: s, q: s, food: s, store: s, meal: s, limit: s, period: s, date: s, month: s, "granted-by": s, yes: b,
+    household: s, week: s, id: s, q: s, food: s, store: s, meal: s, limit: s, period: s, date: s, month: s, account: s, "granted-by": s, yes: b,
   } });
   if (o.lang) { const l = parseLang(o.lang); if (!l) throw new TextError(T(`There is no language "${o.lang}". Use en or es.`, `No hay idioma "${o.lang}". Usa en o es.`)); lang = l; }
   const say = (x: Text | string) => { console.log(typeof x === "string" ? x : x[lang]); return 0; };
@@ -118,9 +118,9 @@ async function main(): Promise<number> {
       if (first === "import_household") return say(show(await importHousehold(need(second, "The household name", "el nombre del hogar"), need(o["granted-by"], "--granted-by"), lang)));
       const op = OPERATIONS[first];
       if (op?.method === "DELETE" && !o.yes) throw new TextError(T(`${op.about.en}. If that is what you want, repeat the command with --yes.`, `${op.about.es}. Si es lo que quieres, repite la orden con --yes.`));
-      const { household, person, week, id, q: text, food, store, meal, limit, period, date, month } = o;
-      const r = await runOperation(first, { household, person, week, id: id ?? second, q: text, food, store, meal, limit, period, date, month }, lang, o.data === undefined ? undefined : data());
-      return say(o.json ? JSON.stringify(r, null, 2) : first === "create_plan" ? q.describePlan((await runOperation("plan", { household }, "all")).plan) : show(r));
+      const { household, person, week, id, q: text, food, store, meal, limit, period, date, month, account } = o;
+      const r = await runOperation(first, { household, person, week, id: id ?? second, q: text, food, store, meal, limit, period, date, month, account }, lang, o.data === undefined ? undefined : data());
+      return say(o.json ? JSON.stringify(r, null, 2) : first === "create_plan" && r?.plan ? q.describePlan((await runOperation("plan", { household }, "all")).plan) : show(r));
     }
     default: throw new TextError(T(`I do not know the command "${command}". See ./assistant help.`, `No conozco la orden "${command}". Mira ./assistant help.`));
   }

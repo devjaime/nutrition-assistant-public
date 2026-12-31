@@ -4,8 +4,8 @@ Every flow of the app, the backoffice, the CLI and the MCP server, step by step,
 
 | Who | Journeys |
 |---|---|
-| Family, on a phone | [1. First menu](#1-from-nothing-to-the-first-menu) · [2. Blood tests](#2-blood-tests) · [3. A day](#3-a-day-with-the-menu) · [4. Shopping](#4-weekly-shopping) · [5. Feeling unwell or eating something else](#5-feeling-unwell-or-eating-something-else) · [6. Pause](#6-a-one-minute-pause) · [7. Progress](#7-progress-and-sharing) · [8. Changes and a new menu](#8-something-changes-and-the-menu-is-rebuilt) · [9. Data and access](#9-data-and-access) · [15. Rewards](#15-rewards) · [17. Eating out](#17-eating-out-or-ordering-in) · [18. Budget](#18-a-budget-that-changes) |
-| Whoever runs it | [10. Backoffice](#10-looking-at-the-backoffice) · [11. Administration](#11-changing-something-with-the-cli-or-mcp) · [12. Prices](#12-keeping-prices-up-to-date) · [16. Online trial](#16-putting-a-trial-online) |
+| Family, on a phone | [1. First menu](#1-from-nothing-to-the-first-menu) · [2. Blood tests](#2-blood-tests) · [3. A day](#3-a-day-with-the-menu) · [4. Shopping](#4-weekly-shopping) · [5. Feeling unwell or eating something else](#5-feeling-unwell-or-eating-something-else) · [6. Pause](#6-a-one-minute-pause) · [7. Progress](#7-progress-and-sharing) · [8. Changes and a new menu](#8-something-changes-and-the-menu-is-rebuilt) · [9. Data and access](#9-data-and-access) · [15. Rewards](#15-rewards) · [17. Eating out](#17-eating-out-or-ordering-in) · [18. Budget](#18-a-budget-that-changes) · [19. Accounts](#19-an-account-for-each-person) · [20. Reminders](#20-reminders-from-rulo) |
+| Whoever runs it | [10. Backoffice](#10-looking-at-the-backoffice) · [11. Administration](#11-changing-something-with-the-cli-or-mcp) · [12. Prices](#12-keeping-prices-up-to-date) · [16. Online trial](#16-putting-a-trial-online) · [21. Backups](#21-backups-and-restoring) |
 | Whoever tests the engine | [13. CLI on files](#13-trying-a-household-in-the-terminal) · [14. MCP](#14-asking-claude) |
 
 ## The whole picture
@@ -23,7 +23,7 @@ flowchart LR
   A --> MCP[MCP server, from Claude]
   D --> CLI
   D --> MCP
-  APP -->|household key| API[Backend API]
+  APP -->|household key, or an account online| API[Backend API]
   BO -->|admin key| API
   CLI -->|admin key| API
   MCP -->|admin key| API
@@ -34,6 +34,7 @@ flowchart LR
   STORES[Supermarket sites] --> COL[Collector] --> CAT[Foods, products and recipes]
   CAT --> ENG
   STORES -->|daily price check| DB
+  API -->|reminders| PHONE[Phones that asked for them]
 ```
 
 The CLI and the MCP server work in two ways: directly on household files, without the backend, or on the backend through the administration operations.
@@ -52,6 +53,7 @@ flowchart LR
   J15 --> J7
   J3 --> J17[Eating out]
   J3 --> J18[Budget]
+  J20[Reminders] --> J3
   J17 --> J8
   J18 --> J8
   J2 --> J8[Rebuild the menu]
@@ -209,7 +211,7 @@ flowchart LR
   Q --> M[Mood, from 1 to 5] --> D[(Diary)] --> P[Average mood in Progress]
 ```
 
-One entry a day; writing again replaces it. Anyone with the household key can read it, and the app says so.
+One entry a day; writing again replaces it. Locally, anyone with the household key can read it. Online, only the person, unless they chose to share.
 
 ## 7. Progress and sharing
 
@@ -272,7 +274,7 @@ flowchart LR
   O -->|key lost| A[An administrator issues a new key]
 ```
 
-The key works like a password: whoever has it sees and changes everything about that household. There are no accounts yet.
+The key works like a password: whoever has it sees and changes everything about that household. Online there are accounts instead, see [journey 19](#19-an-account-for-each-person).
 
 ## 10. Looking at the backoffice
 
@@ -461,17 +463,17 @@ sequenceDiagram
   participant V as Vercel
   participant F as Family's phone
   A->>N: Creates the database
-  A->>V: Imports the repository and adds the two secret variables
+  A->>V: Imports the repository and adds the three secret variables
   V->>V: Builds the screens and one private function
   A->>N: Creates the made-up family from the terminal
-  N-->>A: The household key, shown once
-  A->>F: Hands over the key
-  F->>V: Opens the app
+  N-->>A: The link for its first account, shown once
+  A->>F: Hands over the link
+  F->>V: Creates the account and opens the app
   V->>N: Reads and saves
   Note over F,V: Nobody can create a household from the app
 ```
 
-It is for made-up data only. The steps, and what is missing before real health data, are in [deploy.md](deploy.md).
+It is for made-up data only until the owner approves real data. The steps are in [deploy.md](deploy.md) and [security.md](security.md).
 
 ## 17. Eating out or ordering in
 
@@ -524,3 +526,96 @@ flowchart TD
 - A menu that crosses two months uses the average of its 28 days.
 - Months that already went by cannot be changed. A change can be undone.
 - The administrator does the same with `budget`, `set_budget` and `remove_budget` ([journey 11](#11-changing-something-with-the-cli-or-mcp)).
+
+## 19. An account for each person
+
+**Who:** the family, when the app is online. On your own computer the household key still opens everything. **Ends with:** each person entering with their own email, and deciding who sees their health data.
+
+```mermaid
+flowchart TD
+  A[The administration creates the household and hands over a link] --> O[It opens the first account, which manages the family]
+  O --> C[Recovery code, shown once]
+  C --> W[Says which person they are and who sees their data]
+  W --> F[Family: Who can enter]
+  F --> Q{How old is the person?}
+  Q -->|under 16| N[No account: who manages the family keeps their data]
+  Q -->|16 or older| I[A link that works once, for 7 days]
+  I --> P[Reads what is kept and gives their own permission]
+  P --> S{Who sees my health data?}
+  S -->|only me, the usual choice| X[Private]
+  S -->|my family too| Y[The family looks, and only the person changes it]
+```
+
+- There is no email service: people hand over the links themselves.
+- Everyone in the household always sees names, menus with portions, and what each person cannot eat. It is needed to cook.
+- Whoever manages the family can invite, cancel a link and let someone else manage it too. That does not let them see private health data.
+- The backoffice shows no health data. Whoever runs the site keeps the encryption key and could technically read it; the app says so before asking for permission.
+
+When the password is lost, or someone wants to leave:
+
+```mermaid
+flowchart LR
+  L[Forgot the password] --> R{Has the recovery code?}
+  R -->|yes| NP[Chooses a new password and gets a new code]
+  R -->|no| AD[The administration makes a link: reset_access] --> NP
+  M[My account] --> CP[Change password: other devices are signed out]
+  M --> SH[Change who sees my data]
+  M --> D[Delete my account] --> G[The person, their logs and the menus that hold a copy are deleted]
+```
+
+Encrypted backups can hold deleted data for up to 30 more days. The rules and the limits are in [security.md](security.md). No security professional or lawyer has reviewed them.
+
+## 20. Reminders from Rulo
+
+**Who:** each member who wants them. **Ends with:** a phone that says when it is time to eat, shop, renew the menu or pause.
+
+```mermaid
+flowchart TD
+  T[Today or Family: reminders] --> P[Whose reminders, on this phone]
+  P --> K[Which ones, at what time, and whether to name the dish]
+  K --> B{Does the phone allow notifications?}
+  B -->|no| H[Nothing is sent]
+  B -->|yes| S[(This phone is saved)]
+  S --> C[At each time the backend checks]
+  C --> U{How is the person today?}
+  U -->|logged a serious symptom| Z[Silence for the day]
+  U -->|feels unwell| M[Only the meals, with a calmer text]
+  U -->|nothing logged| Q{Is there something to say?}
+  M --> Q
+  Q -->|meal already ticked, or nothing left to buy| N[Nothing is sent]
+  Q -->|yes| R[Rulo writes, once a day for each reminder]
+  R --> A[Opens the app where it belongs]
+```
+
+- The text never has names, conditions, medication, weight or tests, and it does not say that the family is eating out. The name of the dish is off unless the person asks for it.
+- He never scolds: nothing about lost streaks, missed meals or weighing in.
+- On iPhone the app has to be added to the Home Screen first. Everywhere it needs HTTPS or `localhost`.
+- Online, a scheduled function checks every half hour from 7:00 to 22:30 in Chile and can run up to 15 minutes late. Signing out stops the reminders on that phone.
+- Delivery to real phones has not been tried yet.
+
+## 21. Backups and restoring
+
+**Who:** the administrator of the online app. **Ends with:** a copy that only the data key can open, and proof that it works.
+
+```mermaid
+sequenceDiagram
+  actor A as Administrator
+  participant G as GitHub, every night
+  participant N as Neon
+  participant C as Administrator's computer
+  A->>A: Makes the data key and saves it in a password manager
+  A->>N: Creates a role that can only read
+  A->>G: Adds that connection and the public key
+  G->>N: Reads the tables
+  G->>G: Seals one file and keeps it 30 days
+  A->>C: Downloads a file and checks it
+  C-->>A: Every value opens, nothing is saved
+  opt Something was lost
+    A->>C: Restores into an empty database
+    Note over A,C: Everyone signs in again
+  end
+```
+
+- Backups are off until the two values are added in GitHub.
+- Losing the data key means losing the data and the backups. Nobody can recover them.
+- Up to a day of changes can be lost. The steps are in [security.md](security.md#backups).

@@ -7,7 +7,7 @@ const PATHS = {
   today: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16.2a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4Z", menu: "M4 6.5h16M4 6.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19V6.5M4 6.5V5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v1M8 2.5v3M16 2.5v3M8 11h3M8 15.5h8",
   shop: "M3.5 9.5h17l-1.6 9a2 2 0 0 1-2 1.6H7.1a2 2 0 0 1-2-1.6ZM8 9.5l3-6M16 9.5l-3-6M9.5 13.5v3M14.5 13.5v3", progress: "M4 20V13M9.3 20V8.5M14.7 20V11M20 20V4", family: "M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.8 20c.4-3.6 2.9-5.6 6.2-5.6s5.8 2 6.2 5.6M16 11.2a2.9 2.9 0 1 0-.6-5.7M17.6 14.6c2 .6 3.3 2.3 3.6 4.9",
   check: "M5 12.500l4.5 4.500L19 7.5", plus: "M12 5v14M5 12h14", close: "M6 6l12 12M18 6L6 18", next: "M9 5l7 7-7 7", back: "M15 5l-7 7 7 7", down: "M5 9l7 7 7-7", clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5.200l3.3 2", alert: "M12 4 2.8 19.500h18.400ZM12 10v4.500M12 17.200v.1",
-  share: "M12 15V3.500M7.5 7.5 12 3l4.5 4.500M5 12.500V19a1.5 1.5 0 0 0 1.5 1.500h11A1.5 1.5 0 0 0 19 19v-6.5", scale: "M5 4h14a1.5 1.5 0 0 1 1.5 1.500v13A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.500v-13A1.5 1.5 0 0 1 5 4ZM7.5 9.500a6.5 6.5 0 0 1 9 0l-2.2 2.300a3.3 3.3 0 0 0-4.6 0Z", file: "M14 3H7a1.5 1.5 0 0 0-1.5 1.500v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.500V7.500ZM14 3v4.500h4.500M9 12.500h6M9 16.500h4",
+  bell: "M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15ZM10 21h4M12 5V3", share: "M12 15V3.500M7.5 7.5 12 3l4.5 4.500M5 12.500V19a1.5 1.5 0 0 0 1.5 1.500h11A1.5 1.5 0 0 0 19 19v-6.5", scale: "M5 4h14a1.5 1.5 0 0 1 1.5 1.500v13A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.500v-13A1.5 1.5 0 0 1 5 4ZM7.5 9.500a6.5 6.5 0 0 1 9 0l-2.2 2.300a3.3 3.3 0 0 0-4.6 0Z", file: "M14 3H7a1.5 1.5 0 0 0-1.5 1.500v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.500V7.500ZM14 3v4.500h4.500M9 12.500h6M9 16.500h4",
   camera: "M4 8h3.500L9 5.500h6L16.5 8H20v11H4ZM12 16.200a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.400Z", pen: "M4 20h4L19 9l-4-4L4 16ZM13 7l4 4", trash: "M4.5 7h15M9 7V4.500h6V7M6.5 7l1 13h9l1-13", spark: "M12 3.500c.7 4.6 3.9 7.8 8.5 8.5-4.6.7-7.8 3.9-8.5 8.5-.7-4.6-3.9-7.8-8.5-8.5 4.6-.7 7.8-3.9 8.5-8.500Z", heart: "M12 20S4 15.2 4 9.300A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.300C20 15.2 12 20 12 20Z", info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5.500M12 7.500v.1", redo: "M19.5 12a7.5 7.5 0 1 1-2.3-5.400M19.5 3.500v4h-4",
 } as const;
 export type IconName = keyof typeof PATHS;
@@ -41,6 +41,11 @@ export function Sheet({ title, onClose, children, foot }: { title: string; onClo
   </dialog>;
 }
 
+/** For the browser's password manager, `use` says if it is the current password or a new one. */
+export function PasswordField({ label, hint, value, onChange, use }: { label: string; hint?: string; value: string; onChange: (v: string) => void; use: "current-password" | "new-password" }) {
+  const [seen, setSeen] = useState(false);
+  return <Field label={label} hint={hint}><span class="secret"><input type={(seen ? "text" : "password") as "password"} value={value} maxLength={200} autocomplete={use} autocapitalize="off" spellcheck={false} onInput={(e) => onChange(e.currentTarget.value)} /><button type="button" aria-pressed={seen} onClick={() => setSeen(!seen)}>{seen ? t("Hide", "Ocultar") : t("Show", "Ver")}</button></span></Field>;
+}
 export interface Option<V> { value: V; label: string; hint?: string }
 export function Choice<V extends string | number | boolean>({ options, value, onChange, label, stacked }: { options: Option<V>[]; value: V | undefined; onChange: (v: V) => void; label: string; stacked?: boolean }) {
   return <div class={stacked ? "choice stacked" : "choice"} role="radiogroup" aria-label={label}>{options.map((o) => <button type="button" role="radio" aria-checked={o.value === value} onClick={() => onChange(o.value)}><b>{o.label}</b>{o.hint && <small>{o.hint}</small>}</button>)}</div>;

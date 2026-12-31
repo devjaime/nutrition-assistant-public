@@ -67,6 +67,7 @@ Everything is administered from here; the [backoffice](screens.md) only shows it
 - An operation that needs `--data` shows an example when you leave it out.
 - Changes to foods, products and recipes apply to the next menu of every household. They are kept in the database on top of the files in `engine/data/`, so `restore_...` undoes them.
 - To use another server, set `NUTRITION_BACKEND` and `NUTRITION_ADMIN_KEY`.
+- Against the online site, the operations do not show health data: reading a plan, history or export is refused, and writing answers only that it was done. `reset_access --household X --account <id>` makes a link for who lost the password and the code.
 
 ## Claude Code
 

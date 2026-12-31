@@ -33,8 +33,12 @@ export type AdminFilter = Partial<Record<"q" | "food" | "store" | "meal" | "limi
 export function createAdmin(db: Db, s: Service) {
   const limit = (f: AdminFilter, max: number) => Math.min(max, Math.max(1, Math.floor(Number(f.limit)) || max));
   const changed = async (q: Query, kind: CatalogKind) => new Map((await q("select id, data is null as hidden from catalog_changes where kind = $1", [kind])).map((x) => [x.id, x.hidden ? "hidden" : "changed"]));
-  const currentPlans = () => db.q(`select p.id, p.household_id, h.name, h.settings, p.starts_on::text, p.plan->'monthlyCost' as cost, p.plan->'monthlyBudget' as budget, p.plan->'affordable' as affordable,
-    jsonb_array_length(p.plan->'days') as days, jsonb_array_length(p.plan->'notices') as notices from plans p join households h on h.id = p.household_id where p.ends_on is null order by p.created_at desc`);
+  const currentPlans = async () => (await db.q("select p.id, p.household_id, h.data_key, h.data, p.starts_on::text, p.summary from plans p join households h on h.id = p.household_id where p.ends_on is null order by p.created_at desc")).map((p) => {
+    const box = db.vault.box(p.household_id, p.data_key), x = box.open(p.summary, `plans.summary:${p.id}`);
+    return { id: p.id, household_id: p.household_id as string, name: box.open(p.data, `households:${p.household_id}`).name, starts_on: p.starts_on, cost: x.monthlyCost, budget: x.monthlyBudget, affordable: x.affordable, days: x.days, notices: x.notices };
+  });
+  /** Sealed names of the households, by id. */
+  const names = async () => new Map((await db.q("select id, data_key, data from households")).map((h) => [h.id as string, db.vault.box(h.id, h.data_key).open(h.data, `households:${h.id}`).name as string]));
   const planRow = (p: any) => ({ id: p.id, householdId: p.household_id, household: p.name, startsOn: p.starts_on, day: Math.round((Date.parse(s.today()) - Date.parse(p.starts_on)) / DAY_MS) + 1, days: p.days, monthlyCost: p.cost, monthlyBudget: p.budget, affordable: p.affordable, notices: p.notices });
 
   const notInUse = async (q: Query, food: string) => {
@@ -58,25 +62,29 @@ export function createAdmin(db: Db, s: Service) {
       };
     },
     async households() {
-      const rows = await db.q(`select h.id, h.name, h.lang, h.settings, h.created_at::text as created, (select count(*)::int from people p where p.household_id = h.id) as people,
+      const rows = await db.q(`select h.id, h.data_key, h.data, h.lang, h.created_at::text as created, (select count(*)::int from people p where p.household_id = h.id) as people,
         (select max(at)::text from activity x where x.household_id = h.id) as last from households h order by h.created_at, h.id`);
       const plans = new Map((await currentPlans()).map((p) => [p.household_id, planRow(p)]));
-      return rows.map((h) => { const p = plans.get(h.id); return { id: h.id, name: h.name, lang: h.lang, people: h.people, monthlyBudget: budgetOfMonth(h.settings, s.today().slice(0, 7)), plan: p ? { startsOn: p.startsOn, day: p.day, monthlyCost: p.monthlyCost, affordable: p.affordable } : null, createdAt: h.created, lastActivity: h.last }; });
+      return rows.map((h) => { const p = plans.get(h.id), f = db.vault.box(h.id, h.data_key).open(h.data, `households:${h.id}`); return { id: h.id, name: f.name, lang: h.lang, people: h.people, monthlyBudget: budgetOfMonth(f.settings, s.today().slice(0, 7)), plan: p ? { startsOn: p.startsOn, day: p.day, monthlyCost: p.monthlyCost, affordable: p.affordable } : null, createdAt: h.created, lastActivity: h.last }; });
     },
     plans: async () => (await currentPlans()).map(planRow),
     /** Actual spending against the estimate, per household, for the current plans. */
     async spending() {
-      const rows = await db.q("select p.household_id, h.name, p.plan->'purchases' as weeks, c.week, c.food, c.actual_price from purchases c join plans p on p.id = c.plan_id join households h on h.id = p.household_id where p.ends_on is null order by h.name, c.week");
+      const rows = await db.q("select p.id, p.household_id, c.week, c.food, c.actual_price from purchases c join plans p on p.id = c.plan_id where p.ends_on is null order by c.week"), known = await names(), weeks = new Map<string, any[]>();
+      for (const p of await db.q("select p.id, p.household_id, p.data, h.data_key from plans p join households h on h.id = p.household_id where p.ends_on is null and exists (select 1 from purchases c where c.plan_id = p.id)")) weeks.set(p.id, db.vault.box(p.household_id, p.data_key).open(p.data, `plans:${p.id}`).plan.purchases);
       const r = new Map<string, { householdId: string; household: string; products: number; estimated: number; actual: number }>();
       for (const c of rows) {
-        const l = c.weeks[c.week - 1]?.lines.find((x: any) => x.food === c.food);
+        const l = weeks.get(c.id)?.[c.week - 1]?.lines.find((x: any) => x.food === c.food);
         if (!l) continue;
-        const h = r.get(c.household_id) ?? { householdId: c.household_id, household: c.name, products: 0, estimated: 0, actual: 0 };
+        const h = r.get(c.household_id) ?? { householdId: c.household_id, household: known.get(c.household_id)!, products: 0, estimated: 0, actual: 0 };
         h.products++; h.estimated += l.cost; h.actual += c.actual_price ?? l.cost; r.set(c.household_id, h);
       }
-      return [...r.values()];
+      return [...r.values()].sort((a, b) => a.household.localeCompare(b.household));
     },
-    activity: (f: AdminFilter) => db.q(`select a.at::text, a.actor, a.action, a.household_id as "householdId", h.name as household, a.target from activity a left join households h on h.id = a.household_id order by a.id desc limit $1`, [limit(f, 200)]),
+    async activity(f: AdminFilter) {
+      const known = await names();
+      return (await db.q(`select at::text, actor, action, household_id as "householdId", target from activity order by id desc limit $1`, [limit(f, 200)])).map(({ target, ...x }) => ({ ...x, household: known.get(x.householdId) ?? null, target }));
+    },
 
     async foods(f: AdminFilter) {
       const c = await s.catalogNow(db.q), ch = await changed(db.q, "food"), offers = new Map<string, number>(), recipes = new Map<string, number>();
@@ -128,7 +136,7 @@ export function createAdmin(db: Db, s: Service) {
       if (!gone.length) throw notFound(T(`"${key}" has no changes to undo.`, `"${key}" no tiene cambios que deshacer.`));
       return { ok: true, stillExists: !!find(await s.catalogNow(db.q), kind, key) };
     },
-    record: (actor: "household" | "admin", action: string, household: string | null, target: string | null) => db.q("insert into activity (actor, action, household_id, target) values ($1, $2, $3, $4)", [actor, action, household, target]),
+    record: (actor: "household" | "admin", action: string, household: string | null, target: string | null, account: string | null = null) => db.q("insert into activity (actor, action, household_id, target, account_id) values ($1, $2, $3, $4, $5)", [actor, action, household, target, account]),
   };
   return a;
 }
