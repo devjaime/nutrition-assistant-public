@@ -1,0 +1,3551 @@
+[
+ {
+  "id": "oats_banana",
+  "name": {
+   "en": "Oatmeal with milk and banana",
+   "es": "Avena con leche y plátano"
+  },
+  "meal": "breakfast",
+  "minutes": 10,
+  "steps": {
+   "en": "Simmer the oats in the milk for 5 minutes over low heat. Serve with sliced banana and chia.",
+   "es": "Calienta la leche con la avena 5 minutos a fuego bajo. Sirve con el plátano en rodajas y la chía."
+  },
+  "ingredients": {
+   "oats": 50.0,
+   "semi_milk": 250.0,
+   "banana": 100.0,
+   "chia": 5.0
+  }
+ },
+ {
+  "id": "oats_apple",
+  "name": {
+   "en": "Oatmeal with apple and walnuts",
+   "es": "Avena con manzana y nueces"
+  },
+  "meal": "breakfast",
+  "minutes": 10,
+  "steps": {
+   "en": "Cook the oats with the milk and diced apple for 7 minutes. Add the chopped walnuts.",
+   "es": "Cocina la avena con la leche y la manzana en cubos por 7 minutos. Agrega las nueces picadas."
+  },
+  "ingredients": {
+   "oats": 50.0,
+   "semi_milk": 250.0,
+   "apple": 120.0,
+   "walnut": 10.0
+  }
+ },
+ {
+  "id": "bread_avocado",
+  "name": {
+   "en": "Marraqueta with avocado and tomato",
+   "es": "Marraqueta con palta y tomate"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Mash the avocado and spread it on the bread. Top with tomato. Serve with a glass of milk.",
+   "es": "Muele la palta y úntala en el pan. Cubre con tomate. Acompaña con un vaso de leche."
+  },
+  "ingredients": {
+   "marraqueta": 80.0,
+   "avocado": 60.0,
+   "tomato": 80.0,
+   "semi_milk": 200.0
+  }
+ },
+ {
+  "id": "bread_egg",
+  "name": {
+   "en": "Wholemeal bread with scrambled egg",
+   "es": "Pan integral con huevo revuelto"
+  },
+  "meal": "breakfast",
+  "minutes": 10,
+  "steps": {
+   "en": "Scramble the eggs in a pan with the oil. Serve on the bread with tomato. Have the orange on the side.",
+   "es": "Revuelve los huevos en una sartén con el aceite. Sirve sobre el pan con tomate. Acompaña con la naranja."
+  },
+  "ingredients": {
+   "wholemeal_bread": 70.0,
+   "egg": 100.0,
+   "tomato": 80.0,
+   "sunflower_oil": 3.0,
+   "orange": 150.0
+  }
+ },
+ {
+  "id": "bread_quesillo",
+  "name": {
+   "en": "Wholemeal bread with quesillo and tomato",
+   "es": "Pan integral con quesillo y tomate"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Top the bread with quesillo and tomato. Serve with the fruit and the milk.",
+   "es": "Arma el pan con quesillo y tomate. Acompaña con la fruta y la leche."
+  },
+  "ingredients": {
+   "wholemeal_bread": 70.0,
+   "quesillo": 70.0,
+   "tomato": 80.0,
+   "apple": 150.0,
+   "semi_milk": 150.0
+  }
+ },
+ {
+  "id": "yogurt_oats_fruit",
+  "name": {
+   "en": "Yogurt with oats and strawberries",
+   "es": "Yogurt con avena y frutillas"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Mix the yogurt with the oats and add the fruit and walnuts.",
+   "es": "Mezcla el yogurt con la avena y agrega la fruta y las nueces."
+  },
+  "ingredients": {
+   "yogurt": 200.0,
+   "oats": 40.0,
+   "strawberry": 120.0,
+   "walnut": 10.0
+  }
+ },
+ {
+  "id": "almond_smoothie",
+  "name": {
+   "en": "Oat, banana and almond drink smoothie",
+   "es": "Batido de avena, plátano y bebida de almendra"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Blend everything until smooth.",
+   "es": "Licúa todo hasta que quede suave."
+  },
+  "ingredients": {
+   "almond_drink": 250.0,
+   "oats": 50.0,
+   "banana": 120.0,
+   "peanut": 15.0
+  }
+ },
+ {
+  "id": "bread_hummus",
+  "name": {
+   "en": "Marraqueta with hummus and cucumber",
+   "es": "Marraqueta con hummus y pepino"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Spread the hummus on the bread, top with cucumber and serve with the orange.",
+   "es": "Unta el hummus en el pan, cubre con pepino y acompaña con la naranja."
+  },
+  "ingredients": {
+   "marraqueta": 80.0,
+   "hummus": 50.0,
+   "cucumber": 60.0,
+   "orange": 150.0
+  }
+ },
+ {
+  "id": "stewed_lentils",
+  "name": {
+   "en": "Lentil stew with rice and squash",
+   "es": "Lentejas guisadas con arroz y zapallo"
+  },
+  "meal": "lunch",
+  "minutes": 45,
+  "steps": {
+   "en": "Fry the onion, garlic and carrot gently. Add the lentils, squash and water and cook for 25 minutes. Add the rice and cook for 15 more. Serve with salad.",
+   "es": "Sofríe cebolla, ajo y zanahoria. Agrega lentejas, zapallo y agua, y cocina 25 minutos. Suma el arroz y cocina 15 más. Sirve con ensalada."
+  },
+  "ingredients": {
+   "lentils": 70.0,
+   "rice": 25.0,
+   "squash": 100.0,
+   "carrot": 40.0,
+   "onion": 40.0,
+   "garlic": 3.0,
+   "sunflower_oil": 8.0,
+   "salt": 0.6,
+   "tomato": 100.0,
+   "lettuce": 50.0
+  }
+ },
+ {
+  "id": "beans_pasta",
+  "name": {
+   "en": "Beans with spaghetti (porotos con riendas)",
+   "es": "Porotos con riendas"
+  },
+  "meal": "lunch",
+  "minutes": 60,
+  "steps": {
+   "en": "Soak the beans the night before. Boil them for 45 minutes with the squash. Add the fried onion and garlic, the corn and the spaghetti and cook for 10 more. Serve with cabbage.",
+   "es": "Remoja los porotos la noche anterior. Cuécelos 45 minutos con el zapallo. Agrega el sofrito, el choclo y los tallarines, y cocina 10 más. Sirve con repollo."
+  },
+  "ingredients": {
+   "beans": 70.0,
+   "pasta": 25.0,
+   "squash": 100.0,
+   "onion": 40.0,
+   "garlic": 3.0,
+   "corn": 40.0,
+   "sunflower_oil": 8.0,
+   "salt": 0.6,
+   "cabbage": 80.0
+  }
+ },
+ {
+  "id": "chickpeas_spinach",
+  "name": {
+   "en": "Chickpea and spinach stew",
+   "es": "Guiso de garbanzos con espinaca"
+  },
+  "meal": "lunch",
+  "minutes": 50,
+  "steps": {
+   "en": "Boil the soaked chickpeas for 40 minutes. Add the fried onion and garlic, the potato and the tomato and cook for 15 more. Finish with the spinach.",
+   "es": "Cuece los garbanzos remojados 40 minutos. Agrega sofrito, papa y tomate, y cocina 15 más. Termina con la espinaca."
+  },
+  "ingredients": {
+   "chickpeas": 70.0,
+   "spinach": 100.0,
+   "tomato": 80.0,
+   "potato": 120.0,
+   "onion": 40.0,
+   "garlic": 3.0,
+   "olive_oil": 8.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "bean_salad",
+  "name": {
+   "en": "Bean, corn and avocado salad",
+   "es": "Ensalada de porotos, choclo y palta"
+  },
+  "meal": "lunch",
+  "minutes": 15,
+  "steps": {
+   "en": "Mix the cooked beans with the vegetables. Dress with lemon, oil and salt.",
+   "es": "Mezcla los porotos ya cocidos con las verduras. Aliña con limón, aceite y sal."
+  },
+  "ingredients": {
+   "beans": 65.0,
+   "corn": 80.0,
+   "tomato": 120.0,
+   "onion": 30.0,
+   "avocado": 50.0,
+   "lemon": 10.0,
+   "olive_oil": 5.0,
+   "salt": 0.6,
+   "marraqueta": 40.0
+  }
+ },
+ {
+  "id": "charquican",
+  "name": {
+   "en": "Beef charquicán (squash and potato mash)",
+   "es": "Charquicán de vacuno"
+  },
+  "meal": "lunch",
+  "minutes": 40,
+  "steps": {
+   "en": "Brown the beef with the onion and garlic. Add the potato, squash and water and cook for 20 minutes. Mash lightly, add the corn and green beans and cook for 8 more.",
+   "es": "Dora la carne con cebolla y ajo. Agrega papa, zapallo y agua, y cocina 20 minutos. Muele un poco, suma choclo y porotos verdes, y cocina 8 más."
+  },
+  "ingredients": {
+   "ground_beef": 90.0,
+   "potato": 200.0,
+   "squash": 120.0,
+   "corn": 50.0,
+   "green_bean": 50.0,
+   "onion": 40.0,
+   "garlic": 3.0,
+   "sunflower_oil": 6.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "charquican_lentils",
+  "name": {
+   "en": "Lentil charquicán",
+   "es": "Charquicán de lentejas"
+  },
+  "meal": "lunch",
+  "minutes": 45,
+  "steps": {
+   "en": "Boil the lentils for 20 minutes. Add the potato and squash and cook for 20 more. Mash lightly and stir in the corn and spinach.",
+   "es": "Cuece las lentejas 20 minutos. Agrega papa y zapallo y cocina 20 más. Muele un poco, suma choclo y espinaca."
+  },
+  "ingredients": {
+   "lentils": 60.0,
+   "potato": 180.0,
+   "squash": 120.0,
+   "corn": 50.0,
+   "spinach": 50.0,
+   "onion": 40.0,
+   "garlic": 3.0,
+   "sunflower_oil": 8.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "chicken_rice",
+  "name": {
+   "en": "Oven-roasted chicken with rice and salad",
+   "es": "Pollo asado al horno con arroz y ensalada"
+  },
+  "meal": "lunch",
+  "minutes": 50,
+  "steps": {
+   "en": "Season the chicken and roast it for 40 minutes at 200 °C. Cook the rice and prepare the salad.",
+   "es": "Aliña el pollo y hornéalo 40 minutos a 200 °C. Prepara el arroz graneado y la ensalada."
+  },
+  "ingredients": {
+   "chicken_thigh": 150.0,
+   "rice": 70.0,
+   "tomato": 120.0,
+   "lettuce": 60.0,
+   "carrot": 50.0,
+   "olive_oil": 6.0,
+   "garlic": 3.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "chicken_breast_quinoa",
+  "name": {
+   "en": "Chicken breast with quinoa and broccoli",
+   "es": "Pechuga de pollo con quinoa y brócoli"
+  },
+  "meal": "lunch",
+  "minutes": 30,
+  "steps": {
+   "en": "Boil the quinoa for 15 minutes. Brown the breast for 6 minutes on each side. Steam the broccoli and dress it with lemon.",
+   "es": "Cocina la quinoa 15 minutos. Dora la pechuga 6 minutos por lado. Cuece el brócoli al vapor y aliña con limón."
+  },
+  "ingredients": {
+   "chicken_breast": 140.0,
+   "quinoa": 65.0,
+   "broccoli": 150.0,
+   "carrot": 50.0,
+   "olive_oil": 8.0,
+   "lemon": 10.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "chicken_cazuela",
+  "name": {
+   "en": "Chicken cazuela (Chilean stew)",
+   "es": "Cazuela de pollo"
+  },
+  "meal": "lunch",
+  "minutes": 50,
+  "steps": {
+   "en": "Brown the chicken with the onion. Add water, potato, squash and carrot and cook for 30 minutes. Add the rice, corn and green beans and cook for 12 more.",
+   "es": "Sella el pollo con la cebolla. Agrega agua, papa, zapallo y zanahoria, y cocina 30 minutos. Suma arroz, choclo y porotos verdes, y cocina 12 más."
+  },
+  "ingredients": {
+   "chicken_thigh": 150.0,
+   "potato": 180.0,
+   "squash": 120.0,
+   "corn": 60.0,
+   "carrot": 40.0,
+   "green_bean": 40.0,
+   "rice": 20.0,
+   "onion": 30.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "pasta_bolognese",
+  "name": {
+   "en": "Spaghetti bolognese",
+   "es": "Tallarines con salsa boloñesa"
+  },
+  "meal": "lunch",
+  "minutes": 30,
+  "steps": {
+   "en": "Brown the beef with the onion, garlic and grated carrot. Add the sauce and cook for 15 minutes. Serve over the spaghetti with salad.",
+   "es": "Dora la carne con cebolla, ajo y zanahoria rallada. Agrega la salsa y cocina 15 minutos. Sirve sobre los tallarines con ensalada."
+  },
+  "ingredients": {
+   "pasta": 85.0,
+   "ground_beef": 80.0,
+   "tomato_sauce": 90.0,
+   "onion": 40.0,
+   "carrot": 40.0,
+   "garlic": 3.0,
+   "sunflower_oil": 4.0,
+   "lettuce": 60.0,
+   "tomato": 80.0
+  }
+ },
+ {
+  "id": "pasta_lentils",
+  "name": {
+   "en": "Spaghetti with lentil bolognese",
+   "es": "Tallarines con boloñesa de lentejas"
+  },
+  "meal": "lunch",
+  "minutes": 35,
+  "steps": {
+   "en": "Boil the lentils for 25 minutes. Fry the vegetables, add the lentils and sauce and cook for 10 minutes. Serve with salad.",
+   "es": "Cuece las lentejas 25 minutos. Sofríe las verduras, suma lentejas y salsa, y cocina 10 minutos. Sirve con ensalada."
+  },
+  "ingredients": {
+   "pasta": 75.0,
+   "lentils": 40.0,
+   "tomato_sauce": 100.0,
+   "onion": 40.0,
+   "carrot": 50.0,
+   "garlic": 3.0,
+   "olive_oil": 8.0,
+   "lettuce": 60.0,
+   "tomato": 80.0
+  }
+ },
+ {
+  "id": "hake_potatoes",
+  "name": {
+   "en": "Baked hake with potatoes and salad",
+   "es": "Merluza al horno con papas y ensalada"
+  },
+  "meal": "lunch",
+  "minutes": 35,
+  "steps": {
+   "en": "Bake the sliced potatoes for 20 minutes at 200 °C. Add the hake with lemon and bake for 12 more. Serve with tomato and onion salad.",
+   "es": "Hornea las papas en rodajas 20 minutos a 200 °C. Agrega la merluza con limón y hornea 12 más. Sirve con ensalada chilena."
+  },
+  "ingredients": {
+   "hake": 170.0,
+   "potato": 250.0,
+   "tomato": 120.0,
+   "onion": 30.0,
+   "olive_oil": 10.0,
+   "lemon": 15.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "pomfret_mash",
+  "name": {
+   "en": "Grilled pomfret with squash mash",
+   "es": "Reineta a la plancha con puré de zapallo"
+  },
+  "meal": "lunch",
+  "minutes": 30,
+  "steps": {
+   "en": "Boil the potato and squash and mash them with the milk. Cook the fish for 4 minutes on each side. Serve with dressed cabbage.",
+   "es": "Cuece papa y zapallo y muélelos con la leche. Cocina la reineta 4 minutos por lado. Sirve con repollo aliñado."
+  },
+  "ingredients": {
+   "pomfret": 160.0,
+   "potato": 150.0,
+   "squash": 200.0,
+   "semi_milk": 40.0,
+   "cabbage": 80.0,
+   "olive_oil": 8.0,
+   "lemon": 15.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "salmon_rice",
+  "name": {
+   "en": "Salmon with rice and green beans",
+   "es": "Salmón con arroz y porotos verdes"
+  },
+  "meal": "lunch",
+  "minutes": 30,
+  "steps": {
+   "en": "Cook the rice. Sear the salmon for 4 minutes on each side. Boil the green beans for 8 minutes and dress with lemon.",
+   "es": "Cocina el arroz. Sella el salmón 4 minutos por lado. Cuece los porotos verdes 8 minutos y aliña con limón."
+  },
+  "ingredients": {
+   "salmon": 130.0,
+   "rice": 65.0,
+   "green_bean": 150.0,
+   "olive_oil": 5.0,
+   "lemon": 15.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "beef_salads",
+  "name": {
+   "en": "Grilled beef with boiled potatoes and salads",
+   "es": "Posta a la plancha con papas cocidas y ensaladas"
+  },
+  "meal": "lunch",
+  "minutes": 30,
+  "steps": {
+   "en": "Boil the potatoes in their skins. Cook the beef for 4 minutes on each side. Serve with beetroot and lettuce.",
+   "es": "Cuece las papas con piel. Cocina la carne 4 minutos por lado. Sirve con betarraga y lechuga."
+  },
+  "ingredients": {
+   "beef_round": 130.0,
+   "potato": 250.0,
+   "beetroot": 80.0,
+   "lettuce": 60.0,
+   "olive_oil": 10.0,
+   "lemon": 10.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "pork_cabbage",
+  "name": {
+   "en": "Pork loin with rice and cabbage salad",
+   "es": "Lomo de cerdo con arroz y ensalada de repollo"
+  },
+  "meal": "lunch",
+  "minutes": 35,
+  "steps": {
+   "en": "Brown the pork and cook it covered for 15 minutes. Serve with rice and cabbage with carrot.",
+   "es": "Dora el cerdo y cocínalo tapado 15 minutos. Sirve con arroz y repollo con zanahoria."
+  },
+  "ingredients": {
+   "pork": 130.0,
+   "rice": 70.0,
+   "cabbage": 120.0,
+   "carrot": 60.0,
+   "olive_oil": 8.0,
+   "lemon": 10.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "rice_vegetables_tofu",
+  "name": {
+   "en": "Fried rice with tofu and vegetables",
+   "es": "Arroz salteado con tofu y verduras"
+  },
+  "meal": "lunch",
+  "minutes": 25,
+  "steps": {
+   "en": "Brown the diced tofu. Stir-fry the vegetables, add the cooked rice and mix.",
+   "es": "Dora el tofu en cubos. Saltea las verduras, suma el arroz cocido y mezcla."
+  },
+  "ingredients": {
+   "rice": 75.0,
+   "tofu": 150.0,
+   "carrot": 60.0,
+   "green_bean": 60.0,
+   "corn": 40.0,
+   "onion": 40.0,
+   "sunflower_oil": 8.0,
+   "garlic": 3.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "quinoa_chickpeas",
+  "name": {
+   "en": "Quinoa and chickpea salad",
+   "es": "Ensalada de quinoa y garbanzos"
+  },
+  "meal": "lunch",
+  "minutes": 25,
+  "steps": {
+   "en": "Mix the cooked quinoa and chickpeas with the vegetables. Dress with lemon and oil.",
+   "es": "Mezcla la quinoa y los garbanzos cocidos con las verduras. Aliña con limón y aceite."
+  },
+  "ingredients": {
+   "quinoa": 50.0,
+   "chickpeas": 45.0,
+   "cucumber": 80.0,
+   "tomato": 120.0,
+   "onion": 20.0,
+   "avocado": 40.0,
+   "olive_oil": 6.0,
+   "lemon": 15.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "chard_omelette",
+  "name": {
+   "en": "Chard omelette with boiled potatoes",
+   "es": "Tortilla de acelga con papas cocidas"
+  },
+  "meal": "dinner",
+  "minutes": 30,
+  "steps": {
+   "en": "Boil the chard and squeeze it dry. Mix it with the egg and onion and cook the omelette on both sides. Serve with potatoes and tomato.",
+   "es": "Cuece la acelga y estrújala. Mézclala con huevo y cebolla y cocina la tortilla por ambos lados. Sirve con papas y tomate."
+  },
+  "ingredients": {
+   "egg": 110.0,
+   "chard": 150.0,
+   "potato": 200.0,
+   "onion": 40.0,
+   "sunflower_oil": 8.0,
+   "salt": 0.6,
+   "tomato": 80.0
+  }
+ },
+ {
+  "id": "green_bean_omelette",
+  "name": {
+   "en": "Green bean omelette with rice",
+   "es": "Tortilla de porotos verdes con arroz"
+  },
+  "meal": "dinner",
+  "minutes": 25,
+  "steps": {
+   "en": "Mix the cooked green beans with the egg and onion. Cook the omelette. Serve with rice and grated carrot.",
+   "es": "Mezcla los porotos verdes cocidos con huevo y cebolla. Cocina la tortilla. Sirve con arroz y zanahoria rallada."
+  },
+  "ingredients": {
+   "egg": 110.0,
+   "green_bean": 120.0,
+   "rice": 50.0,
+   "onion": 30.0,
+   "sunflower_oil": 7.0,
+   "salt": 0.6,
+   "carrot": 60.0
+  }
+ },
+ {
+  "id": "vegetable_egg_soup",
+  "name": {
+   "en": "Vegetable soup with pasta and egg",
+   "es": "Sopa de verduras con fideos y huevo"
+  },
+  "meal": "dinner",
+  "minutes": 30,
+  "steps": {
+   "en": "Boil the vegetables for 15 minutes. Add the pasta and cook for 8 more. Poach the egg in the soup. Serve with bread.",
+   "es": "Cuece las verduras 15 minutos. Agrega los fideos y cocina 8 más. Escalfa el huevo en la sopa. Sirve con pan."
+  },
+  "ingredients": {
+   "pasta": 45.0,
+   "egg": 55.0,
+   "squash": 100.0,
+   "carrot": 50.0,
+   "potato": 100.0,
+   "chard": 50.0,
+   "onion": 30.0,
+   "sunflower_oil": 5.0,
+   "salt": 0.6,
+   "marraqueta": 40.0
+  }
+ },
+ {
+  "id": "squash_cream",
+  "name": {
+   "en": "Cream of squash soup with quesillo and bread",
+   "es": "Crema de zapallo con quesillo y pan"
+  },
+  "meal": "dinner",
+  "minutes": 30,
+  "steps": {
+   "en": "Boil the squash, potato and onion. Blend with the milk. Serve with diced quesillo and bread.",
+   "es": "Cuece zapallo, papa y cebolla. Licúa con la leche. Sirve con quesillo en cubos y pan."
+  },
+  "ingredients": {
+   "squash": 300.0,
+   "potato": 80.0,
+   "onion": 40.0,
+   "semi_milk": 100.0,
+   "quesillo": 60.0,
+   "wholemeal_bread": 60.0,
+   "olive_oil": 5.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "tuna_salad",
+  "name": {
+   "en": "Tuna, potato and egg salad",
+   "es": "Ensalada de atún, papa y huevo"
+  },
+  "meal": "dinner",
+  "minutes": 25,
+  "steps": {
+   "en": "Boil the potato and egg. Mix with the tuna and vegetables. Dress with lemon and oil.",
+   "es": "Cuece papa y huevo. Mezcla con el atún y las verduras. Aliña con limón y aceite."
+  },
+  "ingredients": {
+   "tuna": 80.0,
+   "potato": 180.0,
+   "egg": 55.0,
+   "lettuce": 60.0,
+   "tomato": 100.0,
+   "onion": 20.0,
+   "olive_oil": 7.0,
+   "lemon": 10.0
+  }
+ },
+ {
+  "id": "bread_tuna",
+  "name": {
+   "en": "Marraqueta with tuna and avocado",
+   "es": "Marraqueta con atún y palta"
+  },
+  "meal": "dinner",
+  "minutes": 10,
+  "steps": {
+   "en": "Mix the tuna with the avocado and lemon. Fill the bread with it, plus lettuce and tomato.",
+   "es": "Mezcla el atún con palta y limón. Rellena el pan con lechuga y tomate."
+  },
+  "ingredients": {
+   "marraqueta": 90.0,
+   "tuna": 70.0,
+   "avocado": 50.0,
+   "lettuce": 30.0,
+   "tomato": 80.0,
+   "lemon": 5.0
+  }
+ },
+ {
+  "id": "bread_chicken",
+  "name": {
+   "en": "Chicken sandwich with tomato and avocado",
+   "es": "Sándwich de pollo con tomate y palta"
+  },
+  "meal": "dinner",
+  "minutes": 20,
+  "steps": {
+   "en": "Boil and shred the chicken. Fill the bread with avocado, tomato and lettuce.",
+   "es": "Cuece y desmenuza el pollo. Arma el pan con palta, tomate y lechuga."
+  },
+  "ingredients": {
+   "marraqueta": 90.0,
+   "chicken_breast": 80.0,
+   "tomato": 100.0,
+   "avocado": 50.0,
+   "lettuce": 30.0,
+   "salt": 0.3
+  }
+ },
+ {
+  "id": "tea_egg_avocado",
+  "name": {
+   "en": "Light supper with egg, avocado and fruit",
+   "es": "Once con huevo, palta y fruta"
+  },
+  "meal": "dinner",
+  "minutes": 10,
+  "steps": {
+   "en": "Cook the egg as you like it. Serve with bread, avocado and tomato. Finish with yogurt and fruit.",
+   "es": "Prepara el huevo a gusto. Sirve con pan, palta y tomate. Termina con yogurt y fruta."
+  },
+  "ingredients": {
+   "marraqueta": 80.0,
+   "egg": 55.0,
+   "avocado": 50.0,
+   "tomato": 80.0,
+   "yogurt": 125.0,
+   "apple": 120.0
+  }
+ },
+ {
+  "id": "mackerel_patties",
+  "name": {
+   "en": "Mackerel patties with salad",
+   "es": "Hamburguesas de jurel con ensalada"
+  },
+  "meal": "dinner",
+  "minutes": 30,
+  "steps": {
+   "en": "Mix the mackerel with the oats, egg and onion. Shape and brown the patties. Serve with potatoes and salad.",
+   "es": "Mezcla el jurel con avena, huevo y cebolla. Forma y dora las hamburguesas. Sirve con papas y ensalada."
+  },
+  "ingredients": {
+   "mackerel": 100.0,
+   "oats": 25.0,
+   "egg": 27.0,
+   "onion": 30.0,
+   "cabbage": 100.0,
+   "carrot": 60.0,
+   "sunflower_oil": 7.0,
+   "potato": 150.0
+  }
+ },
+ {
+  "id": "stuffed_zucchini",
+  "name": {
+   "en": "Beef-stuffed zucchini",
+   "es": "Zapallo italiano relleno de carne"
+  },
+  "meal": "dinner",
+  "minutes": 40,
+  "steps": {
+   "en": "Hollow out the zucchini. Fill with the beef, onion and cooked rice. Cover with the sauce and cheese and bake for 20 minutes.",
+   "es": "Ahueca los zapallos. Rellena con carne, cebolla y arroz cocido. Cubre con salsa y queso y hornea 20 minutos."
+  },
+  "ingredients": {
+   "zucchini": 300.0,
+   "ground_beef": 70.0,
+   "onion": 40.0,
+   "rice": 35.0,
+   "gouda": 20.0,
+   "tomato_sauce": 40.0,
+   "sunflower_oil": 4.0,
+   "salt": 0.3
+  }
+ },
+ {
+  "id": "lentil_beetroot_salad",
+  "name": {
+   "en": "Warm lentil and beetroot salad",
+   "es": "Ensalada tibia de lentejas y betarraga"
+  },
+  "meal": "dinner",
+  "minutes": 30,
+  "steps": {
+   "en": "Boil the lentils for 25 minutes. Mix with the vegetables and dress. Serve with quesillo and bread.",
+   "es": "Cuece las lentejas 25 minutos. Mezcla con las verduras y aliña. Sirve con quesillo y pan."
+  },
+  "ingredients": {
+   "lentils": 60.0,
+   "beetroot": 100.0,
+   "carrot": 50.0,
+   "onion": 20.0,
+   "olive_oil": 8.0,
+   "lemon": 10.0,
+   "salt": 0.6,
+   "wholemeal_bread": 40.0,
+   "quesillo": 40.0
+  }
+ },
+ {
+  "id": "hummus_plate",
+  "name": {
+   "en": "Hummus, vegetable and bread plate",
+   "es": "Plato de hummus, verduras y pan"
+  },
+  "meal": "dinner",
+  "minutes": 10,
+  "steps": {
+   "en": "Cut the vegetables into sticks and serve with the hummus and bread.",
+   "es": "Corta las verduras en bastones y sirve con hummus y pan."
+  },
+  "ingredients": {
+   "hummus": 90.0,
+   "wholemeal_bread": 80.0,
+   "carrot": 100.0,
+   "cucumber": 100.0,
+   "tomato": 100.0
+  }
+ },
+ {
+  "id": "tofu_pasta",
+  "name": {
+   "en": "Stir-fried noodles with tofu and cabbage",
+   "es": "Fideos salteados con tofu y repollo"
+  },
+  "meal": "dinner",
+  "minutes": 25,
+  "steps": {
+   "en": "Brown the tofu. Stir-fry the vegetables and mix with the cooked pasta.",
+   "es": "Dora el tofu. Saltea las verduras y mezcla con los fideos cocidos."
+  },
+  "ingredients": {
+   "pasta": 65.0,
+   "tofu": 120.0,
+   "cabbage": 120.0,
+   "carrot": 60.0,
+   "mushroom": 50.0,
+   "sunflower_oil": 7.0,
+   "garlic": 3.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "snack_fruit_yogurt",
+  "name": {
+   "en": "Yogurt with fruit",
+   "es": "Yogurt con fruta"
+  },
+  "meal": "snack",
+  "minutes": 2,
+  "steps": {
+   "en": "Serve the chopped fruit over the yogurt.",
+   "es": "Sirve la fruta picada sobre el yogurt."
+  },
+  "ingredients": {
+   "yogurt": 150.0,
+   "pear": 150.0
+  }
+ },
+ {
+  "id": "snack_apple_peanut",
+  "name": {
+   "en": "Apple with peanuts",
+   "es": "Manzana con maní"
+  },
+  "meal": "snack",
+  "minutes": 2,
+  "steps": {
+   "en": "Serve the apple in wedges with the peanuts.",
+   "es": "Sirve la manzana en gajos con el maní."
+  },
+  "ingredients": {
+   "apple": 180.0,
+   "peanut": 20.0
+  }
+ },
+ {
+  "id": "snack_banana_milk",
+  "name": {
+   "en": "Banana with milk",
+   "es": "Plátano con leche"
+  },
+  "meal": "snack",
+  "minutes": 2,
+  "steps": {
+   "en": "Serve together or blend.",
+   "es": "Sirve juntos o licúa."
+  },
+  "ingredients": {
+   "banana": 120.0,
+   "semi_milk": 200.0
+  }
+ },
+ {
+  "id": "snack_orange_walnut",
+  "name": {
+   "en": "Orange and walnuts",
+   "es": "Naranja y nueces"
+  },
+  "meal": "snack",
+  "minutes": 2,
+  "steps": {
+   "en": "Peel the orange and serve with the walnuts.",
+   "es": "Pela la naranja y acompaña con las nueces."
+  },
+  "ingredients": {
+   "orange": 200.0,
+   "walnut": 20.0
+  }
+ },
+ {
+  "id": "snack_carrot_hummus",
+  "name": {
+   "en": "Carrot sticks with hummus",
+   "es": "Bastones de zanahoria con hummus"
+  },
+  "meal": "snack",
+  "minutes": 5,
+  "steps": {
+   "en": "Cut the carrot and serve with the hummus. Finish with the fruit.",
+   "es": "Corta la zanahoria y sirve con hummus. Termina con la fruta."
+  },
+  "ingredients": {
+   "carrot": 120.0,
+   "hummus": 50.0,
+   "apple": 120.0
+  }
+ },
+ {
+  "id": "snack_bread_quesillo",
+  "name": {
+   "en": "Wholemeal bread with quesillo",
+   "es": "Pan integral con quesillo"
+  },
+  "meal": "snack",
+  "minutes": 3,
+  "steps": {
+   "en": "Top the bread with quesillo and serve with the fruit.",
+   "es": "Arma el pan con quesillo y acompaña con la fruta."
+  },
+  "ingredients": {
+   "wholemeal_bread": 35.0,
+   "quesillo": 50.0,
+   "peach": 150.0
+  }
+ },
+ {
+  "id": "snack_fruit_salad",
+  "name": {
+   "en": "Fruit salad",
+   "es": "Ensalada de frutas"
+  },
+  "meal": "snack",
+  "minutes": 5,
+  "steps": {
+   "en": "Chop the fruit and mix.",
+   "es": "Pica la fruta y mezcla."
+  },
+  "ingredients": {
+   "banana": 100.0,
+   "orange": 120.0,
+   "strawberry": 80.0
+  }
+ },
+ {
+  "id": "snack_egg_fruit",
+  "name": {
+   "en": "Hard-boiled egg and fruit",
+   "es": "Huevo duro y fruta"
+  },
+  "meal": "snack",
+  "minutes": 12,
+  "steps": {
+   "en": "Boil the egg for 10 minutes and serve with the fruit.",
+   "es": "Cuece el huevo 10 minutos y sirve con la fruta."
+  },
+  "ingredients": {
+   "egg": 55.0,
+   "grape": 150.0
+  }
+ },
+ {
+  "id": "oats_simple",
+  "name": {
+   "en": "Oatmeal with milk and half a banana",
+   "es": "Avena con leche y medio plátano"
+  },
+  "meal": "breakfast",
+  "minutes": 8,
+  "steps": {
+   "en": "Cook the oats in the milk for 5 minutes. Serve with the banana.",
+   "es": "Cocina la avena con la leche 5 minutos. Sirve con el plátano."
+  },
+  "ingredients": {
+   "oats": 60.0,
+   "semi_milk": 250.0,
+   "banana": 60.0
+  }
+ },
+ {
+  "id": "bread_egg_milk",
+  "name": {
+   "en": "Marraqueta with egg and milk",
+   "es": "Marraqueta con huevo y leche"
+  },
+  "meal": "breakfast",
+  "minutes": 8,
+  "steps": {
+   "en": "Scramble the egg. Serve in the bread with tomato, with the milk on the side.",
+   "es": "Revuelve el huevo. Sirve en el pan con tomate y acompaña con la leche."
+  },
+  "ingredients": {
+   "marraqueta": 80.0,
+   "egg": 55.0,
+   "semi_milk": 200.0,
+   "tomato": 60.0
+  }
+ },
+ {
+  "id": "bread_cheese_fruit",
+  "name": {
+   "en": "Wholemeal bread with cheese and banana",
+   "es": "Pan integral con queso y plátano"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Top the bread with the cheese. Serve with the milk and fruit.",
+   "es": "Arma el pan con el queso. Acompaña con la leche y la fruta."
+  },
+  "ingredients": {
+   "wholemeal_bread": 70.0,
+   "gouda": 20.0,
+   "semi_milk": 200.0,
+   "banana": 100.0
+  }
+ },
+ {
+  "id": "egg_avocado_wholemeal",
+  "name": {
+   "en": "Eggs with avocado and a slice of wholemeal bread",
+   "es": "Huevos con palta y una rebanada integral"
+  },
+  "meal": "breakfast",
+  "minutes": 10,
+  "steps": {
+   "en": "Cook the eggs as you like them. Serve with the avocado, tomato and bread.",
+   "es": "Prepara los huevos a gusto. Sirve con palta, tomate y el pan."
+  },
+  "ingredients": {
+   "egg": 110.0,
+   "avocado": 60.0,
+   "wholemeal_bread": 35.0,
+   "tomato": 100.0,
+   "semi_milk": 100.0
+  }
+ },
+ {
+  "id": "yogurt_walnut_chia",
+  "name": {
+   "en": "Plain yogurt with walnuts, chia and fruit",
+   "es": "Yogurt natural con nueces, chía y fruta"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Mix the yogurt with the oats and chia. Add the fruit and walnuts.",
+   "es": "Mezcla el yogurt con la avena y la chía. Agrega la fruta y las nueces."
+  },
+  "ingredients": {
+   "yogurt": 250.0,
+   "walnut": 20.0,
+   "chia": 12.0,
+   "apple": 80.0,
+   "oats": 20.0
+  }
+ },
+ {
+  "id": "lentils_rice",
+  "name": {
+   "en": "Lentils with rice",
+   "es": "Lentejas con arroz"
+  },
+  "meal": "lunch",
+  "minutes": 45,
+  "steps": {
+   "en": "Fry the vegetables, add the lentils and water and cook for 25 minutes. Add the rice and cook for 15 more. Serve with cabbage.",
+   "es": "Sofríe las verduras, agrega lentejas y agua y cocina 25 minutos. Suma el arroz y cocina 15 más. Sirve con repollo."
+  },
+  "ingredients": {
+   "lentils": 80.0,
+   "rice": 35.0,
+   "carrot": 60.0,
+   "onion": 40.0,
+   "garlic": 3.0,
+   "sunflower_oil": 10.0,
+   "salt": 0.6,
+   "cabbage": 60.0
+  }
+ },
+ {
+  "id": "beans_rice",
+  "name": {
+   "en": "Beans with rice",
+   "es": "Porotos con arroz"
+  },
+  "meal": "lunch",
+  "minutes": 60,
+  "steps": {
+   "en": "Boil the soaked beans for 45 minutes. Add the fried vegetables. Serve with rice and cabbage.",
+   "es": "Cuece los porotos remojados 45 minutos. Agrega el sofrito. Sirve con arroz y repollo."
+  },
+  "ingredients": {
+   "beans": 80.0,
+   "rice": 40.0,
+   "carrot": 60.0,
+   "onion": 40.0,
+   "garlic": 3.0,
+   "sunflower_oil": 10.0,
+   "salt": 0.6,
+   "cabbage": 60.0
+  }
+ },
+ {
+  "id": "chickpeas_rice",
+  "name": {
+   "en": "Chickpeas with rice and tomato sauce",
+   "es": "Garbanzos con arroz y salsa de tomate"
+  },
+  "meal": "lunch",
+  "minutes": 50,
+  "steps": {
+   "en": "Boil the soaked chickpeas for 40 minutes. Add the fried vegetables and the sauce. Serve with rice.",
+   "es": "Cuece los garbanzos remojados 40 minutos. Agrega el sofrito con la salsa. Sirve con arroz."
+  },
+  "ingredients": {
+   "chickpeas": 75.0,
+   "rice": 40.0,
+   "tomato_sauce": 40.0,
+   "carrot": 60.0,
+   "onion": 40.0,
+   "sunflower_oil": 8.0,
+   "salt": 0.3,
+   "cabbage": 60.0
+  }
+ },
+ {
+  "id": "rice_egg",
+  "name": {
+   "en": "Rice with vegetables and egg",
+   "es": "Arroz con verduras y huevo"
+  },
+  "meal": "lunch",
+  "minutes": 25,
+  "steps": {
+   "en": "Stir-fry the vegetables, add the cooked rice and finish with the eggs.",
+   "es": "Saltea las verduras, suma el arroz cocido y termina con los huevos."
+  },
+  "ingredients": {
+   "rice": 80.0,
+   "egg": 110.0,
+   "carrot": 80.0,
+   "onion": 40.0,
+   "cabbage": 60.0,
+   "sunflower_oil": 9.0,
+   "garlic": 3.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "potatoes_egg",
+  "name": {
+   "en": "Golden potatoes with egg and cabbage",
+   "es": "Papas doradas con huevo y repollo"
+  },
+  "meal": "lunch",
+  "minutes": 35,
+  "steps": {
+   "en": "Boil the potatoes, brown them with the onion and serve with the eggs and cabbage.",
+   "es": "Cuece las papas, dóralas con la cebolla y sirve con huevo y repollo."
+  },
+  "ingredients": {
+   "potato": 350.0,
+   "egg": 110.0,
+   "onion": 50.0,
+   "cabbage": 80.0,
+   "sunflower_oil": 10.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "chicken_potatoes",
+  "name": {
+   "en": "Baked chicken with potatoes and carrot",
+   "es": "Pollo al horno con papas y zanahoria"
+  },
+  "meal": "lunch",
+  "minutes": 55,
+  "steps": {
+   "en": "Put everything in an oven dish with the seasoning and bake for 45 minutes at 200 °C.",
+   "es": "Pon todo en una fuente con el aliño y hornea 45 minutos a 200 °C."
+  },
+  "ingredients": {
+   "chicken_thigh": 150.0,
+   "potato": 300.0,
+   "carrot": 80.0,
+   "onion": 40.0,
+   "sunflower_oil": 8.0,
+   "garlic": 3.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "chicken_cabbage_avocado",
+  "name": {
+   "en": "Chicken breast with cabbage and avocado salad",
+   "es": "Pechuga de pollo con ensalada de repollo y palta"
+  },
+  "meal": "lunch",
+  "minutes": 25,
+  "steps": {
+   "en": "Brown the breast for 6 minutes on each side. Serve with the dressed salad and the bread.",
+   "es": "Dora la pechuga 6 minutos por lado. Sirve con la ensalada aliñada y el pan."
+  },
+  "ingredients": {
+   "chicken_breast": 160.0,
+   "cabbage": 120.0,
+   "carrot": 60.0,
+   "avocado": 80.0,
+   "olive_oil": 8.0,
+   "lemon": 10.0,
+   "wholemeal_bread": 40.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "pork_vegetables",
+  "name": {
+   "en": "Pork loin with stir-fried vegetables and beans",
+   "es": "Lomo de cerdo con verduras salteadas y porotos"
+  },
+  "meal": "lunch",
+  "minutes": 30,
+  "steps": {
+   "en": "Brown the pork. Stir-fry the vegetables with the cooked beans and serve together.",
+   "es": "Dora el cerdo. Saltea las verduras con los porotos ya cocidos y sirve junto."
+  },
+  "ingredients": {
+   "pork": 130.0,
+   "green_bean": 120.0,
+   "carrot": 60.0,
+   "onion": 40.0,
+   "beans": 30.0,
+   "olive_oil": 10.0,
+   "garlic": 3.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "hake_bean_salad",
+  "name": {
+   "en": "Hake with bean salad",
+   "es": "Merluza con ensalada de porotos"
+  },
+  "meal": "lunch",
+  "minutes": 25,
+  "steps": {
+   "en": "Pan-fry the hake. Mix the cooked beans with the vegetables and dress.",
+   "es": "Cocina la merluza al sartén. Mezcla los porotos cocidos con las verduras y aliña."
+  },
+  "ingredients": {
+   "hake": 180.0,
+   "beans": 40.0,
+   "tomato": 120.0,
+   "onion": 30.0,
+   "lettuce": 50.0,
+   "olive_oil": 10.0,
+   "lemon": 15.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "lentil_soup",
+  "name": {
+   "en": "Lentil soup with pasta",
+   "es": "Sopa de lentejas con fideos"
+  },
+  "meal": "dinner",
+  "minutes": 35,
+  "steps": {
+   "en": "Boil the lentils, potato and carrot for 25 minutes. Add the pasta and cook for 8 more.",
+   "es": "Cuece lentejas, papa y zanahoria 25 minutos. Agrega los fideos y cocina 8 más."
+  },
+  "ingredients": {
+   "lentils": 50.0,
+   "pasta": 30.0,
+   "potato": 100.0,
+   "carrot": 60.0,
+   "onion": 30.0,
+   "sunflower_oil": 7.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "bread_egg_dinner",
+  "name": {
+   "en": "Light supper with eggs, tomato and milk",
+   "es": "Once con huevos, tomate y leche"
+  },
+  "meal": "dinner",
+  "minutes": 10,
+  "steps": {
+   "en": "Cook the eggs. Serve with the bread, tomato and milk.",
+   "es": "Prepara los huevos. Sirve con pan, tomate y leche."
+  },
+  "ingredients": {
+   "marraqueta": 90.0,
+   "egg": 110.0,
+   "tomato": 80.0,
+   "semi_milk": 200.0
+  }
+ },
+ {
+  "id": "pasta_tuna",
+  "name": {
+   "en": "Spaghetti with tuna and tomato sauce",
+   "es": "Tallarines con atún y salsa de tomate"
+  },
+  "meal": "dinner",
+  "minutes": 20,
+  "steps": {
+   "en": "Fry the onion and carrot, add the sauce and tuna. Mix with the spaghetti.",
+   "es": "Sofríe la cebolla y la zanahoria, suma salsa y atún. Mezcla con los tallarines."
+  },
+  "ingredients": {
+   "pasta": 80.0,
+   "tuna": 60.0,
+   "tomato_sauce": 80.0,
+   "onion": 40.0,
+   "sunflower_oil": 5.0,
+   "carrot": 60.0
+  }
+ },
+ {
+  "id": "spinach_omelette",
+  "name": {
+   "en": "Spinach omelette with quesillo and tomato",
+   "es": "Tortilla de espinaca con quesillo y tomate"
+  },
+  "meal": "dinner",
+  "minutes": 20,
+  "steps": {
+   "en": "Sauté the spinach. Cook the omelette with the quesillo. Serve with tomato and bread.",
+   "es": "Saltea la espinaca. Cocina la tortilla con el quesillo. Sirve con tomate y pan."
+  },
+  "ingredients": {
+   "egg": 110.0,
+   "spinach": 120.0,
+   "quesillo": 50.0,
+   "tomato": 120.0,
+   "olive_oil": 6.0,
+   "wholemeal_bread": 40.0,
+   "salt": 0.3
+  }
+ },
+ {
+  "id": "chicken_salad_dinner",
+  "name": {
+   "en": "Chicken, chickpea and vegetable salad",
+   "es": "Ensalada de pollo, garbanzos y verduras"
+  },
+  "meal": "dinner",
+  "minutes": 20,
+  "steps": {
+   "en": "Mix the cooked chicken with the chickpeas and vegetables. Dress with lemon.",
+   "es": "Mezcla el pollo cocido con los garbanzos y las verduras. Aliña con limón."
+  },
+  "ingredients": {
+   "chicken_breast": 110.0,
+   "chickpeas": 35.0,
+   "lettuce": 70.0,
+   "tomato": 100.0,
+   "cucumber": 60.0,
+   "avocado": 40.0,
+   "olive_oil": 7.0,
+   "lemon": 10.0,
+   "salt": 0.3
+  }
+ },
+ {
+  "id": "lentil_cream",
+  "name": {
+   "en": "Cream of lentil and carrot soup with quesillo",
+   "es": "Crema de lentejas y zanahoria con quesillo"
+  },
+  "meal": "dinner",
+  "minutes": 35,
+  "steps": {
+   "en": "Boil the lentils with the vegetables for 25 minutes. Blend and serve with quesillo and bread.",
+   "es": "Cuece las lentejas con las verduras 25 minutos. Licúa y sirve con quesillo y pan."
+  },
+  "ingredients": {
+   "lentils": 60.0,
+   "carrot": 100.0,
+   "onion": 40.0,
+   "quesillo": 40.0,
+   "olive_oil": 6.0,
+   "wholemeal_bread": 35.0,
+   "salt": 0.4
+  }
+ },
+ {
+  "id": "snack_milk_oats",
+  "name": {
+   "en": "Milk with oats",
+   "es": "Leche con avena"
+  },
+  "meal": "snack",
+  "minutes": 3,
+  "steps": {
+   "en": "Mix and serve cold or warm.",
+   "es": "Mezcla y sirve fría o tibia."
+  },
+  "ingredients": {
+   "semi_milk": 200.0,
+   "oats": 25.0
+  }
+ },
+ {
+  "id": "snack_yogurt_walnut",
+  "name": {
+   "en": "Plain yogurt with walnuts",
+   "es": "Yogurt natural con nueces"
+  },
+  "meal": "snack",
+  "minutes": 2,
+  "steps": {
+   "en": "Serve the yogurt with the chopped walnuts.",
+   "es": "Sirve el yogurt con las nueces picadas."
+  },
+  "ingredients": {
+   "yogurt": 150.0,
+   "walnut": 15.0
+  }
+ },
+ {
+  "id": "snack_quesillo_tomato",
+  "name": {
+   "en": "Quesillo with tomato and peanuts",
+   "es": "Quesillo con tomate y maní"
+  },
+  "meal": "snack",
+  "minutes": 3,
+  "steps": {
+   "en": "Slice the quesillo and tomato. Serve with the peanuts.",
+   "es": "Corta el quesillo y el tomate. Acompaña con el maní."
+  },
+  "ingredients": {
+   "quesillo": 60.0,
+   "tomato": 120.0,
+   "peanut": 15.0
+  }
+ },
+ {
+  "id": "snack_bread_avocado",
+  "name": {
+   "en": "Half a marraqueta with avocado",
+   "es": "Media marraqueta con palta"
+  },
+  "meal": "snack",
+  "minutes": 3,
+  "steps": {
+   "en": "Spread the avocado on the bread.",
+   "es": "Unta la palta en el pan."
+  },
+  "ingredients": {
+   "marraqueta": 50.0,
+   "avocado": 30.0
+  }
+ },
+ {
+  "id": "snack_apple_milk",
+  "name": {
+   "en": "Apple and a glass of milk",
+   "es": "Manzana y un vaso de leche"
+  },
+  "meal": "snack",
+  "minutes": 1,
+  "steps": {
+   "en": "Serve together.",
+   "es": "Sirve juntas."
+  },
+  "ingredients": {
+   "apple": 180.0,
+   "semi_milk": 200.0
+  }
+ },
+ {
+  "id": "egg_potatoes_fallback",
+  "name": {
+   "en": "Eggs with golden potatoes and tomato",
+   "es": "Huevos con papas doradas y tomate"
+  },
+  "meal": "breakfast",
+  "minutes": 15,
+  "steps": {
+   "en": "Brown the already boiled potatoes. Add the eggs and serve with tomato.",
+   "es": "Dora las papas ya cocidas. Agrega los huevos y sirve con tomate."
+  },
+  "ingredients": {
+   "egg": 110.0,
+   "potato": 180.0,
+   "tomato": 100.0,
+   "sunflower_oil": 5.0
+  }
+ },
+ {
+  "id": "quinoa_milk",
+  "name": {
+   "en": "Quinoa with milk and apple",
+   "es": "Quinoa con leche y manzana"
+  },
+  "meal": "breakfast",
+  "minutes": 20,
+  "steps": {
+   "en": "Rinse the quinoa and boil it for 12 minutes. Finish with the milk and diced apple.",
+   "es": "Lava y cuece la quinoa 12 minutos. Termina con la leche y la manzana en cubos."
+  },
+  "ingredients": {
+   "quinoa": 50.0,
+   "semi_milk": 250.0,
+   "apple": 100.0
+  }
+ },
+ {
+  "id": "rice_pudding_breakfast",
+  "name": {
+   "en": "Rice pudding with banana, no added sugar",
+   "es": "Arroz con leche y plátano, sin azúcar"
+  },
+  "meal": "breakfast",
+  "minutes": 25,
+  "steps": {
+   "en": "Cook the rice in the milk over low heat for 20 minutes. Sweeten with the banana.",
+   "es": "Cocina el arroz con la leche a fuego bajo 20 minutos. Endulza con el plátano."
+  },
+  "ingredients": {
+   "rice": 45.0,
+   "semi_milk": 300.0,
+   "banana": 80.0
+  }
+ },
+ {
+  "id": "yogurt_banana_peanut",
+  "name": {
+   "en": "Plain yogurt with banana and peanuts",
+   "es": "Yogurt natural con plátano y maní"
+  },
+  "meal": "breakfast",
+  "minutes": 3,
+  "steps": {
+   "en": "Serve the yogurt with the fruit and peanuts.",
+   "es": "Sirve el yogurt con la fruta y el maní."
+  },
+  "ingredients": {
+   "yogurt": 250.0,
+   "banana": 120.0,
+   "peanut": 20.0
+  }
+ },
+ {
+  "id": "egg_avocado_fruit",
+  "name": {
+   "en": "Eggs with avocado, tomato and orange",
+   "es": "Huevos con palta, tomate y naranja"
+  },
+  "meal": "breakfast",
+  "minutes": 10,
+  "steps": {
+   "en": "Cook the eggs as you like them. Serve with the avocado and tomato, and the orange on the side.",
+   "es": "Prepara los huevos a gusto. Sirve con la palta y el tomate, y la naranja aparte."
+  },
+  "ingredients": {
+   "egg": 110.0,
+   "avocado": 70.0,
+   "tomato": 120.0,
+   "orange": 150.0
+  }
+ },
+ {
+  "id": "quinoa_banana_walnut",
+  "name": {
+   "en": "Warm quinoa with banana and walnuts",
+   "es": "Quinoa tibia con plátano y nueces"
+  },
+  "meal": "breakfast",
+  "minutes": 20,
+  "steps": {
+   "en": "Boil the quinoa for 12 minutes. Serve with the banana and walnuts.",
+   "es": "Cuece la quinoa 12 minutos. Sirve con el plátano y las nueces."
+  },
+  "ingredients": {
+   "quinoa": 60.0,
+   "banana": 120.0,
+   "walnut": 20.0
+  }
+ },
+ {
+  "id": "oats_water_peanut",
+  "name": {
+   "en": "Oatmeal with banana and peanuts",
+   "es": "Avena con plátano y maní"
+  },
+  "meal": "breakfast",
+  "minutes": 8,
+  "steps": {
+   "en": "Cook the oats in water for 5 minutes. Serve with the fruit and peanuts.",
+   "es": "Cocina la avena con agua 5 minutos. Sirve con la fruta y el maní."
+  },
+  "ingredients": {
+   "oats": 65.0,
+   "banana": 120.0,
+   "peanut": 20.0
+  }
+ },
+ {
+  "id": "potatoes_beans_fallback",
+  "name": {
+   "en": "Beans with potatoes and avocado",
+   "es": "Porotos con papas y palta"
+  },
+  "meal": "breakfast",
+  "minutes": 15,
+  "steps": {
+   "en": "Heat the cooked beans with the golden potatoes. Serve with avocado and tomato.",
+   "es": "Calienta los porotos ya cocidos con las papas doradas. Sirve con palta y tomate."
+  },
+  "ingredients": {
+   "beans": 35.0,
+   "potato": 150.0,
+   "avocado": 50.0,
+   "tomato": 80.0,
+   "sunflower_oil": 4.0
+  }
+ },
+ {
+  "id": "bread_avocado_fruit",
+  "name": {
+   "en": "Marraqueta with avocado and fruit",
+   "es": "Marraqueta con palta y fruta"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Top the bread with avocado and tomato. Serve with the fruit.",
+   "es": "Arma el pan con palta y tomate. Acompaña con la fruta."
+  },
+  "ingredients": {
+   "marraqueta": 80.0,
+   "avocado": 60.0,
+   "tomato": 60.0,
+   "banana": 100.0
+  }
+ },
+ {
+  "id": "rice_egg_dinner",
+  "name": {
+   "en": "Rice with egg and salad",
+   "es": "Arroz con huevo y ensalada"
+  },
+  "meal": "dinner",
+  "minutes": 20,
+  "steps": {
+   "en": "Serve the rice with the eggs and the cabbage salad.",
+   "es": "Sirve el arroz con los huevos y la ensalada de repollo."
+  },
+  "ingredients": {
+   "rice": 60.0,
+   "egg": 110.0,
+   "cabbage": 80.0,
+   "carrot": 50.0,
+   "sunflower_oil": 7.0,
+   "salt": 0.4
+  }
+ },
+ {
+  "id": "potatoes_tuna",
+  "name": {
+   "en": "Potato salad with tuna",
+   "es": "Ensalada de papas con atún"
+  },
+  "meal": "dinner",
+  "minutes": 25,
+  "steps": {
+   "en": "Boil the potatoes and carrot. Mix with the tuna and dress.",
+   "es": "Cuece las papas y la zanahoria. Mezcla con el atún y aliña."
+  },
+  "ingredients": {
+   "potato": 280.0,
+   "tuna": 60.0,
+   "onion": 20.0,
+   "carrot": 60.0,
+   "olive_oil": 8.0,
+   "lemon": 10.0
+  }
+ },
+ {
+  "id": "bean_potato_salad",
+  "name": {
+   "en": "Bean and potato salad",
+   "es": "Ensalada de porotos con papas"
+  },
+  "meal": "dinner",
+  "minutes": 20,
+  "steps": {
+   "en": "Mix the cooked beans with the potatoes and vegetables. Dress with lemon.",
+   "es": "Mezcla los porotos cocidos con las papas y las verduras. Aliña con limón."
+  },
+  "ingredients": {
+   "beans": 55.0,
+   "potato": 180.0,
+   "tomato": 100.0,
+   "onion": 20.0,
+   "olive_oil": 9.0,
+   "lemon": 10.0,
+   "salt": 0.4
+  }
+ },
+ {
+  "id": "lentil_rice_salad",
+  "name": {
+   "en": "Warm lentil and rice salad",
+   "es": "Ensalada tibia de lentejas y arroz"
+  },
+  "meal": "dinner",
+  "minutes": 25,
+  "steps": {
+   "en": "Mix the cooked lentils and rice with the vegetables and dress.",
+   "es": "Mezcla las lentejas y el arroz cocidos con las verduras y aliña."
+  },
+  "ingredients": {
+   "lentils": 60.0,
+   "rice": 30.0,
+   "carrot": 60.0,
+   "tomato": 80.0,
+   "olive_oil": 8.0,
+   "lemon": 10.0,
+   "salt": 0.4
+  }
+ },
+ {
+  "id": "snack_orange_peanut",
+  "name": {
+   "en": "Orange with peanuts",
+   "es": "Naranja con maní"
+  },
+  "meal": "snack",
+  "minutes": 2,
+  "steps": {
+   "en": "Serve the fruit with the peanuts.",
+   "es": "Sirve la fruta con el maní."
+  },
+  "ingredients": {
+   "orange": 180.0,
+   "peanut": 20.0
+  }
+ },
+ {
+  "id": "snack_boiled_egg",
+  "name": {
+   "en": "Hard-boiled egg with carrot",
+   "es": "Huevo duro con zanahoria"
+  },
+  "meal": "snack",
+  "minutes": 10,
+  "steps": {
+   "en": "Boil the egg for 10 minutes. Serve with carrot sticks.",
+   "es": "Cuece el huevo 10 minutos. Sirve con bastones de zanahoria."
+  },
+  "ingredients": {
+   "egg": 55.0,
+   "carrot": 80.0
+  }
+ },
+ {
+  "id": "snack_baked_apple",
+  "name": {
+   "en": "Baked apple with yogurt",
+   "es": "Manzana asada con yogurt"
+  },
+  "meal": "snack",
+  "minutes": 25,
+  "steps": {
+   "en": "Bake the apple for 20 minutes at 180 °C. Serve with the yogurt.",
+   "es": "Hornea la manzana 20 minutos a 180 °C. Sirve con el yogurt."
+  },
+  "ingredients": {
+   "apple": 180.0,
+   "yogurt": 80.0
+  }
+ },
+ {
+  "id": "snack_strawberry_dessert",
+  "name": {
+   "en": "Yogurt, strawberry and oat dessert",
+   "es": "Postre de yogurt con frutillas y avena"
+  },
+  "meal": "snack",
+  "minutes": 5,
+  "steps": {
+   "en": "Layer the yogurt, strawberries and toasted oats.",
+   "es": "Arma capas de yogurt, frutillas y avena tostada."
+  },
+  "ingredients": {
+   "yogurt": 130.0,
+   "strawberry": 100.0,
+   "oats": 15.0
+  }
+ },
+ {
+  "id": "snack_rice_pudding",
+  "name": {
+   "en": "Rice pudding with banana",
+   "es": "Arroz con leche y plátano"
+  },
+  "meal": "snack",
+  "minutes": 25,
+  "steps": {
+   "en": "Cook the rice in the milk for 20 minutes. Sweeten with the banana.",
+   "es": "Cocina el arroz con la leche 20 minutos. Endulza con el plátano."
+  },
+  "ingredients": {
+   "rice": 20.0,
+   "semi_milk": 170.0,
+   "banana": 50.0
+  }
+ },
+ {
+  "id": "snack_pear_walnut",
+  "name": {
+   "en": "Pear with walnuts",
+   "es": "Pera con nueces"
+  },
+  "meal": "snack",
+  "minutes": 2,
+  "steps": {
+   "en": "Slice the pear and serve with the walnuts.",
+   "es": "Corta la pera y sirve con las nueces."
+  },
+  "ingredients": {
+   "pear": 170.0,
+   "walnut": 12.0
+  }
+ },
+ {
+  "id": "rice_with_chicken",
+  "name": {
+   "en": "Rice cooked with chicken and carrot",
+   "es": "Arroz graneado con pollo y zanahoria"
+  },
+  "meal": "lunch",
+  "minutes": 45,
+  "steps": {
+   "en": "Brown the chicken with the onion. Add the carrot, rice and hot water and cook covered for 20 minutes.",
+   "es": "Dora el pollo con la cebolla. Agrega zanahoria, arroz y agua caliente, y cocina tapado 20 minutos."
+  },
+  "ingredients": {
+   "rice": 85.0,
+   "chicken_thigh": 110.0,
+   "carrot": 70.0,
+   "onion": 40.0,
+   "sunflower_oil": 7.0,
+   "garlic": 3.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "pasta_chicken",
+  "name": {
+   "en": "Spaghetti with chicken in tomato sauce",
+   "es": "Tallarines con pollo en salsa de tomate"
+  },
+  "meal": "lunch",
+  "minutes": 35,
+  "steps": {
+   "en": "Brown the chicken, add the vegetables and sauce and cook for 20 minutes. Serve with the spaghetti.",
+   "es": "Dora el pollo, suma las verduras y la salsa y cocina 20 minutos. Sirve con los tallarines."
+  },
+  "ingredients": {
+   "pasta": 90.0,
+   "chicken_thigh": 100.0,
+   "tomato_sauce": 60.0,
+   "carrot": 60.0,
+   "onion": 40.0,
+   "sunflower_oil": 6.0,
+   "salt": 0.3
+  }
+ },
+ {
+  "id": "pork_rice",
+  "name": {
+   "en": "Stir-fried pork with rice and cabbage",
+   "es": "Cerdo salteado con arroz y repollo"
+  },
+  "meal": "lunch",
+  "minutes": 30,
+  "steps": {
+   "en": "Stir-fry the pork strips and then the vegetables. Serve with the rice.",
+   "es": "Saltea el cerdo en tiras y luego las verduras. Sirve con el arroz."
+  },
+  "ingredients": {
+   "pork": 95.0,
+   "rice": 80.0,
+   "cabbage": 100.0,
+   "carrot": 50.0,
+   "onion": 40.0,
+   "sunflower_oil": 7.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "potatoes_beef",
+  "name": {
+   "en": "Potato and ground beef stew",
+   "es": "Guiso de papas con carne molida"
+  },
+  "meal": "lunch",
+  "minutes": 40,
+  "steps": {
+   "en": "Fry the beef with the onion. Add the diced potatoes and carrot and cook for 25 minutes with water.",
+   "es": "Sofríe la carne con la cebolla. Agrega papas y zanahoria en cubos y cocina 25 minutos con agua."
+  },
+  "ingredients": {
+   "potato": 330.0,
+   "ground_beef": 75.0,
+   "carrot": 80.0,
+   "onion": 50.0,
+   "sunflower_oil": 7.0,
+   "garlic": 3.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "rice_beef",
+  "name": {
+   "en": "Rice with ground beef and vegetables",
+   "es": "Arroz con carne molida y verduras"
+  },
+  "meal": "lunch",
+  "minutes": 30,
+  "steps": {
+   "en": "Brown the beef, add the chopped vegetables and mix with the cooked rice.",
+   "es": "Dora la carne, suma las verduras picadas y mezcla con el arroz cocido."
+  },
+  "ingredients": {
+   "rice": 85.0,
+   "ground_beef": 75.0,
+   "carrot": 70.0,
+   "onion": 40.0,
+   "cabbage": 60.0,
+   "sunflower_oil": 5.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "pork_cazuela",
+  "name": {
+   "en": "Pork cazuela with potato and squash",
+   "es": "Cazuela de cerdo con papa y zapallo"
+  },
+  "meal": "lunch",
+  "minutes": 60,
+  "steps": {
+   "en": "Brown the pork, cover with water and cook for 25 minutes. Add the vegetables and rice and cook for 20 more.",
+   "es": "Dora el cerdo, cubre con agua y cocina 25 minutos. Agrega las verduras y el arroz y cocina 20 más."
+  },
+  "ingredients": {
+   "pork": 95.0,
+   "potato": 230.0,
+   "squash": 100.0,
+   "carrot": 50.0,
+   "rice": 25.0,
+   "onion": 30.0,
+   "sunflower_oil": 5.0,
+   "salt": 0.7
+  }
+ },
+ {
+  "id": "pasta_cheese",
+  "name": {
+   "en": "Spaghetti with tomato sauce, vegetables and cheese",
+   "es": "Tallarines con salsa de tomate, verduras y queso"
+  },
+  "meal": "lunch",
+  "minutes": 25,
+  "steps": {
+   "en": "Fry the vegetables and add the sauce. Mix with the spaghetti and finish with the cheese.",
+   "es": "Sofríe las verduras y suma la salsa. Mezcla con los tallarines y termina con el queso."
+  },
+  "ingredients": {
+   "pasta": 100.0,
+   "tomato_sauce": 80.0,
+   "carrot": 80.0,
+   "onion": 50.0,
+   "gouda": 20.0,
+   "sunflower_oil": 7.0
+  }
+ },
+ {
+  "id": "potato_omelette",
+  "name": {
+   "en": "Potato omelette with cabbage salad",
+   "es": "Tortilla de papas con ensalada de repollo"
+  },
+  "meal": "lunch",
+  "minutes": 35,
+  "steps": {
+   "en": "Boil the potatoes and brown them with the onion. Add the beaten eggs and cook on both sides. Serve with the salad.",
+   "es": "Cuece y dora las papas con la cebolla. Agrega los huevos batidos y cocina por ambos lados. Sirve con la ensalada."
+  },
+  "ingredients": {
+   "potato": 280.0,
+   "egg": 110.0,
+   "onion": 60.0,
+   "cabbage": 90.0,
+   "carrot": 50.0,
+   "sunflower_oil": 11.0,
+   "lemon": 10.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "chicken_noodle_soup",
+  "name": {
+   "en": "Chicken noodle soup with vegetables",
+   "es": "Sopa de pollo con fideos y verduras"
+  },
+  "meal": "dinner",
+  "minutes": 40,
+  "steps": {
+   "en": "Boil the chicken with the vegetables for 20 minutes. Add the pasta and cook for 8 more.",
+   "es": "Cuece el pollo 20 minutos con las verduras. Agrega los fideos y cocina 8 más."
+  },
+  "ingredients": {
+   "chicken_thigh": 90.0,
+   "pasta": 45.0,
+   "potato": 130.0,
+   "carrot": 70.0,
+   "onion": 30.0,
+   "sunflower_oil": 5.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "rice_chicken_salad",
+  "name": {
+   "en": "Rice salad with chicken and tomato",
+   "es": "Ensalada de arroz con pollo y tomate"
+  },
+  "meal": "dinner",
+  "minutes": 20,
+  "steps": {
+   "en": "Shred the cooked chicken and mix it with the cold rice and the vegetables.",
+   "es": "Desmenuza el pollo ya cocido y mezcla con el arroz frío y las verduras."
+  },
+  "ingredients": {
+   "rice": 60.0,
+   "chicken_thigh": 85.0,
+   "tomato": 100.0,
+   "carrot": 50.0,
+   "sunflower_oil": 7.0,
+   "lemon": 10.0,
+   "salt": 0.4
+  }
+ },
+ {
+  "id": "pasta_egg_salad",
+  "name": {
+   "en": "Pasta salad with egg and vegetables",
+   "es": "Ensalada de fideos con huevo y verduras"
+  },
+  "meal": "dinner",
+  "minutes": 20,
+  "steps": {
+   "en": "Mix the cold pasta with the hard-boiled egg and the vegetables.",
+   "es": "Mezcla los fideos fríos con el huevo duro y las verduras."
+  },
+  "ingredients": {
+   "pasta": 65.0,
+   "egg": 85.0,
+   "tomato": 80.0,
+   "carrot": 60.0,
+   "sunflower_oil": 7.0,
+   "lemon": 10.0,
+   "salt": 0.4
+  }
+ },
+ {
+  "id": "potatoes_cheese_salad",
+  "name": {
+   "en": "Baked potatoes with cheese and salad",
+   "es": "Papas asadas con queso y ensalada"
+  },
+  "meal": "dinner",
+  "minutes": 40,
+  "steps": {
+   "en": "Bake the halved potatoes for 30 minutes, adding the cheese at the end. Serve with the salad.",
+   "es": "Asa las papas partidas 30 minutos con el queso al final. Sirve con la ensalada."
+  },
+  "ingredients": {
+   "potato": 330.0,
+   "gouda": 30.0,
+   "cabbage": 90.0,
+   "carrot": 50.0,
+   "sunflower_oil": 7.0,
+   "lemon": 10.0
+  }
+ },
+ {
+  "id": "bread_beef",
+  "name": {
+   "en": "Marraqueta with ground beef, tomato and onion",
+   "es": "Marraqueta con carne molida, tomate y cebolla"
+  },
+  "meal": "dinner",
+  "minutes": 20,
+  "steps": {
+   "en": "Fry the beef with the onion. Serve in the bread with the tomato.",
+   "es": "Saltea la carne con la cebolla. Sirve en el pan con el tomate."
+  },
+  "ingredients": {
+   "marraqueta": 100.0,
+   "ground_beef": 65.0,
+   "tomato": 100.0,
+   "onion": 30.0,
+   "sunflower_oil": 3.0,
+   "salt": 0.3
+  }
+ },
+ {
+  "id": "bread_cheese_banana_milk",
+  "name": {
+   "en": "Marraqueta with cheese, milk and banana",
+   "es": "Marraqueta con queso, leche y plátano"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Top the bread with the cheese. Serve with the milk and fruit.",
+   "es": "Arma el pan con el queso. Acompaña con la leche y la fruta."
+  },
+  "ingredients": {
+   "marraqueta": 70.0,
+   "gouda": 18.0,
+   "semi_milk": 200.0,
+   "banana": 70.0
+  }
+ },
+ {
+  "id": "bread_peanut_banana",
+  "name": {
+   "en": "Wholemeal bread with ground peanuts and banana",
+   "es": "Pan integral con maní molido y plátano"
+  },
+  "meal": "breakfast",
+  "minutes": 6,
+  "steps": {
+   "en": "Grind the peanuts and spread them on the bread with the banana. Serve with the milk.",
+   "es": "Muele el maní y úntalo en el pan con el plátano. Acompaña con la leche."
+  },
+  "ingredients": {
+   "wholemeal_bread": 75.0,
+   "peanut": 18.0,
+   "banana": 100.0,
+   "semi_milk": 120.0
+  }
+ },
+ {
+  "id": "bread_egg_fruit",
+  "name": {
+   "en": "Marraqueta with egg and orange",
+   "es": "Marraqueta con huevo y naranja"
+  },
+  "meal": "breakfast",
+  "minutes": 8,
+  "steps": {
+   "en": "Cook the egg as you like it. Serve with the bread and orange.",
+   "es": "Prepara el huevo a gusto. Sirve con el pan y la naranja."
+  },
+  "ingredients": {
+   "marraqueta": 80.0,
+   "egg": 55.0,
+   "orange": 150.0,
+   "sunflower_oil": 3.0
+  }
+ },
+ {
+  "id": "yogurt_bread_fruit",
+  "name": {
+   "en": "Yogurt with apple and avocado toast",
+   "es": "Yogurt con manzana y tostada con palta"
+  },
+  "meal": "breakfast",
+  "minutes": 6,
+  "steps": {
+   "en": "Serve the yogurt with the apple and the avocado toast.",
+   "es": "Sirve el yogurt con la manzana y la tostada con palta."
+  },
+  "ingredients": {
+   "yogurt": 150.0,
+   "apple": 80.0,
+   "marraqueta": 60.0,
+   "avocado": 30.0
+  }
+ },
+ {
+  "id": "steak_fries",
+  "name": {
+   "en": "Steak with French fries and lettuce salad",
+   "es": "Bistec con papas fritas y ensalada de lechuga"
+  },
+  "meal": "lunch",
+  "minutes": 35,
+  "steps": {
+   "en": "Fry the potato sticks and drain them on paper. Cook the steak for 3 minutes on each side. Serve with lettuce dressed with lemon and olive oil.",
+   "es": "Fríe las papas en bastones y escúrrelas en papel. Cocina el bistec 3 minutos por lado. Sirve con lechuga aliñada con limón y aceite de oliva."
+  },
+  "ingredients": {
+   "beef_round": 120.0,
+   "potato": 280.0,
+   "sunflower_oil": 15.0,
+   "lettuce": 90.0,
+   "olive_oil": 4.0,
+   "lemon": 10.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "steak_rice",
+  "name": {
+   "en": "Steak with rice and lettuce salad",
+   "es": "Bistec con arroz y ensalada de lechuga"
+  },
+  "meal": "lunch",
+  "minutes": 30,
+  "steps": {
+   "en": "Cook the rice and fry the steak for 3 minutes on each side. Serve with lettuce and tomato dressed with lemon and olive oil.",
+   "es": "Prepara el arroz graneado y cocina el bistec 3 minutos por lado. Sirve con lechuga y tomate aliñados con limón y aceite de oliva."
+  },
+  "ingredients": {
+   "beef_round": 115.0,
+   "rice": 80.0,
+   "lettuce": 90.0,
+   "tomato": 60.0,
+   "olive_oil": 10.0,
+   "lemon": 10.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "chicken_fries",
+  "name": {
+   "en": "Roast chicken with French fries and lettuce salad",
+   "es": "Pollo asado con papas fritas y ensalada de lechuga"
+  },
+  "meal": "lunch",
+  "minutes": 50,
+  "steps": {
+   "en": "Roast the seasoned chicken for 40 minutes at 200 °C. Fry the potato sticks and drain them. Serve with lettuce and lemon.",
+   "es": "Asa el pollo aliñado 40 minutos a 200 °C. Fríe las papas en bastones y escúrrelas. Sirve con lechuga y limón."
+  },
+  "ingredients": {
+   "chicken_thigh": 130.0,
+   "potato": 270.0,
+   "sunflower_oil": 13.0,
+   "lettuce": 90.0,
+   "olive_oil": 3.0,
+   "lemon": 10.0,
+   "garlic": 3.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "fries_egg",
+  "name": {
+   "en": "French fries with egg and lettuce salad",
+   "es": "Papas fritas con huevo y ensalada de lechuga"
+  },
+  "meal": "lunch",
+  "minutes": 30,
+  "steps": {
+   "en": "Fry the potato sticks and drain them on paper. Cook the eggs as you like them. Serve with lettuce and lemon.",
+   "es": "Fríe las papas en bastones y escúrrelas en papel. Prepara los huevos a gusto. Sirve con lechuga y limón."
+  },
+  "ingredients": {
+   "potato": 320.0,
+   "egg": 110.0,
+   "sunflower_oil": 16.0,
+   "lettuce": 90.0,
+   "lemon": 10.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "roast_chicken_salad",
+  "name": {
+   "en": "Roast chicken with lettuce salad and rice",
+   "es": "Pollo asado con ensalada de lechuga y arroz"
+  },
+  "meal": "dinner",
+  "minutes": 45,
+  "steps": {
+   "en": "Roast the chicken for 40 minutes at 200 °C, or use what was left from lunch. Serve with the rice and the salad dressed with lemon.",
+   "es": "Asa el pollo 40 minutos a 200 °C, o usa el que quedó del almuerzo. Sirve con el arroz y la ensalada aliñada con limón."
+  },
+  "ingredients": {
+   "chicken_thigh": 110.0,
+   "rice": 45.0,
+   "lettuce": 90.0,
+   "tomato": 80.0,
+   "olive_oil": 7.0,
+   "lemon": 10.0,
+   "salt": 0.5
+  }
+ },
+ {
+  "id": "steak_salad",
+  "name": {
+   "en": "Steak with lettuce, tomato and potato salad",
+   "es": "Bistec con ensalada de lechuga, tomate y papa"
+  },
+  "meal": "dinner",
+  "minutes": 25,
+  "steps": {
+   "en": "Boil the potato. Cook the steak for 3 minutes on each side and serve with the salad dressed with lemon and olive oil.",
+   "es": "Cuece la papa. Cocina el bistec 3 minutos por lado y sirve con la ensalada aliñada con limón y aceite de oliva."
+  },
+  "ingredients": {
+   "beef_round": 90.0,
+   "potato": 200.0,
+   "lettuce": 90.0,
+   "tomato": 80.0,
+   "olive_oil": 8.0,
+   "lemon": 10.0,
+   "salt": 0.5
+  }
+ },
+ {
+  "id": "completo_italiano",
+  "name": {
+   "en": "Homemade completo (hot dog with tomato and avocado)",
+   "es": "Completo italiano casero"
+  },
+  "meal": "dinner",
+  "minutes": 12,
+  "steps": {
+   "en": "Heat the bun and frankfurter. Fill with chopped tomato, mashed avocado and mayonnaise.",
+   "es": "Calienta el pan y la vienesa. Rellena con tomate picado, palta molida y mayonesa."
+  },
+  "ingredients": {
+   "hot_dog_bun": 88.0,
+   "frankfurter": 52.0,
+   "tomato": 100.0,
+   "avocado": 50.0,
+   "mayonnaise": 8.0
+  }
+ },
+ {
+  "id": "completo_chicken",
+  "name": {
+   "en": "Chicken completo with tomato and avocado",
+   "es": "Completo de pollo con tomate y palta"
+  },
+  "meal": "dinner",
+  "minutes": 15,
+  "steps": {
+   "en": "Stir-fry the chicken strips. Serve in the bun with tomato and avocado.",
+   "es": "Saltea el pollo en tiras. Sirve en el pan con tomate y palta."
+  },
+  "ingredients": {
+   "hot_dog_bun": 88.0,
+   "chicken_breast": 75.0,
+   "tomato": 100.0,
+   "avocado": 45.0,
+   "salt": 0.3
+  }
+ },
+ {
+  "id": "sushi_tuna",
+  "name": {
+   "en": "Homemade tuna, avocado and cucumber sushi",
+   "es": "Sushi casero de atún, palta y pepino"
+  },
+  "meal": "dinner",
+  "minutes": 40,
+  "steps": {
+   "en": "Cook the rice and let it cool. Spread it over the seaweed, add the filling, roll and slice.",
+   "es": "Cuece el arroz y déjalo enfriar. Extiéndelo sobre el alga, agrega el relleno, enrolla y corta."
+  },
+  "ingredients": {
+   "rice": 75.0,
+   "nori": 5.0,
+   "tuna": 70.0,
+   "avocado": 45.0,
+   "cucumber": 90.0,
+   "carrot": 40.0,
+   "lemon": 8.0,
+   "salt": 0.3
+  }
+ },
+ {
+  "id": "sushi_chicken",
+  "name": {
+   "en": "Homemade chicken, avocado and mushroom sushi",
+   "es": "Sushi casero de pollo, palta y champiñones"
+  },
+  "meal": "dinner",
+  "minutes": 45,
+  "steps": {
+   "en": "Cook the chicken and mushrooms thoroughly. Spread the cold rice over the seaweed, add the filling, roll and slice.",
+   "es": "Cocina bien el pollo y los champiñones. Extiende el arroz frío sobre el alga, agrega el relleno, enrolla y corta."
+  },
+  "ingredients": {
+   "rice": 75.0,
+   "nori": 5.0,
+   "chicken_breast": 75.0,
+   "avocado": 40.0,
+   "mushroom": 50.0,
+   "cucumber": 60.0,
+   "lemon": 8.0,
+   "salt": 0.5
+  }
+ },
+ {
+  "id": "chicken_breast_mushrooms",
+  "name": {
+   "en": "Chicken breast with mushrooms, rice and salad",
+   "es": "Pechuga con champiñones, arroz y ensalada"
+  },
+  "meal": "lunch",
+  "minutes": 30,
+  "steps": {
+   "en": "Brown the breast and sauté the mushrooms. Serve with rice and a tomato and cucumber salad.",
+   "es": "Dora la pechuga y saltea los champiñones. Sirve con arroz y ensalada de tomate y pepino."
+  },
+  "ingredients": {
+   "chicken_breast": 130.0,
+   "mushroom": 100.0,
+   "rice": 75.0,
+   "tomato": 100.0,
+   "cucumber": 80.0,
+   "olive_oil": 9.0,
+   "lemon": 10.0,
+   "salt": 0.6
+  }
+ },
+ {
+  "id": "snack_watermelon",
+  "name": {
+   "en": "Watermelon with walnuts",
+   "es": "Sandía con nueces"
+  },
+  "meal": "snack",
+  "minutes": 3,
+  "steps": {
+   "en": "Dice the watermelon and serve with the walnuts.",
+   "es": "Corta la sandía en cubos y acompaña con las nueces."
+  },
+  "ingredients": {
+   "watermelon": 300.0,
+   "walnut": 12.0
+  }
+ },
+ {
+  "id": "snack_melon_yogurt",
+  "name": {
+   "en": "Melon with yogurt",
+   "es": "Melón con yogurt"
+  },
+  "meal": "snack",
+  "minutes": 3,
+  "steps": {
+   "en": "Dice the melon and serve with the yogurt.",
+   "es": "Corta el melón en cubos y sirve con el yogurt."
+  },
+  "ingredients": {
+   "melon": 230.0,
+   "yogurt": 125.0
+  }
+ },
+ {
+  "id": "snack_melon_peanut",
+  "name": {
+   "en": "Melon with peanuts",
+   "es": "Melón con maní"
+  },
+  "meal": "snack",
+  "minutes": 3,
+  "steps": {
+   "en": "Dice the melon and serve with the peanuts.",
+   "es": "Corta el melón en cubos y acompaña con el maní."
+  },
+  "ingredients": {
+   "melon": 250.0,
+   "peanut": 15.0
+  }
+ },
+ {
+  "id": "snack_cake_milk",
+  "name": {
+   "en": "A slice of loaf cake with milk",
+   "es": "Un trozo de queque con leche"
+  },
+  "meal": "snack",
+  "minutes": 2,
+  "steps": {
+   "en": "Serve the slice of cake with the glass of milk.",
+   "es": "Sirve el trozo de queque con el vaso de leche."
+  },
+  "ingredients": {
+   "pound_cake": 40.0,
+   "semi_milk": 150.0
+  }
+ },
+ {
+  "id": "snack_cake_fruit",
+  "name": {
+   "en": "A slice of loaf cake with strawberries",
+   "es": "Un trozo de queque con frutillas"
+  },
+  "meal": "snack",
+  "minutes": 2,
+  "steps": {
+   "en": "Serve the slice of cake with the strawberries.",
+   "es": "Sirve el trozo de queque con las frutillas."
+  },
+  "ingredients": {
+   "pound_cake": 40.0,
+   "strawberry": 100.0
+  }
+ },
+ {
+  "id": "snack_jelly_fruit",
+  "name": {
+   "en": "Jelly with strawberries and walnuts",
+   "es": "Jalea con frutillas y nueces"
+  },
+  "meal": "snack",
+  "minutes": 3,
+  "steps": {
+   "en": "Serve the jelly topped with the strawberries and walnuts.",
+   "es": "Sirve la jalea con las frutillas y las nueces encima."
+  },
+  "ingredients": {
+   "jelly": 110.0,
+   "strawberry": 100.0,
+   "walnut": 12.0
+  }
+ },
+ {
+  "id": "oats_banana_lf",
+  "name": {
+   "en": "Oatmeal with milk and banana",
+   "es": "Avena con leche y plátano"
+  },
+  "meal": "breakfast",
+  "minutes": 10,
+  "steps": {
+   "en": "Simmer the oats in the milk for 5 minutes over low heat. Serve with sliced banana and chia. Use lactose-free dairy.",
+   "es": "Calienta la leche con la avena 5 minutos a fuego bajo. Sirve con el plátano en rodajas y la chía. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "oats": 50.0,
+   "milk_lf": 250.0,
+   "banana": 100.0,
+   "chia": 5.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "oats_apple_lf",
+  "name": {
+   "en": "Oatmeal with apple and walnuts",
+   "es": "Avena con manzana y nueces"
+  },
+  "meal": "breakfast",
+  "minutes": 10,
+  "steps": {
+   "en": "Cook the oats with the milk and diced apple for 7 minutes. Add the chopped walnuts. Use lactose-free dairy.",
+   "es": "Cocina la avena con la leche y la manzana en cubos por 7 minutos. Agrega las nueces picadas. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "oats": 50.0,
+   "milk_lf": 250.0,
+   "apple": 120.0,
+   "walnut": 10.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "bread_avocado_lf",
+  "name": {
+   "en": "Marraqueta with avocado and tomato",
+   "es": "Marraqueta con palta y tomate"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Mash the avocado and spread it on the bread. Top with tomato. Serve with a glass of milk. Use lactose-free dairy.",
+   "es": "Muele la palta y úntala en el pan. Cubre con tomate. Acompaña con un vaso de leche. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "marraqueta": 80.0,
+   "avocado": 60.0,
+   "tomato": 80.0,
+   "milk_lf": 200.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "bread_quesillo_lf",
+  "name": {
+   "en": "Wholemeal bread with quesillo and tomato",
+   "es": "Pan integral con quesillo y tomate"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Top the bread with quesillo and tomato. Serve with the fruit and the milk. Use lactose-free dairy.",
+   "es": "Arma el pan con quesillo y tomate. Acompaña con la fruta y la leche. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "wholemeal_bread": 70.0,
+   "quesillo_lf": 70.0,
+   "tomato": 80.0,
+   "apple": 150.0,
+   "milk_lf": 150.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "yogurt_oats_fruit_lf",
+  "name": {
+   "en": "Yogurt with oats and strawberries",
+   "es": "Yogurt con avena y frutillas"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Mix the yogurt with the oats and add the fruit and walnuts. Use lactose-free dairy.",
+   "es": "Mezcla el yogurt con la avena y agrega la fruta y las nueces. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "yogurt_lf": 200.0,
+   "oats": 40.0,
+   "strawberry": 120.0,
+   "walnut": 10.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "pomfret_mash_lf",
+  "name": {
+   "en": "Grilled pomfret with squash mash",
+   "es": "Reineta a la plancha con puré de zapallo"
+  },
+  "meal": "lunch",
+  "minutes": 30,
+  "steps": {
+   "en": "Boil the potato and squash and mash them with the milk. Cook the fish for 4 minutes on each side. Serve with dressed cabbage. Use lactose-free dairy.",
+   "es": "Cuece papa y zapallo y muélelos con la leche. Cocina la reineta 4 minutos por lado. Sirve con repollo aliñado. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "pomfret": 160.0,
+   "potato": 150.0,
+   "squash": 200.0,
+   "milk_lf": 40.0,
+   "cabbage": 80.0,
+   "olive_oil": 8.0,
+   "lemon": 15.0,
+   "salt": 0.6
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "squash_cream_lf",
+  "name": {
+   "en": "Cream of squash soup with quesillo and bread",
+   "es": "Crema de zapallo con quesillo y pan"
+  },
+  "meal": "dinner",
+  "minutes": 30,
+  "steps": {
+   "en": "Boil the squash, potato and onion. Blend with the milk. Serve with diced quesillo and bread. Use lactose-free dairy.",
+   "es": "Cuece zapallo, papa y cebolla. Licúa con la leche. Sirve con quesillo en cubos y pan. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "squash": 300.0,
+   "potato": 80.0,
+   "onion": 40.0,
+   "milk_lf": 100.0,
+   "quesillo_lf": 60.0,
+   "wholemeal_bread": 60.0,
+   "olive_oil": 5.0,
+   "salt": 0.6
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "tea_egg_avocado_lf",
+  "name": {
+   "en": "Light supper with egg, avocado and fruit",
+   "es": "Once con huevo, palta y fruta"
+  },
+  "meal": "dinner",
+  "minutes": 10,
+  "steps": {
+   "en": "Cook the egg as you like it. Serve with bread, avocado and tomato. Finish with yogurt and fruit. Use lactose-free dairy.",
+   "es": "Prepara el huevo a gusto. Sirve con pan, palta y tomate. Termina con yogurt y fruta. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "marraqueta": 80.0,
+   "egg": 55.0,
+   "avocado": 50.0,
+   "tomato": 80.0,
+   "yogurt_lf": 125.0,
+   "apple": 120.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "stuffed_zucchini_lf",
+  "name": {
+   "en": "Beef-stuffed zucchini",
+   "es": "Zapallo italiano relleno de carne"
+  },
+  "meal": "dinner",
+  "minutes": 40,
+  "steps": {
+   "en": "Hollow out the zucchini. Fill with the beef, onion and cooked rice. Cover with the sauce and cheese and bake for 20 minutes. Use lactose-free dairy.",
+   "es": "Ahueca los zapallos. Rellena con carne, cebolla y arroz cocido. Cubre con salsa y queso y hornea 20 minutos. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "zucchini": 300.0,
+   "ground_beef": 70.0,
+   "onion": 40.0,
+   "rice": 35.0,
+   "gouda_lf": 20.0,
+   "tomato_sauce": 40.0,
+   "sunflower_oil": 4.0,
+   "salt": 0.3
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "lentil_beetroot_salad_lf",
+  "name": {
+   "en": "Warm lentil and beetroot salad",
+   "es": "Ensalada tibia de lentejas y betarraga"
+  },
+  "meal": "dinner",
+  "minutes": 30,
+  "steps": {
+   "en": "Boil the lentils for 25 minutes. Mix with the vegetables and dress. Serve with quesillo and bread. Use lactose-free dairy.",
+   "es": "Cuece las lentejas 25 minutos. Mezcla con las verduras y aliña. Sirve con quesillo y pan. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "lentils": 60.0,
+   "beetroot": 100.0,
+   "carrot": 50.0,
+   "onion": 20.0,
+   "olive_oil": 8.0,
+   "lemon": 10.0,
+   "salt": 0.6,
+   "wholemeal_bread": 40.0,
+   "quesillo_lf": 40.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "snack_fruit_yogurt_lf",
+  "name": {
+   "en": "Yogurt with fruit",
+   "es": "Yogurt con fruta"
+  },
+  "meal": "snack",
+  "minutes": 2,
+  "steps": {
+   "en": "Serve the chopped fruit over the yogurt. Use lactose-free dairy.",
+   "es": "Sirve la fruta picada sobre el yogurt. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "yogurt_lf": 150.0,
+   "pear": 150.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "snack_banana_milk_lf",
+  "name": {
+   "en": "Banana with milk",
+   "es": "Plátano con leche"
+  },
+  "meal": "snack",
+  "minutes": 2,
+  "steps": {
+   "en": "Serve together or blend. Use lactose-free dairy.",
+   "es": "Sirve juntos o licúa. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "banana": 120.0,
+   "milk_lf": 200.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "snack_bread_quesillo_lf",
+  "name": {
+   "en": "Wholemeal bread with quesillo",
+   "es": "Pan integral con quesillo"
+  },
+  "meal": "snack",
+  "minutes": 3,
+  "steps": {
+   "en": "Top the bread with quesillo and serve with the fruit. Use lactose-free dairy.",
+   "es": "Arma el pan con quesillo y acompaña con la fruta. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "wholemeal_bread": 35.0,
+   "quesillo_lf": 50.0,
+   "peach": 150.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "oats_simple_lf",
+  "name": {
+   "en": "Oatmeal with milk and half a banana",
+   "es": "Avena con leche y medio plátano"
+  },
+  "meal": "breakfast",
+  "minutes": 8,
+  "steps": {
+   "en": "Cook the oats in the milk for 5 minutes. Serve with the banana. Use lactose-free dairy.",
+   "es": "Cocina la avena con la leche 5 minutos. Sirve con el plátano. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "oats": 60.0,
+   "milk_lf": 250.0,
+   "banana": 60.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "bread_egg_milk_lf",
+  "name": {
+   "en": "Marraqueta with egg and milk",
+   "es": "Marraqueta con huevo y leche"
+  },
+  "meal": "breakfast",
+  "minutes": 8,
+  "steps": {
+   "en": "Scramble the egg. Serve in the bread with tomato, with the milk on the side. Use lactose-free dairy.",
+   "es": "Revuelve el huevo. Sirve en el pan con tomate y acompaña con la leche. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "marraqueta": 80.0,
+   "egg": 55.0,
+   "milk_lf": 200.0,
+   "tomato": 60.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "bread_cheese_fruit_lf",
+  "name": {
+   "en": "Wholemeal bread with cheese and banana",
+   "es": "Pan integral con queso y plátano"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Top the bread with the cheese. Serve with the milk and fruit. Use lactose-free dairy.",
+   "es": "Arma el pan con el queso. Acompaña con la leche y la fruta. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "wholemeal_bread": 70.0,
+   "gouda_lf": 20.0,
+   "milk_lf": 200.0,
+   "banana": 100.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "egg_avocado_wholemeal_lf",
+  "name": {
+   "en": "Eggs with avocado and a slice of wholemeal bread",
+   "es": "Huevos con palta y una rebanada integral"
+  },
+  "meal": "breakfast",
+  "minutes": 10,
+  "steps": {
+   "en": "Cook the eggs as you like them. Serve with the avocado, tomato and bread. Use lactose-free dairy.",
+   "es": "Prepara los huevos a gusto. Sirve con palta, tomate y el pan. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "egg": 110.0,
+   "avocado": 60.0,
+   "wholemeal_bread": 35.0,
+   "tomato": 100.0,
+   "milk_lf": 100.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "yogurt_walnut_chia_lf",
+  "name": {
+   "en": "Plain yogurt with walnuts, chia and fruit",
+   "es": "Yogurt natural con nueces, chía y fruta"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Mix the yogurt with the oats and chia. Add the fruit and walnuts. Use lactose-free dairy.",
+   "es": "Mezcla el yogurt con la avena y la chía. Agrega la fruta y las nueces. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "yogurt_lf": 250.0,
+   "walnut": 20.0,
+   "chia": 12.0,
+   "apple": 80.0,
+   "oats": 20.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "bread_egg_dinner_lf",
+  "name": {
+   "en": "Light supper with eggs, tomato and milk",
+   "es": "Once con huevos, tomate y leche"
+  },
+  "meal": "dinner",
+  "minutes": 10,
+  "steps": {
+   "en": "Cook the eggs. Serve with the bread, tomato and milk. Use lactose-free dairy.",
+   "es": "Prepara los huevos. Sirve con pan, tomate y leche. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "marraqueta": 90.0,
+   "egg": 110.0,
+   "tomato": 80.0,
+   "milk_lf": 200.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "spinach_omelette_lf",
+  "name": {
+   "en": "Spinach omelette with quesillo and tomato",
+   "es": "Tortilla de espinaca con quesillo y tomate"
+  },
+  "meal": "dinner",
+  "minutes": 20,
+  "steps": {
+   "en": "Sauté the spinach. Cook the omelette with the quesillo. Serve with tomato and bread. Use lactose-free dairy.",
+   "es": "Saltea la espinaca. Cocina la tortilla con el quesillo. Sirve con tomate y pan. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "egg": 110.0,
+   "spinach": 120.0,
+   "quesillo_lf": 50.0,
+   "tomato": 120.0,
+   "olive_oil": 6.0,
+   "wholemeal_bread": 40.0,
+   "salt": 0.3
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "lentil_cream_lf",
+  "name": {
+   "en": "Cream of lentil and carrot soup with quesillo",
+   "es": "Crema de lentejas y zanahoria con quesillo"
+  },
+  "meal": "dinner",
+  "minutes": 35,
+  "steps": {
+   "en": "Boil the lentils with the vegetables for 25 minutes. Blend and serve with quesillo and bread. Use lactose-free dairy.",
+   "es": "Cuece las lentejas con las verduras 25 minutos. Licúa y sirve con quesillo y pan. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "lentils": 60.0,
+   "carrot": 100.0,
+   "onion": 40.0,
+   "quesillo_lf": 40.0,
+   "olive_oil": 6.0,
+   "wholemeal_bread": 35.0,
+   "salt": 0.4
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "snack_milk_oats_lf",
+  "name": {
+   "en": "Milk with oats",
+   "es": "Leche con avena"
+  },
+  "meal": "snack",
+  "minutes": 3,
+  "steps": {
+   "en": "Mix and serve cold or warm. Use lactose-free dairy.",
+   "es": "Mezcla y sirve fría o tibia. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "milk_lf": 200.0,
+   "oats": 25.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "snack_yogurt_walnut_lf",
+  "name": {
+   "en": "Plain yogurt with walnuts",
+   "es": "Yogurt natural con nueces"
+  },
+  "meal": "snack",
+  "minutes": 2,
+  "steps": {
+   "en": "Serve the yogurt with the chopped walnuts. Use lactose-free dairy.",
+   "es": "Sirve el yogurt con las nueces picadas. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "yogurt_lf": 150.0,
+   "walnut": 15.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "snack_quesillo_tomato_lf",
+  "name": {
+   "en": "Quesillo with tomato and peanuts",
+   "es": "Quesillo con tomate y maní"
+  },
+  "meal": "snack",
+  "minutes": 3,
+  "steps": {
+   "en": "Slice the quesillo and tomato. Serve with the peanuts. Use lactose-free dairy.",
+   "es": "Corta el quesillo y el tomate. Acompaña con el maní. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "quesillo_lf": 60.0,
+   "tomato": 120.0,
+   "peanut": 15.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "snack_apple_milk_lf",
+  "name": {
+   "en": "Apple and a glass of milk",
+   "es": "Manzana y un vaso de leche"
+  },
+  "meal": "snack",
+  "minutes": 1,
+  "steps": {
+   "en": "Serve together. Use lactose-free dairy.",
+   "es": "Sirve juntas. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "apple": 180.0,
+   "milk_lf": 200.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "quinoa_milk_lf",
+  "name": {
+   "en": "Quinoa with milk and apple",
+   "es": "Quinoa con leche y manzana"
+  },
+  "meal": "breakfast",
+  "minutes": 20,
+  "steps": {
+   "en": "Rinse the quinoa and boil it for 12 minutes. Finish with the milk and diced apple. Use lactose-free dairy.",
+   "es": "Lava y cuece la quinoa 12 minutos. Termina con la leche y la manzana en cubos. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "quinoa": 50.0,
+   "milk_lf": 250.0,
+   "apple": 100.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "rice_pudding_breakfast_lf",
+  "name": {
+   "en": "Rice pudding with banana, no added sugar",
+   "es": "Arroz con leche y plátano, sin azúcar"
+  },
+  "meal": "breakfast",
+  "minutes": 25,
+  "steps": {
+   "en": "Cook the rice in the milk over low heat for 20 minutes. Sweeten with the banana. Use lactose-free dairy.",
+   "es": "Cocina el arroz con la leche a fuego bajo 20 minutos. Endulza con el plátano. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "rice": 45.0,
+   "milk_lf": 300.0,
+   "banana": 80.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "yogurt_banana_peanut_lf",
+  "name": {
+   "en": "Plain yogurt with banana and peanuts",
+   "es": "Yogurt natural con plátano y maní"
+  },
+  "meal": "breakfast",
+  "minutes": 3,
+  "steps": {
+   "en": "Serve the yogurt with the fruit and peanuts. Use lactose-free dairy.",
+   "es": "Sirve el yogurt con la fruta y el maní. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "yogurt_lf": 250.0,
+   "banana": 120.0,
+   "peanut": 20.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "snack_baked_apple_lf",
+  "name": {
+   "en": "Baked apple with yogurt",
+   "es": "Manzana asada con yogurt"
+  },
+  "meal": "snack",
+  "minutes": 25,
+  "steps": {
+   "en": "Bake the apple for 20 minutes at 180 °C. Serve with the yogurt. Use lactose-free dairy.",
+   "es": "Hornea la manzana 20 minutos a 180 °C. Sirve con el yogurt. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "apple": 180.0,
+   "yogurt_lf": 80.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "snack_strawberry_dessert_lf",
+  "name": {
+   "en": "Yogurt, strawberry and oat dessert",
+   "es": "Postre de yogurt con frutillas y avena"
+  },
+  "meal": "snack",
+  "minutes": 5,
+  "steps": {
+   "en": "Layer the yogurt, strawberries and toasted oats. Use lactose-free dairy.",
+   "es": "Arma capas de yogurt, frutillas y avena tostada. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "yogurt_lf": 130.0,
+   "strawberry": 100.0,
+   "oats": 15.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "snack_rice_pudding_lf",
+  "name": {
+   "en": "Rice pudding with banana",
+   "es": "Arroz con leche y plátano"
+  },
+  "meal": "snack",
+  "minutes": 25,
+  "steps": {
+   "en": "Cook the rice in the milk for 20 minutes. Sweeten with the banana. Use lactose-free dairy.",
+   "es": "Cocina el arroz con la leche 20 minutos. Endulza con el plátano. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "rice": 20.0,
+   "milk_lf": 170.0,
+   "banana": 50.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "pasta_cheese_lf",
+  "name": {
+   "en": "Spaghetti with tomato sauce, vegetables and cheese",
+   "es": "Tallarines con salsa de tomate, verduras y queso"
+  },
+  "meal": "lunch",
+  "minutes": 25,
+  "steps": {
+   "en": "Fry the vegetables and add the sauce. Mix with the spaghetti and finish with the cheese. Use lactose-free dairy.",
+   "es": "Sofríe las verduras y suma la salsa. Mezcla con los tallarines y termina con el queso. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "pasta": 100.0,
+   "tomato_sauce": 80.0,
+   "carrot": 80.0,
+   "onion": 50.0,
+   "gouda_lf": 20.0,
+   "sunflower_oil": 7.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "potatoes_cheese_salad_lf",
+  "name": {
+   "en": "Baked potatoes with cheese and salad",
+   "es": "Papas asadas con queso y ensalada"
+  },
+  "meal": "dinner",
+  "minutes": 40,
+  "steps": {
+   "en": "Bake the halved potatoes for 30 minutes, adding the cheese at the end. Serve with the salad. Use lactose-free dairy.",
+   "es": "Asa las papas partidas 30 minutos con el queso al final. Sirve con la ensalada. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "potato": 330.0,
+   "gouda_lf": 30.0,
+   "cabbage": 90.0,
+   "carrot": 50.0,
+   "sunflower_oil": 7.0,
+   "lemon": 10.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "bread_cheese_banana_milk_lf",
+  "name": {
+   "en": "Marraqueta with cheese, milk and banana",
+   "es": "Marraqueta con queso, leche y plátano"
+  },
+  "meal": "breakfast",
+  "minutes": 5,
+  "steps": {
+   "en": "Top the bread with the cheese. Serve with the milk and fruit. Use lactose-free dairy.",
+   "es": "Arma el pan con el queso. Acompaña con la leche y la fruta. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "marraqueta": 70.0,
+   "gouda_lf": 18.0,
+   "milk_lf": 200.0,
+   "banana": 70.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "bread_peanut_banana_lf",
+  "name": {
+   "en": "Wholemeal bread with ground peanuts and banana",
+   "es": "Pan integral con maní molido y plátano"
+  },
+  "meal": "breakfast",
+  "minutes": 6,
+  "steps": {
+   "en": "Grind the peanuts and spread them on the bread with the banana. Serve with the milk. Use lactose-free dairy.",
+   "es": "Muele el maní y úntalo en el pan con el plátano. Acompaña con la leche. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "wholemeal_bread": 75.0,
+   "peanut": 18.0,
+   "banana": 100.0,
+   "milk_lf": 120.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "yogurt_bread_fruit_lf",
+  "name": {
+   "en": "Yogurt with apple and avocado toast",
+   "es": "Yogurt con manzana y tostada con palta"
+  },
+  "meal": "breakfast",
+  "minutes": 6,
+  "steps": {
+   "en": "Serve the yogurt with the apple and the avocado toast. Use lactose-free dairy.",
+   "es": "Sirve el yogurt con la manzana y la tostada con palta. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "yogurt_lf": 150.0,
+   "apple": 80.0,
+   "marraqueta": 60.0,
+   "avocado": 30.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "snack_melon_yogurt_lf",
+  "name": {
+   "en": "Melon with yogurt",
+   "es": "Melón con yogurt"
+  },
+  "meal": "snack",
+  "minutes": 3,
+  "steps": {
+   "en": "Dice the melon and serve with the yogurt. Use lactose-free dairy.",
+   "es": "Corta el melón en cubos y sirve con el yogurt. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "melon": 230.0,
+   "yogurt_lf": 125.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "snack_cake_milk_lf",
+  "name": {
+   "en": "A slice of loaf cake with milk",
+   "es": "Un trozo de queque con leche"
+  },
+  "meal": "snack",
+  "minutes": 2,
+  "steps": {
+   "en": "Serve the slice of cake with the glass of milk. Use lactose-free dairy.",
+   "es": "Sirve el trozo de queque con el vaso de leche. Usa lácteos sin lactosa."
+  },
+  "ingredients": {
+   "pound_cake": 40.0,
+   "milk_lf": 150.0
+  },
+  "lactoseFree": true
+ },
+ {
+  "id": "prep_corn_pie",
+  "name": {
+   "en": "Corn pie with salad",
+   "es": "Pastel de choclo con ensalada"
+  },
+  "meal": "lunch",
+  "minutes": 15,
+  "ready": true,
+  "ingredients": {
+   "prep_corn_pie": 350,
+   "lettuce": 60,
+   "tomato": 100,
+   "olive_oil": 4
+  },
+  "steps": {
+   "en": "Heat as the package says and serve with a lettuce and tomato salad.",
+   "es": "Calienta según el envase y acompaña con ensalada de lechuga y tomate."
+  }
+ },
+ {
+  "id": "prep_cottage_pie",
+  "name": {
+   "en": "Cottage pie with salad",
+   "es": "Pastel de papa con ensalada"
+  },
+  "meal": "lunch",
+  "minutes": 15,
+  "ready": true,
+  "ingredients": {
+   "prep_cottage_pie": 350,
+   "lettuce": 60,
+   "tomato": 100,
+   "olive_oil": 4
+  },
+  "steps": {
+   "en": "Heat as the package says and serve with a lettuce and tomato salad.",
+   "es": "Calienta según el envase y acompaña con ensalada de lechuga y tomate."
+  }
+ },
+ {
+  "id": "prep_stir_fried_beef",
+  "name": {
+   "en": "Stir-fried beef with salad",
+   "es": "Lomo saltado con ensalada"
+  },
+  "meal": "lunch",
+  "minutes": 15,
+  "ready": true,
+  "ingredients": {
+   "prep_stir_fried_beef": 380,
+   "lettuce": 60,
+   "tomato": 100,
+   "olive_oil": 4
+  },
+  "steps": {
+   "en": "Heat as the package says and serve with a lettuce and tomato salad.",
+   "es": "Calienta según el envase y acompaña con ensalada de lechuga y tomate."
+  }
+ },
+ {
+  "id": "prep_lasagna",
+  "name": {
+   "en": "Lasagna with salad",
+   "es": "Lasaña con ensalada"
+  },
+  "meal": "lunch",
+  "minutes": 15,
+  "ready": true,
+  "ingredients": {
+   "prep_lasagna": 320,
+   "lettuce": 60,
+   "tomato": 100,
+   "olive_oil": 4
+  },
+  "steps": {
+   "en": "Heat as the package says and serve with a lettuce and tomato salad.",
+   "es": "Calienta según el envase y acompaña con ensalada de lechuga y tomate."
+  }
+ },
+ {
+  "id": "prep_rice_bowl",
+  "name": {
+   "en": "Gohan rice bowl with salad",
+   "es": "Gohan con ensalada"
+  },
+  "meal": "lunch",
+  "minutes": 15,
+  "ready": true,
+  "ingredients": {
+   "prep_rice_bowl": 380,
+   "lettuce": 60,
+   "tomato": 100,
+   "olive_oil": 4
+  },
+  "steps": {
+   "en": "Heat as the package says and serve with a lettuce and tomato salad.",
+   "es": "Calienta según el envase y acompaña con ensalada de lechuga y tomate."
+  }
+ },
+ {
+  "id": "prep_ready_spaghetti",
+  "name": {
+   "en": "Spaghetti with sauce with salad",
+   "es": "Tallarines con salsa con ensalada"
+  },
+  "meal": "lunch",
+  "minutes": 15,
+  "ready": true,
+  "ingredients": {
+   "prep_ready_spaghetti": 380,
+   "lettuce": 60,
+   "tomato": 100,
+   "olive_oil": 4
+  },
+  "steps": {
+   "en": "Heat as the package says and serve with a lettuce and tomato salad.",
+   "es": "Calienta según el envase y acompaña con ensalada de lechuga y tomate."
+  }
+ },
+ {
+  "id": "prep_ravioli",
+  "name": {
+   "en": "Ravioli with salad",
+   "es": "Ravioles con ensalada"
+  },
+  "meal": "lunch",
+  "minutes": 15,
+  "ready": true,
+  "ingredients": {
+   "prep_ravioli": 160,
+   "lettuce": 60,
+   "tomato": 100,
+   "olive_oil": 4
+  },
+  "steps": {
+   "en": "Heat as the package says and serve with a lettuce and tomato salad.",
+   "es": "Calienta según el envase y acompaña con ensalada de lechuga y tomate."
+  }
+ },
+ {
+  "id": "prep_ready_omelette",
+  "name": {
+   "en": "Potato omelette with salad",
+   "es": "Tortilla de papa con ensalada"
+  },
+  "meal": "lunch",
+  "minutes": 15,
+  "ready": true,
+  "ingredients": {
+   "prep_ready_omelette": 200,
+   "lettuce": 60,
+   "tomato": 100,
+   "olive_oil": 4
+  },
+  "steps": {
+   "en": "Heat as the package says and serve with a lettuce and tomato salad.",
+   "es": "Calienta según el envase y acompaña con ensalada de lechuga y tomate."
+  }
+ },
+ {
+  "id": "prep_wok",
+  "name": {
+   "en": "Wok with salad",
+   "es": "Wok con ensalada"
+  },
+  "meal": "lunch",
+  "minutes": 15,
+  "ready": true,
+  "ingredients": {
+   "prep_wok": 220,
+   "lettuce": 60,
+   "tomato": 100,
+   "olive_oil": 4
+  },
+  "steps": {
+   "en": "Heat as the package says and serve with a lettuce and tomato salad.",
+   "es": "Calienta según el envase y acompaña con ensalada de lechuga y tomate."
+  }
+ },
+ {
+  "id": "prep_ready_chicken",
+  "name": {
+   "en": "Roast chicken with salad",
+   "es": "Pollo asado con ensalada"
+  },
+  "meal": "lunch",
+  "minutes": 15,
+  "ready": true,
+  "ingredients": {
+   "prep_ready_chicken": 200,
+   "lettuce": 60,
+   "tomato": 100,
+   "olive_oil": 4
+  },
+  "steps": {
+   "en": "Heat as the package says and serve with a lettuce and tomato salad.",
+   "es": "Calienta según el envase y acompaña con ensalada de lechuga y tomate."
+  }
+ }
+]

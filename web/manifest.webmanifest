@@ -1,0 +1,9 @@
+{
+  "name": "Asistente nutricional", "short_name": "Nutrición", "lang": "es", "start_url": "/", "scope": "/", "display": "standalone",
+  "background_color": "#8e1f54", "theme_color": "#8e1f54", "description": "Menús, compras y progreso de tu familia. Family menus, shopping and progress.",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [{ "name": "Compras", "url": "/#shop" }, { "name": "Progreso", "url": "/#progress" }]
+}

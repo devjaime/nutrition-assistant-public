@@ -1,0 +1,1903 @@
+{
+ "tomato": {
+  "id": "tomato",
+  "name": {
+   "en": "Tomato",
+   "es": "Tomate"
+  },
+  "group": "vegetable",
+  "edible": 0.95,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 18.0,
+   "protein": 0.88,
+   "fat": 0.2,
+   "saturated": 0.03,
+   "carbs": 3.89,
+   "fiber": 1.2,
+   "sodium": 5.0
+  },
+  "source": "USDA SR Legacy, FDC 170457"
+ },
+ "onion": {
+  "id": "onion",
+  "name": {
+   "en": "Onion",
+   "es": "Cebolla"
+  },
+  "group": "vegetable",
+  "edible": 0.9,
+  "weeks": 3,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 40.0,
+   "protein": 1.1,
+   "fat": 0.1,
+   "saturated": 0.04,
+   "carbs": 9.34,
+   "fiber": 1.7,
+   "sodium": 4.0
+  },
+  "source": "USDA SR Legacy, FDC 170000"
+ },
+ "carrot": {
+  "id": "carrot",
+  "name": {
+   "en": "Carrot",
+   "es": "Zanahoria"
+  },
+  "group": "vegetable",
+  "edible": 0.89,
+  "weeks": 3,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 41.0,
+   "protein": 0.93,
+   "fat": 0.24,
+   "saturated": 0.03,
+   "carbs": 9.58,
+   "fiber": 2.8,
+   "sodium": 69.0
+  },
+  "source": "USDA SR Legacy, FDC 170393"
+ },
+ "potato": {
+  "id": "potato",
+  "name": {
+   "en": "Potato",
+   "es": "Papa"
+  },
+  "group": "tuber",
+  "edible": 0.85,
+  "weeks": 3,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 77.0,
+   "protein": 2.05,
+   "fat": 0.09,
+   "saturated": 0.03,
+   "carbs": 17.49,
+   "fiber": 2.1,
+   "sodium": 6.0
+  },
+  "source": "USDA SR Legacy, FDC 170026"
+ },
+ "lettuce": {
+  "id": "lettuce",
+  "name": {
+   "en": "Lettuce",
+   "es": "Lechuga"
+  },
+  "group": "vegetable",
+  "edible": 0.75,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 17.0,
+   "protein": 1.23,
+   "fat": 0.3,
+   "saturated": 0.04,
+   "carbs": 3.29,
+   "fiber": 2.1,
+   "sodium": 8.0
+  },
+  "source": "USDA SR Legacy, FDC 169247"
+ },
+ "cabbage": {
+  "id": "cabbage",
+  "name": {
+   "en": "Cabbage",
+   "es": "Repollo"
+  },
+  "group": "vegetable",
+  "edible": 0.8,
+  "weeks": 2,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 25.0,
+   "protein": 1.28,
+   "fat": 0.1,
+   "saturated": 0.03,
+   "carbs": 5.8,
+   "fiber": 2.5,
+   "sodium": 18.0
+  },
+  "source": "USDA SR Legacy, FDC 169975"
+ },
+ "broccoli": {
+  "id": "broccoli",
+  "name": {
+   "en": "Broccoli",
+   "es": "Brócoli"
+  },
+  "group": "vegetable",
+  "edible": 0.8,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 34.0,
+   "protein": 2.82,
+   "fat": 0.37,
+   "saturated": 0.11,
+   "carbs": 6.64,
+   "fiber": 2.6,
+   "sodium": 33.0
+  },
+  "source": "USDA SR Legacy, FDC 170379"
+ },
+ "squash": {
+  "id": "squash",
+  "name": {
+   "en": "Winter squash",
+   "es": "Zapallo"
+  },
+  "group": "vegetable",
+  "edible": 0.8,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 45.0,
+   "protein": 1.0,
+   "fat": 0.1,
+   "saturated": 0.02,
+   "carbs": 11.69,
+   "fiber": 2.0,
+   "sodium": 4.0
+  },
+  "source": "USDA SR Legacy, FDC 169295"
+ },
+ "zucchini": {
+  "id": "zucchini",
+  "name": {
+   "en": "Zucchini",
+   "es": "Zapallo italiano"
+  },
+  "group": "vegetable",
+  "edible": 0.95,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 17.0,
+   "protein": 1.21,
+   "fat": 0.32,
+   "saturated": 0.08,
+   "carbs": 3.11,
+   "fiber": 1.0,
+   "sodium": 8.0
+  },
+  "source": "USDA SR Legacy, FDC 169291"
+ },
+ "spinach": {
+  "id": "spinach",
+  "name": {
+   "en": "Spinach",
+   "es": "Espinaca"
+  },
+  "group": "vegetable",
+  "edible": 0.9,
+  "weeks": 2,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 23.0,
+   "protein": 2.86,
+   "fat": 0.39,
+   "saturated": 0.06,
+   "carbs": 3.63,
+   "fiber": 2.2,
+   "sodium": 79.0
+  },
+  "source": "USDA SR Legacy, FDC 168462"
+ },
+ "chard": {
+  "id": "chard",
+  "name": {
+   "en": "Swiss chard",
+   "es": "Acelga"
+  },
+  "group": "vegetable",
+  "edible": 0.85,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 19.0,
+   "protein": 1.8,
+   "fat": 0.2,
+   "saturated": 0.03,
+   "carbs": 3.74,
+   "fiber": 1.6,
+   "sodium": 213.0
+  },
+  "source": "USDA SR Legacy, FDC 169991"
+ },
+ "beetroot": {
+  "id": "beetroot",
+  "name": {
+   "en": "Beetroot",
+   "es": "Betarraga"
+  },
+  "group": "vegetable",
+  "edible": 0.8,
+  "weeks": 3,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 43.0,
+   "protein": 1.61,
+   "fat": 0.17,
+   "saturated": 0.03,
+   "carbs": 9.56,
+   "fiber": 2.8,
+   "sodium": 78.0
+  },
+  "source": "USDA SR Legacy, FDC 169145"
+ },
+ "cucumber": {
+  "id": "cucumber",
+  "name": {
+   "en": "Cucumber",
+   "es": "Pepino"
+  },
+  "group": "vegetable",
+  "edible": 0.9,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 15.0,
+   "protein": 0.65,
+   "fat": 0.11,
+   "saturated": 0.04,
+   "carbs": 3.63,
+   "fiber": 0.5,
+   "sodium": 2.0
+  },
+  "source": "USDA SR Legacy, FDC 168409"
+ },
+ "corn": {
+  "id": "corn",
+  "name": {
+   "en": "Corn kernels",
+   "es": "Choclo en granos"
+  },
+  "group": "vegetable",
+  "edible": 1.0,
+  "weeks": 8,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 88.0,
+   "protein": 3.02,
+   "fat": 0.78,
+   "saturated": 0.12,
+   "carbs": 20.71,
+   "fiber": 2.1,
+   "sodium": 3.0
+  },
+  "source": "USDA SR Legacy, FDC 168398"
+ },
+ "garlic": {
+  "id": "garlic",
+  "name": {
+   "en": "Garlic",
+   "es": "Ajo"
+  },
+  "group": "condiment",
+  "edible": 0.87,
+  "weeks": 6,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 149.0,
+   "protein": 6.36,
+   "fat": 0.5,
+   "saturated": 0.09,
+   "carbs": 33.06,
+   "fiber": 2.1,
+   "sodium": 17.0
+  },
+  "source": "USDA SR Legacy, FDC 169230"
+ },
+ "green_bean": {
+  "id": "green_bean",
+  "name": {
+   "en": "Green beans",
+   "es": "Porotos verdes"
+  },
+  "group": "vegetable",
+  "edible": 1.0,
+  "weeks": 8,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 33.0,
+   "protein": 1.79,
+   "fat": 0.21,
+   "saturated": 0.05,
+   "carbs": 7.54,
+   "fiber": 2.6,
+   "sodium": 3.0
+  },
+  "source": "USDA SR Legacy, FDC 169962"
+ },
+ "mushroom": {
+  "id": "mushroom",
+  "name": {
+   "en": "Mushrooms",
+   "es": "Champiñones"
+  },
+  "group": "vegetable",
+  "edible": 0.97,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 22.0,
+   "protein": 3.09,
+   "fat": 0.34,
+   "saturated": 0.05,
+   "carbs": 3.26,
+   "fiber": 1.0,
+   "sodium": 5.0
+  },
+  "source": "USDA SR Legacy, FDC 169251"
+ },
+ "apple": {
+  "id": "apple",
+  "name": {
+   "en": "Apple",
+   "es": "Manzana"
+  },
+  "group": "fruit",
+  "edible": 0.9,
+  "weeks": 3,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 52.0,
+   "protein": 0.26,
+   "fat": 0.17,
+   "saturated": 0.03,
+   "carbs": 13.81,
+   "fiber": 2.4,
+   "sodium": 1.0
+  },
+  "source": "USDA SR Legacy, FDC 171688"
+ },
+ "banana": {
+  "id": "banana",
+  "name": {
+   "en": "Banana",
+   "es": "Plátano"
+  },
+  "group": "fruit",
+  "edible": 0.64,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 89.0,
+   "protein": 1.09,
+   "fat": 0.33,
+   "saturated": 0.11,
+   "carbs": 22.84,
+   "fiber": 2.6,
+   "sodium": 1.0
+  },
+  "source": "USDA SR Legacy, FDC 173944"
+ },
+ "orange": {
+  "id": "orange",
+  "name": {
+   "en": "Orange",
+   "es": "Naranja"
+  },
+  "group": "fruit",
+  "edible": 0.73,
+  "weeks": 2,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 47.0,
+   "protein": 0.94,
+   "fat": 0.12,
+   "saturated": 0.01,
+   "carbs": 11.75,
+   "fiber": 2.4,
+   "sodium": 0
+  },
+  "source": "USDA SR Legacy, FDC 169097"
+ },
+ "lemon": {
+  "id": "lemon",
+  "name": {
+   "en": "Lemon",
+   "es": "Limón"
+  },
+  "group": "condiment",
+  "edible": 0.6,
+  "weeks": 2,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 22.0,
+   "protein": 0.35,
+   "fat": 0.24,
+   "saturated": 0.04,
+   "carbs": 6.9,
+   "fiber": 0.3,
+   "sodium": 1.0
+  },
+  "source": "USDA SR Legacy, FDC 167747"
+ },
+ "pear": {
+  "id": "pear",
+  "name": {
+   "en": "Pear",
+   "es": "Pera"
+  },
+  "group": "fruit",
+  "edible": 0.9,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 57.0,
+   "protein": 0.36,
+   "fat": 0.14,
+   "saturated": 0.02,
+   "carbs": 15.23,
+   "fiber": 3.1,
+   "sodium": 1.0
+  },
+  "source": "USDA SR Legacy, FDC 169118"
+ },
+ "avocado": {
+  "id": "avocado",
+  "name": {
+   "en": "Avocado",
+   "es": "Palta"
+  },
+  "group": "fat",
+  "edible": 0.74,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 167.0,
+   "protein": 1.96,
+   "fat": 15.41,
+   "saturated": 2.13,
+   "carbs": 8.64,
+   "fiber": 6.8,
+   "sodium": 8.0
+  },
+  "source": "USDA SR Legacy, FDC 171706"
+ },
+ "strawberry": {
+  "id": "strawberry",
+  "name": {
+   "en": "Strawberries",
+   "es": "Frutillas"
+  },
+  "group": "fruit",
+  "edible": 1.0,
+  "weeks": 8,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 32.0,
+   "protein": 0.67,
+   "fat": 0.3,
+   "saturated": 0.01,
+   "carbs": 7.68,
+   "fiber": 2.0,
+   "sodium": 1.0
+  },
+  "source": "USDA SR Legacy, FDC 167762"
+ },
+ "peach": {
+  "id": "peach",
+  "name": {
+   "en": "Peach",
+   "es": "Durazno"
+  },
+  "group": "fruit",
+  "edible": 0.9,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 39.0,
+   "protein": 0.91,
+   "fat": 0.25,
+   "saturated": 0.02,
+   "carbs": 9.54,
+   "fiber": 1.5,
+   "sodium": 0
+  },
+  "source": "USDA SR Legacy, FDC 169928"
+ },
+ "grape": {
+  "id": "grape",
+  "name": {
+   "en": "Grapes",
+   "es": "Uva"
+  },
+  "group": "fruit",
+  "edible": 0.96,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 69.0,
+   "protein": 0.72,
+   "fat": 0.16,
+   "saturated": 0.05,
+   "carbs": 18.1,
+   "fiber": 0.9,
+   "sodium": 2.0
+  },
+  "source": "USDA SR Legacy, FDC 174683"
+ },
+ "lentils": {
+  "id": "lentils",
+  "name": {
+   "en": "Lentils",
+   "es": "Lentejas"
+  },
+  "group": "legume",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 352.0,
+   "protein": 24.63,
+   "fat": 1.06,
+   "saturated": 0.15,
+   "carbs": 63.35,
+   "fiber": 10.7,
+   "sodium": 6.0
+  },
+  "source": "USDA SR Legacy, FDC 172420"
+ },
+ "beans": {
+  "id": "beans",
+  "name": {
+   "en": "Beans",
+   "es": "Porotos"
+  },
+  "group": "legume",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 347.0,
+   "protein": 21.42,
+   "fat": 1.23,
+   "saturated": 0.23,
+   "carbs": 62.55,
+   "fiber": 15.5,
+   "sodium": 12.0
+  },
+  "source": "USDA SR Legacy, FDC 175199"
+ },
+ "chickpeas": {
+  "id": "chickpeas",
+  "name": {
+   "en": "Chickpeas",
+   "es": "Garbanzos"
+  },
+  "group": "legume",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 378.0,
+   "protein": 20.47,
+   "fat": 6.04,
+   "saturated": 0.6,
+   "carbs": 62.95,
+   "fiber": 12.2,
+   "sodium": 24.0
+  },
+  "source": "USDA SR Legacy, FDC 173756"
+ },
+ "rice": {
+  "id": "rice",
+  "name": {
+   "en": "Rice",
+   "es": "Arroz"
+  },
+  "group": "grain",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 365.0,
+   "protein": 7.13,
+   "fat": 0.66,
+   "saturated": 0.18,
+   "carbs": 79.95,
+   "fiber": 1.3,
+   "sodium": 5.0
+  },
+  "source": "USDA SR Legacy, FDC 169756"
+ },
+ "pasta": {
+  "id": "pasta",
+  "name": {
+   "en": "Pasta",
+   "es": "Fideos"
+  },
+  "group": "grain",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [
+   "gluten"
+  ],
+  "origin": "plant",
+  "per100": {
+   "kcal": 338.0,
+   "protein": 11.0,
+   "fat": 2.0,
+   "saturated": 0.5,
+   "carbs": 69.8,
+   "fiber": 3.4,
+   "sodium": 12.0
+  },
+  "source": "median of 7 labels"
+ },
+ "oats": {
+  "id": "oats",
+  "name": {
+   "en": "Oats",
+   "es": "Avena"
+  },
+  "group": "grain",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [
+   "gluten"
+  ],
+  "origin": "plant",
+  "per100": {
+   "kcal": 350.0,
+   "protein": 12.5,
+   "fat": 7.9,
+   "saturated": 1.3,
+   "carbs": 57.3,
+   "fiber": 9.9,
+   "sodium": 3.0
+  },
+  "source": "median of 8 labels"
+ },
+ "marraqueta": {
+  "id": "marraqueta",
+  "name": {
+   "en": "Marraqueta bread",
+   "es": "Marraqueta"
+  },
+  "group": "grain",
+  "edible": 1.0,
+  "weeks": 1,
+  "allergens": [
+   "gluten"
+  ],
+  "origin": "plant",
+  "per100": {
+   "kcal": 272.0,
+   "protein": 10.75,
+   "fat": 2.42,
+   "saturated": 0.53,
+   "carbs": 51.88,
+   "fiber": 2.2,
+   "sodium": 602.0
+  },
+  "source": "USDA SR Legacy, FDC 172675"
+ },
+ "wholemeal_bread": {
+  "id": "wholemeal_bread",
+  "name": {
+   "en": "Wholemeal bread",
+   "es": "Pan integral"
+  },
+  "group": "grain",
+  "edible": 1.0,
+  "weeks": 1,
+  "allergens": [
+   "gluten"
+  ],
+  "origin": "plant",
+  "per100": {
+   "kcal": 260.5,
+   "protein": 14.6,
+   "fat": 4.4,
+   "saturated": 0.7,
+   "carbs": 38.85,
+   "fiber": 6.45,
+   "sodium": 370.0
+  },
+  "source": "median of 6 labels"
+ },
+ "quinoa": {
+  "id": "quinoa",
+  "name": {
+   "en": "Quinoa",
+   "es": "Quinoa"
+  },
+  "group": "grain",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 368.0,
+   "protein": 14.12,
+   "fat": 6.07,
+   "saturated": 0.71,
+   "carbs": 64.16,
+   "fiber": 7.0,
+   "sodium": 5.0
+  },
+  "source": "USDA SR Legacy, FDC 168874"
+ },
+ "chicken_breast": {
+  "id": "chicken_breast",
+  "name": {
+   "en": "Chicken breast",
+   "es": "Pechuga de pollo"
+  },
+  "group": "poultry",
+  "edible": 1.0,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "meat",
+  "per100": {
+   "kcal": 120.0,
+   "protein": 22.5,
+   "fat": 2.62,
+   "saturated": 0.56,
+   "carbs": 0,
+   "fiber": 0,
+   "sodium": 45.0
+  },
+  "source": "USDA SR Legacy, FDC 171077"
+ },
+ "chicken_thigh": {
+  "id": "chicken_thigh",
+  "name": {
+   "en": "Chicken thigh",
+   "es": "Trutro de pollo"
+  },
+  "group": "poultry",
+  "edible": 0.62,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "meat",
+  "per100": {
+   "kcal": 121.0,
+   "protein": 19.66,
+   "fat": 4.12,
+   "saturated": 1.1,
+   "carbs": 0,
+   "fiber": 0,
+   "sodium": 95.0
+  },
+  "source": "USDA SR Legacy, FDC 173627"
+ },
+ "ground_beef": {
+  "id": "ground_beef",
+  "name": {
+   "en": "Ground beef",
+   "es": "Carne molida de vacuno"
+  },
+  "group": "red_meat",
+  "edible": 1.0,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "meat",
+  "per100": {
+   "kcal": 176.0,
+   "protein": 20.0,
+   "fat": 10.0,
+   "saturated": 3.93,
+   "carbs": 0,
+   "fiber": 0,
+   "sodium": 66.0
+  },
+  "source": "USDA SR Legacy, FDC 174030"
+ },
+ "beef_round": {
+  "id": "beef_round",
+  "name": {
+   "en": "Beef round steak",
+   "es": "Posta de vacuno"
+  },
+  "group": "red_meat",
+  "edible": 0.95,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "meat",
+  "per100": {
+   "kcal": 121.0,
+   "protein": 23.59,
+   "fat": 2.94,
+   "saturated": 1.12,
+   "carbs": 0,
+   "fiber": 0,
+   "sodium": 54.0
+  },
+  "source": "USDA SR Legacy, FDC 171757"
+ },
+ "pork": {
+  "id": "pork",
+  "name": {
+   "en": "Pork loin",
+   "es": "Lomo de cerdo"
+  },
+  "group": "red_meat",
+  "edible": 0.95,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "meat",
+  "per100": {
+   "kcal": 121.0,
+   "protein": 22.81,
+   "fat": 2.59,
+   "saturated": 0.91,
+   "carbs": 0,
+   "fiber": 0,
+   "sodium": 63.0
+  },
+  "source": "USDA SR Legacy, FDC 167901"
+ },
+ "salmon": {
+  "id": "salmon",
+  "name": {
+   "en": "Salmon",
+   "es": "Salmón"
+  },
+  "group": "fish",
+  "edible": 1.0,
+  "weeks": 8,
+  "allergens": [
+   "fish"
+  ],
+  "origin": "fish",
+  "per100": {
+   "kcal": 208.0,
+   "protein": 20.42,
+   "fat": 13.42,
+   "saturated": 3.05,
+   "carbs": 0,
+   "fiber": 0,
+   "sodium": 59.0
+  },
+  "source": "USDA SR Legacy, FDC 175167"
+ },
+ "hake": {
+  "id": "hake",
+  "name": {
+   "en": "Hake",
+   "es": "Merluza"
+  },
+  "group": "fish",
+  "edible": 1.0,
+  "weeks": 8,
+  "allergens": [
+   "fish"
+  ],
+  "origin": "fish",
+  "per100": {
+   "kcal": 90.0,
+   "protein": 18.31,
+   "fat": 1.31,
+   "saturated": 0.25,
+   "carbs": 0,
+   "fiber": 0,
+   "sodium": 72.0
+  },
+  "source": "USDA SR Legacy, FDC 173713"
+ },
+ "pomfret": {
+  "id": "pomfret",
+  "name": {
+   "en": "Pomfret (reineta)",
+   "es": "Reineta"
+  },
+  "group": "fish",
+  "edible": 1.0,
+  "weeks": 8,
+  "allergens": [
+   "fish"
+  ],
+  "origin": "fish",
+  "per100": {
+   "kcal": 89.0,
+   "protein": 19.3,
+   "fat": 1.5,
+   "saturated": 1.0,
+   "carbs": 0.3,
+   "fiber": 0,
+   "sodium": 142.0
+  },
+  "source": "median of 5 labels"
+ },
+ "tuna": {
+  "id": "tuna",
+  "name": {
+   "en": "Canned tuna in water",
+   "es": "Atún en agua"
+  },
+  "group": "fish",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [
+   "fish"
+  ],
+  "origin": "fish",
+  "per100": {
+   "kcal": 86.0,
+   "protein": 19.44,
+   "fat": 0.96,
+   "saturated": 0.21,
+   "carbs": 0,
+   "fiber": 0,
+   "sodium": 247.0
+  },
+  "source": "USDA SR Legacy, FDC 173709"
+ },
+ "mackerel": {
+  "id": "mackerel",
+  "name": {
+   "en": "Canned jack mackerel",
+   "es": "Jurel en conserva"
+  },
+  "group": "fish",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [
+   "fish"
+  ],
+  "origin": "fish",
+  "per100": {
+   "kcal": 156.0,
+   "protein": 23.19,
+   "fat": 6.3,
+   "saturated": 1.86,
+   "carbs": 0,
+   "fiber": 0,
+   "sodium": 379.0
+  },
+  "source": "USDA SR Legacy, FDC 175121"
+ },
+ "egg": {
+  "id": "egg",
+  "name": {
+   "en": "Eggs",
+   "es": "Huevos"
+  },
+  "group": "egg",
+  "edible": 0.88,
+  "weeks": 3,
+  "allergens": [
+   "egg"
+  ],
+  "origin": "egg",
+  "per100": {
+   "kcal": 143.0,
+   "protein": 12.56,
+   "fat": 9.51,
+   "saturated": 3.13,
+   "carbs": 0.72,
+   "fiber": 0,
+   "sodium": 142.0
+  },
+  "source": "USDA SR Legacy, FDC 171287"
+ },
+ "tofu": {
+  "id": "tofu",
+  "name": {
+   "en": "Tofu",
+   "es": "Tofu"
+  },
+  "group": "legume",
+  "edible": 1.0,
+  "weeks": 2,
+  "allergens": [
+   "soy"
+  ],
+  "origin": "plant",
+  "per100": {
+   "kcal": 128.5,
+   "protein": 12.5,
+   "fat": 7.65,
+   "saturated": 1.2,
+   "carbs": 1.35,
+   "fiber": 0,
+   "sodium": 11.3
+  },
+  "source": "median of 4 labels"
+ },
+ "semi_milk": {
+  "id": "semi_milk",
+  "name": {
+   "en": "Semi-skimmed milk",
+   "es": "Leche semidescremada"
+  },
+  "group": "dairy",
+  "edible": 1.0,
+  "weeks": 8,
+  "allergens": [
+   "milk",
+   "lactose"
+  ],
+  "origin": "dairy",
+  "per100": {
+   "kcal": 45.0,
+   "protein": 3.2,
+   "fat": 1.5,
+   "saturated": 1.0,
+   "carbs": 4.6,
+   "fiber": 0,
+   "sodium": 40.0
+  },
+  "source": "median of 7 labels"
+ },
+ "yogurt": {
+  "id": "yogurt",
+  "name": {
+   "en": "Plain yogurt",
+   "es": "Yogurt natural"
+  },
+  "group": "dairy",
+  "edible": 1.0,
+  "weeks": 2,
+  "allergens": [
+   "milk",
+   "lactose"
+  ],
+  "origin": "dairy",
+  "per100": {
+   "kcal": 71.5,
+   "protein": 4.2,
+   "fat": 3.5,
+   "saturated": 2.41,
+   "carbs": 6.15,
+   "fiber": 0,
+   "sodium": 45.0
+  },
+  "source": "median of 8 labels"
+ },
+ "quesillo": {
+  "id": "quesillo",
+  "name": {
+   "en": "Quesillo (fresh cheese)",
+   "es": "Quesillo"
+  },
+  "group": "dairy",
+  "edible": 1.0,
+  "weeks": 1,
+  "allergens": [
+   "milk",
+   "lactose"
+  ],
+  "origin": "dairy",
+  "per100": {
+   "kcal": 138.0,
+   "protein": 13.1,
+   "fat": 7.5,
+   "saturated": 4.8,
+   "carbs": 4.5,
+   "fiber": 0,
+   "sodium": 356.0
+  },
+  "source": "median of 5 labels"
+ },
+ "gouda": {
+  "id": "gouda",
+  "name": {
+   "en": "Gouda cheese",
+   "es": "Queso gauda"
+  },
+  "group": "dairy",
+  "edible": 1.0,
+  "weeks": 2,
+  "allergens": [
+   "milk",
+   "lactose"
+  ],
+  "origin": "dairy",
+  "per100": {
+   "kcal": 341.0,
+   "protein": 23.2,
+   "fat": 26.7,
+   "saturated": 20.0,
+   "carbs": 2.0,
+   "fiber": 0,
+   "sodium": 713.0
+  },
+  "source": "median of 8 labels"
+ },
+ "almond_drink": {
+  "id": "almond_drink",
+  "name": {
+   "en": "Almond drink",
+   "es": "Bebida de almendra"
+  },
+  "group": "other",
+  "edible": 1.0,
+  "weeks": 8,
+  "allergens": [
+   "tree_nuts"
+  ],
+  "origin": "plant",
+  "per100": {
+   "kcal": 25.0,
+   "protein": 0.45,
+   "fat": 1.25,
+   "saturated": 0.2,
+   "carbs": 2.4,
+   "fiber": 0.4,
+   "sodium": 31.5
+  },
+  "source": "median of 8 labels"
+ },
+ "hummus": {
+  "id": "hummus",
+  "name": {
+   "en": "Hummus",
+   "es": "Hummus"
+  },
+  "group": "legume",
+  "edible": 1.0,
+  "weeks": 2,
+  "allergens": [
+   "sesame"
+  ],
+  "origin": "plant",
+  "per100": {
+   "kcal": 177.0,
+   "protein": 6.9,
+   "fat": 8.1,
+   "saturated": 1.2,
+   "carbs": 16.0,
+   "fiber": 3.9,
+   "sodium": 319.0
+  },
+  "source": "median of 5 labels"
+ },
+ "olive_oil": {
+  "id": "olive_oil",
+  "name": {
+   "en": "Olive oil",
+   "es": "Aceite de oliva"
+  },
+  "group": "fat",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 884.0,
+   "protein": 0,
+   "fat": 100.0,
+   "saturated": 13.81,
+   "carbs": 0,
+   "fiber": 0,
+   "sodium": 2.0
+  },
+  "source": "USDA SR Legacy, FDC 171413"
+ },
+ "sunflower_oil": {
+  "id": "sunflower_oil",
+  "name": {
+   "en": "Sunflower oil",
+   "es": "Aceite de maravilla"
+  },
+  "group": "fat",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 884.0,
+   "protein": 0,
+   "fat": 100.0,
+   "saturated": 10.3,
+   "carbs": 0,
+   "fiber": 0,
+   "sodium": 0
+  },
+  "source": "USDA SR Legacy, FDC 171025"
+ },
+ "peanut": {
+  "id": "peanut",
+  "name": {
+   "en": "Unsalted peanuts",
+   "es": "Maní sin sal"
+  },
+  "group": "fat",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [
+   "peanut"
+  ],
+  "origin": "plant",
+  "per100": {
+   "kcal": 587.0,
+   "protein": 24.35,
+   "fat": 49.66,
+   "saturated": 7.72,
+   "carbs": 21.26,
+   "fiber": 8.4,
+   "sodium": 6.0
+  },
+  "source": "USDA SR Legacy, FDC 173806"
+ },
+ "walnut": {
+  "id": "walnut",
+  "name": {
+   "en": "Walnuts",
+   "es": "Nueces"
+  },
+  "group": "fat",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [
+   "tree_nuts"
+  ],
+  "origin": "plant",
+  "per100": {
+   "kcal": 654.0,
+   "protein": 15.23,
+   "fat": 65.21,
+   "saturated": 6.13,
+   "carbs": 13.71,
+   "fiber": 6.7,
+   "sodium": 2.0
+  },
+  "source": "USDA SR Legacy, FDC 170187"
+ },
+ "chia": {
+  "id": "chia",
+  "name": {
+   "en": "Chia seeds",
+   "es": "Chía"
+  },
+  "group": "fat",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 486.0,
+   "protein": 16.54,
+   "fat": 30.74,
+   "saturated": 3.33,
+   "carbs": 42.12,
+   "fiber": 34.4,
+   "sodium": 16.0
+  },
+  "source": "USDA SR Legacy, FDC 170554"
+ },
+ "tomato_sauce": {
+  "id": "tomato_sauce",
+  "name": {
+   "en": "Tomato sauce",
+   "es": "Salsa de tomate"
+  },
+  "group": "condiment",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 40.0,
+   "protein": 1.45,
+   "fat": 0.1,
+   "saturated": 0,
+   "carbs": 8.4,
+   "fiber": 0,
+   "sodium": 398.0
+  },
+  "source": "median of 8 labels"
+ },
+ "salt": {
+  "id": "salt",
+  "name": {
+   "en": "Salt",
+   "es": "Sal"
+  },
+  "group": "condiment",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 0,
+   "protein": 0,
+   "fat": 0,
+   "saturated": 0,
+   "carbs": 0,
+   "fiber": 0,
+   "sodium": 38758.0
+  },
+  "source": "USDA SR Legacy, FDC 173468"
+ },
+ "milk_lf": {
+  "id": "milk_lf",
+  "name": {
+   "en": "Lactose-free milk",
+   "es": "Leche sin lactosa"
+  },
+  "group": "dairy",
+  "edible": 1.0,
+  "weeks": 8,
+  "allergens": [
+   "milk"
+  ],
+  "origin": "dairy",
+  "per100": {
+   "kcal": 44.0,
+   "protein": 3.15,
+   "fat": 1.2,
+   "saturated": 0.8,
+   "carbs": 5.1,
+   "fiber": 0,
+   "sodium": 42.0
+  },
+  "source": "median of 4 labels"
+ },
+ "yogurt_lf": {
+  "id": "yogurt_lf",
+  "name": {
+   "en": "Lactose-free yogurt",
+   "es": "Yogurt sin lactosa"
+  },
+  "group": "dairy",
+  "edible": 1.0,
+  "weeks": 2,
+  "allergens": [
+   "milk"
+  ],
+  "origin": "dairy",
+  "per100": {
+   "kcal": 53.0,
+   "protein": 4.5,
+   "fat": 0.3,
+   "saturated": 0.19,
+   "carbs": 8.5,
+   "fiber": 0,
+   "sodium": 45.0
+  },
+  "source": "median of 3 labels"
+ },
+ "quesillo_lf": {
+  "id": "quesillo_lf",
+  "name": {
+   "en": "Lactose-free quesillo",
+   "es": "Quesillo sin lactosa"
+  },
+  "group": "dairy",
+  "edible": 1.0,
+  "weeks": 1,
+  "allergens": [
+   "milk"
+  ],
+  "origin": "dairy",
+  "per100": {
+   "kcal": 139.0,
+   "protein": 13.1,
+   "fat": 7.5,
+   "saturated": 4.8,
+   "carbs": 4.7,
+   "fiber": 0,
+   "sodium": 356.0
+  },
+  "source": "median of 3 labels"
+ },
+ "gouda_lf": {
+  "id": "gouda_lf",
+  "name": {
+   "en": "Lactose-free gouda",
+   "es": "Queso gouda sin lactosa"
+  },
+  "group": "dairy",
+  "edible": 1.0,
+  "weeks": 2,
+  "allergens": [
+   "milk"
+  ],
+  "origin": "dairy",
+  "per100": {
+   "kcal": 377.0,
+   "protein": 22.4,
+   "fat": 29.5,
+   "saturated": 19.4,
+   "carbs": 5.3,
+   "fiber": 0,
+   "sodium": 400.0
+  },
+  "source": "median of 5 labels"
+ },
+ "watermelon": {
+  "id": "watermelon",
+  "name": {
+   "en": "Watermelon",
+   "es": "Sandía"
+  },
+  "group": "fruit",
+  "edible": 0.55,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 30.0,
+   "protein": 0.61,
+   "fat": 0.15,
+   "saturated": 0.02,
+   "carbs": 7.55,
+   "fiber": 0.4,
+   "sodium": 1.0
+  },
+  "source": "USDA SR Legacy, FDC 167765"
+ },
+ "melon": {
+  "id": "melon",
+  "name": {
+   "en": "Melon",
+   "es": "Melón"
+  },
+  "group": "fruit",
+  "edible": 0.55,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 36.0,
+   "protein": 0.54,
+   "fat": 0.14,
+   "saturated": 0.04,
+   "carbs": 9.09,
+   "fiber": 0.8,
+   "sodium": 18.0
+  },
+  "source": "USDA SR Legacy, FDC 169911"
+ },
+ "hot_dog_bun": {
+  "id": "hot_dog_bun",
+  "name": {
+   "en": "Hot dog bun",
+   "es": "Pan de hot dog"
+  },
+  "group": "grain",
+  "edible": 1.0,
+  "weeks": 1,
+  "allergens": [
+   "gluten"
+  ],
+  "origin": "plant",
+  "per100": {
+   "kcal": 265.5,
+   "protein": 8.65,
+   "fat": 3.7,
+   "saturated": 0.95,
+   "carbs": 49.4,
+   "fiber": 0,
+   "sodium": 362.5
+  },
+  "source": "median of 4 labels"
+ },
+ "frankfurter": {
+  "id": "frankfurter",
+  "name": {
+   "en": "Frankfurters",
+   "es": "Vienesas"
+  },
+  "group": "red_meat",
+  "edible": 1.0,
+  "weeks": 2,
+  "allergens": [],
+  "origin": "meat",
+  "per100": {
+   "kcal": 193.0,
+   "protein": 13.1,
+   "fat": 15.3,
+   "saturated": 4.9,
+   "carbs": 0.7,
+   "fiber": 0,
+   "sodium": 894.0
+  },
+  "source": "median of 4 labels"
+ },
+ "mayonnaise": {
+  "id": "mayonnaise",
+  "name": {
+   "en": "Mayonnaise",
+   "es": "Mayonesa"
+  },
+  "group": "fat",
+  "edible": 1.0,
+  "weeks": 8,
+  "allergens": [
+   "egg"
+  ],
+  "origin": "egg",
+  "per100": {
+   "kcal": 310.0,
+   "protein": 0.6,
+   "fat": 30.9,
+   "saturated": 5.0,
+   "carbs": 7.1,
+   "fiber": 0.2,
+   "sodium": 742.5
+  },
+  "source": "median of 4 labels"
+ },
+ "nori": {
+  "id": "nori",
+  "name": {
+   "en": "Nori seaweed",
+   "es": "Alga nori"
+  },
+  "group": "condiment",
+  "edible": 1.0,
+  "weeks": 52,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 280.0,
+   "protein": 42.0,
+   "fat": 4.2,
+   "saturated": 0,
+   "carbs": 0.2,
+   "fiber": 0,
+   "sodium": 635.0
+  },
+  "source": "median of 1 labels"
+ },
+ "pound_cake": {
+  "id": "pound_cake",
+  "name": {
+   "en": "Loaf cake",
+   "es": "Queque"
+  },
+  "group": "sweet",
+  "edible": 1.0,
+  "weeks": 1,
+  "allergens": [
+   "gluten",
+   "egg"
+  ],
+  "origin": "egg",
+  "per100": {
+   "kcal": 428.0,
+   "protein": 5.0,
+   "fat": 22.0,
+   "saturated": 11.0,
+   "carbs": 53.0,
+   "fiber": 0,
+   "sodium": 197.0
+  },
+  "source": "median of 5 labels"
+ },
+ "jelly": {
+  "id": "jelly",
+  "name": {
+   "en": "Jelly dessert",
+   "es": "Jalea"
+  },
+  "group": "sweet",
+  "edible": 1.0,
+  "weeks": 3,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 34.0,
+   "protein": 0.1,
+   "fat": 0.1,
+   "saturated": 0,
+   "carbs": 8.2,
+   "fiber": 0,
+   "sodium": 21.0
+  },
+  "source": "median of 8 labels"
+ },
+ "prep_corn_pie": {
+  "id": "prep_corn_pie",
+  "name": {
+   "en": "Corn pie",
+   "es": "Pastel de choclo"
+  },
+  "group": "ready",
+  "edible": 1,
+  "weeks": 1,
+  "allergens": [
+   "egg",
+   "gluten",
+   "lactose",
+   "milk",
+   "soy",
+   "tree_nuts"
+  ],
+  "origin": "meat",
+  "per100": {
+   "kcal": 110,
+   "protein": 4.5,
+   "fat": 4.5,
+   "saturated": 2.0,
+   "carbs": 13.5,
+   "fiber": 0.0,
+   "sodium": 400
+  },
+  "source": "rounded, for the example"
+ },
+ "prep_cottage_pie": {
+  "id": "prep_cottage_pie",
+  "name": {
+   "en": "Cottage pie",
+   "es": "Pastel de papa"
+  },
+  "group": "ready",
+  "edible": 1,
+  "weeks": 1,
+  "allergens": [
+   "gluten",
+   "lactose",
+   "milk",
+   "soy"
+  ],
+  "origin": "meat",
+  "per100": {
+   "kcal": 85,
+   "protein": 4.0,
+   "fat": 3.0,
+   "saturated": 1.5,
+   "carbs": 10.5,
+   "fiber": 0.0,
+   "sodium": 350
+  },
+  "source": "rounded, for the example"
+ },
+ "prep_stir_fried_beef": {
+  "id": "prep_stir_fried_beef",
+  "name": {
+   "en": "Stir-fried beef",
+   "es": "Lomo saltado"
+  },
+  "group": "ready",
+  "edible": 1,
+  "weeks": 1,
+  "allergens": [
+   "gluten",
+   "soy"
+  ],
+  "origin": "meat",
+  "per100": {
+   "kcal": 130,
+   "protein": 5.5,
+   "fat": 2.0,
+   "saturated": 0.5,
+   "carbs": 23.0,
+   "fiber": 0.0,
+   "sodium": 350
+  },
+  "source": "rounded, for the example"
+ },
+ "prep_lasagna": {
+  "id": "prep_lasagna",
+  "name": {
+   "en": "Lasagna",
+   "es": "Lasaña"
+  },
+  "group": "ready",
+  "edible": 1,
+  "weeks": 1,
+  "allergens": [
+   "gluten",
+   "lactose",
+   "milk",
+   "soy",
+   "tree_nuts"
+  ],
+  "origin": "meat",
+  "per100": {
+   "kcal": 110,
+   "protein": 5.5,
+   "fat": 4.0,
+   "saturated": 2.5,
+   "carbs": 13.0,
+   "fiber": 0.0,
+   "sodium": 300
+  },
+  "source": "rounded, for the example"
+ },
+ "prep_rice_bowl": {
+  "id": "prep_rice_bowl",
+  "name": {
+   "en": "Gohan rice bowl",
+   "es": "Gohan"
+  },
+  "group": "ready",
+  "edible": 1,
+  "weeks": 1,
+  "allergens": [
+   "fish",
+   "gluten",
+   "lactose",
+   "milk",
+   "sesame",
+   "soy"
+  ],
+  "origin": "meat",
+  "per100": {
+   "kcal": 185,
+   "protein": 7.0,
+   "fat": 11.0,
+   "saturated": 4.0,
+   "carbs": 15.0,
+   "fiber": 0.0,
+   "sodium": 850
+  },
+  "source": "rounded, for the example"
+ },
+ "prep_ready_spaghetti": {
+  "id": "prep_ready_spaghetti",
+  "name": {
+   "en": "Spaghetti with sauce",
+   "es": "Tallarines con salsa"
+  },
+  "group": "ready",
+  "edible": 1,
+  "weeks": 1,
+  "allergens": [
+   "gluten",
+   "soy",
+   "tree_nuts"
+  ],
+  "origin": "meat",
+  "per100": {
+   "kcal": 110,
+   "protein": 4.5,
+   "fat": 2.5,
+   "saturated": 1.0,
+   "carbs": 17.5,
+   "fiber": 0.0,
+   "sodium": 250
+  },
+  "source": "rounded, for the example"
+ },
+ "prep_ravioli": {
+  "id": "prep_ravioli",
+  "name": {
+   "en": "Ravioli",
+   "es": "Ravioles"
+  },
+  "group": "ready",
+  "edible": 1,
+  "weeks": 1,
+  "allergens": [
+   "gluten",
+   "lactose",
+   "milk",
+   "soy",
+   "tree_nuts"
+  ],
+  "origin": "meat",
+  "per100": {
+   "kcal": 245,
+   "protein": 7.0,
+   "fat": 3.5,
+   "saturated": 1.5,
+   "carbs": 47.5,
+   "fiber": 0.0,
+   "sodium": 300
+  },
+  "source": "rounded, for the example"
+ },
+ "prep_ready_omelette": {
+  "id": "prep_ready_omelette",
+  "name": {
+   "en": "Potato omelette",
+   "es": "Tortilla de papa"
+  },
+  "group": "ready",
+  "edible": 1,
+  "weeks": 1,
+  "allergens": [
+   "egg"
+  ],
+  "origin": "egg",
+  "per100": {
+   "kcal": 210,
+   "protein": 6.5,
+   "fat": 13.5,
+   "saturated": 2.5,
+   "carbs": 16.5,
+   "fiber": 0.0,
+   "sodium": 450
+  },
+  "source": "rounded, for the example"
+ },
+ "prep_wok": {
+  "id": "prep_wok",
+  "name": {
+   "en": "Wok",
+   "es": "Wok"
+  },
+  "group": "ready",
+  "edible": 1,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "plant",
+  "per100": {
+   "kcal": 135,
+   "protein": 4.5,
+   "fat": 3.5,
+   "saturated": 0.5,
+   "carbs": 19.5,
+   "fiber": 4.5,
+   "sodium": 300
+  },
+  "source": "rounded, for the example"
+ },
+ "prep_ready_chicken": {
+  "id": "prep_ready_chicken",
+  "name": {
+   "en": "Roast chicken",
+   "es": "Pollo asado"
+  },
+  "group": "ready",
+  "edible": 1,
+  "weeks": 1,
+  "allergens": [],
+  "origin": "meat",
+  "per100": {
+   "kcal": 200,
+   "protein": 15.5,
+   "fat": 15.0,
+   "saturated": 4.0,
+   "carbs": 1.5,
+   "fiber": 0.0,
+   "sodium": 800
+  },
+  "source": "rounded, for the example"
+ }
+}

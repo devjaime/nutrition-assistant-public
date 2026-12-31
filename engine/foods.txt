@@ -1,0 +1,75 @@
+# id | English name | Spanish name | group | edible share | weeks it keeps | allergens | origin | search term at the store | include (regex) | exclude (regex) | g per piece | USDA description, or "label"
+tomato|Tomato|Tomate|vegetable|0.95|1||plant|tomate|tomate|cóctel|150|Tomatoes, red, ripe, raw, year round average
+onion|Onion|Cebolla|vegetable|0.9|3||plant|cebolla|cebolla||150|Onions, raw
+carrot|Carrot|Zanahoria|vegetable|0.89|3||plant|zanahoria|zanahoria|juliana|80|Carrots, raw
+potato|Potato|Papa|tuber|0.85|3||plant|papa|^papa (malla\|granel)||150|Potatoes, flesh and skin, raw
+lettuce|Lettuce|Lechuga|vegetable|0.75|1||plant|lechuga|lechuga||350|Lettuce, cos or romaine, raw
+cabbage|Cabbage|Repollo|vegetable|0.8|2||plant|repollo|^repollo||1200|Cabbage, raw
+broccoli|Broccoli|Brócoli|vegetable|0.8|1||plant|brócoli|brócoli (films\|minuto)||450|Broccoli, raw
+squash|Winter squash|Zapallo|vegetable|0.8|1||plant|zapallo|zapallo en (trozo\|cubos)||700|Squash, winter, butternut, raw
+zucchini|Zucchini|Zapallo italiano|vegetable|0.95|1||plant|zapallo|zapallo italiano||300|Squash, summer, zucchini, includes skin, raw
+spinach|Spinach|Espinaca|vegetable|0.9|2||plant|espinaca|espinaca||150|Spinach, raw
+chard|Swiss chard|Acelga|vegetable|0.85|1||plant|acelga|acelga||150|Chard, swiss, raw
+beetroot|Beetroot|Betarraga|vegetable|0.8|3||plant|betarraga|betarraga||130|Beets, raw
+cucumber|Cucumber|Pepino|vegetable|0.9|1||plant|pepino|pepino ensalada||300|Cucumber, with peel, raw
+corn|Corn kernels|Choclo en granos|vegetable|1|8||plant|choclo|(grano\|choclo congelado)|trozo|150|Corn, sweet, yellow, frozen, kernels cut off cob, unprepared
+garlic|Garlic|Ajo|condiment|0.87|6||plant|ajo|^ajo \d un||45|Garlic, raw
+green_bean|Green beans|Porotos verdes|vegetable|1|8||plant|poroto verde|porotos? verdes?|granado|150|Beans, snap, green, frozen, all styles, unprepared
+mushroom|Mushrooms|Champiñones|vegetable|0.97|1||plant|champiñón|champiñón bandeja||200|Mushrooms, white, raw
+apple|Apple|Manzana|fruit|0.9|3||plant|manzana|^manzana||180|Apples, raw, with skin
+banana|Banana|Plátano|fruit|0.64|1||plant|plátano|plátano extra||190|Bananas, raw
+orange|Orange|Naranja|fruit|0.73|2||plant|naranja|^naranja (granel\|malla\|jugo malla)||200|Oranges, raw, all commercial varieties
+lemon|Lemon|Limón|condiment|0.6|2||plant|limón|limón|cóctel|90|Lemon juice, raw
+pear|Pear|Pera|fruit|0.9|1||plant|pera|pera (packham\|bolsa)||180|Pears, raw
+avocado|Avocado|Palta|fat|0.74|1||plant|palta|palta hass||200|Avocados, raw, California
+strawberry|Strawberries|Frutillas|fruit|1|8||plant|frutilla|frutillas? (congelada\|minuto\|pote)|liofil|15|Strawberries, raw
+peach|Peach|Durazno|fruit|0.9|1||plant|durazno|durazno (exportado\|conservero)||160|Peaches, yellow, raw
+grape|Grapes|Uva|fruit|0.96|1||plant|uva|^uva||5|Grapes, red or green (European type, such as Thompson seedless), raw
+lentils|Lentils|Lentejas|legume|1|52||plant|lentejas|^lentejas||1|Lentils, raw
+beans|Beans|Porotos|legume|1|52||plant|porotos|^porotos|listos\|granado|1|Beans, pinto, mature seeds, raw
+chickpeas|Chickpeas|Garbanzos|legume|1|52||plant|garbanzos|garbanzos.* 1 kg|listos|1|Chickpeas (garbanzo beans, bengal gram), mature seeds, raw
+rice|Rice|Arroz|grain|1|52||plant|arroz|^arroz grado||1|Rice, white, long-grain, regular, raw, unenriched
+pasta|Pasta|Fideos|grain|1|52|gluten|plant|spaghetti|spaghetti|huevo|1|label
+oats|Oats|Avena|grain|1|52|gluten|plant|avena|^avena||1|label
+marraqueta|Marraqueta bread|Marraqueta|grain|1|1|gluten|plant|marraqueta|marraqueta (granel\|grande)||100|Bread, french or vienna (includes sourdough)
+wholemeal_bread|Wholemeal bread|Pan integral|grain|1|1|gluten|plant|pan integral|pan molde.*integral|protein|30|label
+quinoa|Quinoa|Quinoa|grain|1|52||plant|quinoa|^quinoa||1|Quinoa, uncooked
+chicken_breast|Chicken breast|Pechuga de pollo|poultry|1|1||meat|pechuga de pollo|pechuga.*deshuesada||1|Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw
+chicken_thigh|Chicken thigh|Trutro de pollo|poultry|0.62|1||meat|trutro|trutro (corto\|entero\|largo)||1|Chicken, broilers or fryers, dark meat, thigh, meat only, raw
+ground_beef|Ground beef|Carne molida de vacuno|red_meat|1|1||meat|carne molida|(7\|10)% grasa||1|Beef, ground, 90% lean meat / 10% fat, raw
+beef_round|Beef round steak|Posta de vacuno|red_meat|0.95|1||meat|posta|posta||1|Beef, round, top round steak, boneless, separable lean only, trimmed to 0" fat, all grades, raw
+pork|Pork loin|Lomo de cerdo|red_meat|0.95|1||meat|lomo de cerdo|(lomo centro\|medall)||1|Pork, fresh, loin, sirloin (chops or roasts), boneless, separable lean only, raw
+salmon|Salmon|Salmón|fish|1|8|fish|fish|salmón|salmón||1|Fish, salmon, Atlantic, farmed, raw
+hake|Hake|Merluza|fish|1|8|fish|fish|merluza|merluza filete congelad|apanad|1|Fish, whiting, mixed species, raw
+pomfret|Pomfret (reineta)|Reineta|fish|1|8|fish|fish|reineta|reineta (filete\|cuisine)||1|label
+tuna|Canned tuna in water|Atún en agua|fish|1|52|fish|fish|atún|atún lomitos? en agua||1|Fish, tuna, light, canned in water, drained solids
+mackerel|Canned jack mackerel|Jurel en conserva|fish|1|52|fish|fish|jurel|jurel.*natural||1|Fish, mackerel, jack, canned, drained solids
+egg|Eggs|Huevos|egg|0.88|3|egg|egg|huevos|^huevos||60|Egg, whole, raw, fresh
+tofu|Tofu|Tofu|legume|1|2|soy|plant|tofu|tofu (shen\|vegan)|ahumado|1|label
+semi_milk|Semi-skimmed milk|Leche semidescremada|dairy|1|8|milk,lactose|dairy|leche semidescremada|semidescremada|sin lactosa|1|label
+yogurt|Plain yogurt|Yogurt natural|dairy|1|2|milk,lactose|dairy|yogurt natural|natural|frutilla|1|label
+quesillo|Quesillo (fresh cheese)|Quesillo|dairy|1|1|milk,lactose|dairy|quesillo|quesillo|sin lactosa|1|label
+gouda|Gouda cheese|Queso gauda|dairy|1|2|milk,lactose|dairy|queso gauda|gauda||1|label
+almond_drink|Almond drink|Bebida de almendra|other|1|8|tree_nuts|plant|bebida de almendra|almendra||1|label
+hummus|Hummus|Hummus|legume|1|2|sesame|plant|hummus|hummus||1|label
+olive_oil|Olive oil|Aceite de oliva|fat|1|52||plant|aceite de oliva|oliva||1|Oil, olive, salad or cooking
+sunflower_oil|Sunflower oil|Aceite de maravilla|fat|1|52||plant|aceite maravilla|maravilla||1|Oil, sunflower, linoleic, (approx. 65%)
+peanut|Unsalted peanuts|Maní sin sal|fat|1|52|peanut|plant|maní|maní sin sal||1|Peanuts, all types, dry-roasted, without salt
+walnut|Walnuts|Nueces|fat|1|52|tree_nuts|plant|nuez|nue(z\|ces)||1|Nuts, walnuts, english
+chia|Chia seeds|Chía|fat|1|52||plant|chía|^chía||1|Seeds, chia seeds, dried
+tomato_sauce|Tomato sauce|Salsa de tomate|condiment|1|52||plant|salsa de tomate|salsa de tomate||1|label
+salt|Salt|Sal|condiment|1|52||plant|sal|^sal.*fina||1|Salt, table
+# Lactose-free dairy: it keeps the milk protein, so it is not safe for a milk allergy.
+milk_lf|Lactose-free milk|Leche sin lactosa|dairy|1|8|milk|dairy|leche sin lactosa|semidescremada||1|label
+yogurt_lf|Lactose-free yogurt|Yogurt sin lactosa|dairy|1|2|milk|dairy|yogurt sin lactosa|colun||1|label
+quesillo_lf|Lactose-free quesillo|Quesillo sin lactosa|dairy|1|1|milk|dairy|quesillo|sin lactosa||1|label
+gouda_lf|Lactose-free gouda|Queso gouda sin lactosa|dairy|1|2|milk|dairy|queso sin lactosa|gouda\|mantecoso||1|label
+# Watermelon and melon are sold by the piece: the weight is our own estimate (7 kg and 1.8 kg).
+watermelon|Watermelon|Sandía|fruit|0.55|1||plant|sandía|^sandía (1 un\|mitad\|1/4)||7000|Watermelon, raw
+melon|Melon|Melón|fruit|0.55|1||plant|melón|^melón||1800|Melons, honeydew, raw
+hot_dog_bun|Hot dog bun|Pan de hot dog|grain|1|1|gluten|plant|pan completo|completo|sin gluten|1|label
+frankfurter|Frankfurters|Vienesas|red_meat|1|2||meat|vienesas|preferida\|tradicional||1|label
+mayonnaise|Mayonnaise|Mayonesa|fat|1|8|egg|egg|mayonesa|doypack||1|label
+nori|Nori seaweed|Alga nori|condiment|1|52||plant|nori|nori||1|label
+pound_cake|Loaf cake|Queque|sweet|1|1|gluten,egg|egg|queque|kuchenmeister||1|label
+jelly|Jelly dessert|Jalea|sweet|1|3||plant|jalea|jalea||1|label

@@ -1,0 +1,11 @@
+__pycache__/
+.DS_Store
+._*
+.env*
+node_modules/
+dist/
+households/*
+!households/README.md
+local-data/
+data/*
+!data/README.md

@@ -1,0 +1,14 @@
+{
+  "people": [
+    {
+      "name": "Ana",
+      "age": 38,
+      "sex": "female",
+      "weightKg": 66,
+      "heightCm": 162,
+      "activity": "low"
+    }
+  ],
+  "monthlyBudget": 160000,
+  "readyMealsPerWeek": 1
+}

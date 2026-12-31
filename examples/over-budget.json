@@ -1,0 +1,41 @@
+{
+  "people": [
+    {
+      "name": "Ana",
+      "age": 38,
+      "sex": "female",
+      "weightKg": 66,
+      "heightCm": 162,
+      "activity": "low"
+    },
+    {
+      "name": "Luis",
+      "age": 40,
+      "sex": "male",
+      "weightKg": 95,
+      "heightCm": 174,
+      "activity": "moderate",
+      "targetWeightKg": 80
+    },
+    {
+      "name": "Eva",
+      "age": 8,
+      "sex": "female",
+      "weightKg": 27,
+      "heightCm": 128,
+      "activity": "moderate",
+      "tastes": [
+        "sweet"
+      ]
+    },
+    {
+      "name": "Tomas",
+      "age": 14,
+      "sex": "male",
+      "weightKg": 54,
+      "heightCm": 164,
+      "activity": "moderate"
+    }
+  ],
+  "monthlyBudget": 220000
+}

@@ -1,0 +1,23 @@
+@font-face { font-family: Gabarito; src: url("/fonts/gabarito.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Figtree; src: url("/fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --bg: #f5f1f6; --card: #ffffff; --sunk: #eae3ec; --ink: #2b1322; --soft-ink: #6a5262; --line: #ddd2df;
+  --beet: #8e1f54; --beet-deep: #6d1540; --beet-ink: #8e1f54; --on-beet: #ffffff; --beet-wash: #f6e3ec; --lime: #d9ea4a; --on-lime: #2b1322;
+  --ok: #2c7340; --ok-wash: #e0f0e0; --warn: #8a4b00; --warn-wash: #fdeccf; --bad: #b3241c; --bad-wash: #fbe0dc; --on-bad: #ffffff;
+  --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  --out: cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #180c14; --card: #27151f; --sunk: #371f2d; --ink: #f8eef3; --soft-ink: #c4aab8; --line: #452a39;
+  --beet: #8e1f54; --beet-deep: #5e1137; --beet-ink: #f59ac0; --beet-wash: #43172e;
+  --ok: #8fd39a; --ok-wash: #1c3a24; --warn: #ffc56e; --warn-wash: #42290b; --bad: #ffa199; --bad-wash: #4b1a17; --on-bad: #2b0906;
+} }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.45 Figtree, system-ui, sans-serif; }
+h1, h2, h3, .btn, strong { font-family: Gabarito, system-ui, sans-serif; line-height: 1.12; text-wrap: balance; }
+button, input, textarea, select { font: inherit; color: inherit; } button { background: none; border: 0; padding: 0; cursor: pointer; } ul, ol { list-style: none; padding: 0; }
+:focus-visible { outline: 3px solid var(--beet-ink); outline-offset: 2px; } h1:focus { outline: none; }
+.awning { --w: 40px; height: 56px; background: repeating-linear-gradient(90deg, var(--beet) 0 var(--w), var(--lime) var(--w) calc(var(--w) * 2)); mask: radial-gradient(circle at 50% calc(100% - var(--w) / 2), #000 calc(var(--w) / 2 - .5px), transparent calc(var(--w) / 2)) 0 0 / var(--w) 100% repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--w) / 2) no-repeat; animation: unroll .9s var(--out) both; transform-origin: top; }
+@keyframes unroll { from { transform: scaleY(0); } }

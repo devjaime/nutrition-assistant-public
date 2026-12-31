@@ -1,0 +1,41 @@
+{
+  "people": [
+    {
+      "name": "Luis",
+      "age": 40,
+      "sex": "male",
+      "weightKg": 95,
+      "heightCm": 174,
+      "activity": "moderate",
+      "targetWeightKg": 80,
+      "conditions": [
+        "overweight",
+        "prediabetes",
+        "hypertension"
+      ],
+      "labs": [
+        {
+          "test": "hba1c",
+          "value": 6.1,
+          "date": "2026-12-01",
+          "confirmed": true
+        },
+        {
+          "test": "ldl",
+          "value": 135,
+          "date": "2026-12-01",
+          "confirmed": true
+        }
+      ]
+    },
+    {
+      "name": "Ana",
+      "age": 38,
+      "sex": "female",
+      "weightKg": 66,
+      "heightCm": 162,
+      "activity": "low"
+    }
+  ],
+  "monthlyBudget": 430000
+}

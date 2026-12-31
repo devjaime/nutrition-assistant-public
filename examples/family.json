@@ -1,0 +1,57 @@
+{
+  "people": [
+    {
+      "name": "Ana",
+      "age": 38,
+      "sex": "female",
+      "weightKg": 66,
+      "heightCm": 162,
+      "activity": "low"
+    },
+    {
+      "name": "Luis",
+      "age": 40,
+      "sex": "male",
+      "weightKg": 95,
+      "heightCm": 174,
+      "activity": "moderate",
+      "targetWeightKg": 80,
+      "noDiet": true,
+      "tastes": [
+        "meats"
+      ]
+    },
+    {
+      "name": "Eva",
+      "age": 8,
+      "sex": "female",
+      "weightKg": 27,
+      "heightCm": 128,
+      "activity": "moderate",
+      "tastes": [
+        "sweet"
+      ]
+    },
+    {
+      "name": "Tomas",
+      "age": 14,
+      "sex": "male",
+      "weightKg": 54,
+      "heightCm": 164,
+      "activity": "moderate",
+      "diet": "vegetarian"
+    }
+  ],
+  "monthlyBudget": 560000,
+  "cooking": "flexible",
+  "readyMealsPerWeek": 1,
+  "ordersPerWeek": 1,
+  "restaurantDishes": [
+    {
+      "name": "Pollo con papas",
+      "restaurant": "Made-up diner",
+      "price": 5990,
+      "kcal": 900
+    }
+  ]
+}

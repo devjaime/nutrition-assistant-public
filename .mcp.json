@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "nutrition-assistant": { "command": "node", "args": ["${CLAUDE_PROJECT_DIR:-.}/dist/mcp.mjs"] }
+  }
+}

@@ -1,0 +1,46 @@
+# App and backoffice
+
+Two sets of screens served by the backend, in English and Spanish, light and dark. They are plain files in `dist/web`, built from `web/` by `npm run build`, and take all their data from the API.
+
+```
+npm run demo         # http://127.0.0.1:4700 with made-up households; it prints a link for each one
+npm run backend      # http://127.0.0.1:4600 with your own data
+```
+
+| Address | What it is | Key |
+|---|---|---|
+| `/` | The app, for a phone | The household key. Creating a family in the app gives it one |
+| `/backoffice` | Households, menus, spending, catalog and activity | The admin key, in `local-data/admin-key` (`demo` in the demo) |
+
+A link such as `/#key=...` signs in directly. Whoever has the link has the household, so treat it as a password.
+
+## The app
+
+1. **Family**: name, monthly budget, stores and how they cook.
+2. **Each person**: body, activity and goal, conditions and medication, allergies, tastes, and consent.
+3. **Blood tests**: a PDF, a photo or by hand. The file is read on the device and is never uploaded. The person has to confirm every value before it is saved.
+4. **Menu**: 28 days with cost, notices, recipes and goals.
+5. **Shopping**: weekly list by store, ticked with the price paid, and prices from a receipt typed by hand.
+6. **Feelings and meals off plan**: serious symptoms lead to an emergency number, never to a menu change. Feeling unwell or hungry never makes the menu smaller.
+7. **Reflection**: a breathing pause, one question and a mood.
+8. **Progress**: day, week, month and year, with a picture to share. The picture never includes conditions, tests, symptoms or diary text, and weight only if the person turns it on.
+
+The notice that no nutritionist has reviewed the rules stays visible.
+
+## On a phone
+
+Start with `HOST=0.0.0.0 npm run demo` (or `backend`). It prints the address to open from the same Wi-Fi. That connection is not encrypted: use it only on a network you trust.
+
+Browsers only allow installing the app and opening it offline over HTTPS or on `localhost`, so over Wi-Fi it works as a page. The share button downloads the picture where the phone cannot share files.
+
+The app keeps the key and the last copy of the household, menu and list in the browser, to show them without a connection. Signing out deletes them from that device.
+
+## The backoffice
+
+It only shows. Each page gives the CLI command that makes the change, ready to copy; see [tools.md](tools.md). It does not show conditions, tests, weights or diaries.
+
+## Changing the screens
+
+`node web/build.mjs --watch` rebuilds on every change; reload the page to see it. Text is written in both languages next to each other with `t("English", "Español")`. Colors and type are in `web/tokens.css`.
+
+The content security policy blocks every other site, so fonts, the PDF reader and the photo reader (Tesseract, Spanish data) are served from here. Photo reading was tried only with made-up reports.

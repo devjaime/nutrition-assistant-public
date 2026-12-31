@@ -1,0 +1,502 @@
+{
+ "Lemon juice, raw": {
+  "fdc_id": "167747",
+  "protein": 0.35,
+  "saturated": 0.04,
+  "fiber": 0.3,
+  "sodium": 1.0,
+  "fat": 0.24,
+  "carbs": 6.9,
+  "kcal": 22.0
+ },
+ "Strawberries, raw": {
+  "fdc_id": "167762",
+  "fat": 0.3,
+  "fiber": 2.0,
+  "protein": 0.67,
+  "sodium": 1.0,
+  "carbs": 7.68,
+  "kcal": 32.0,
+  "saturated": 0.015
+ },
+ "Watermelon, raw": {
+  "fdc_id": "167765",
+  "protein": 0.61,
+  "fiber": 0.4,
+  "fat": 0.15,
+  "carbs": 7.55,
+  "kcal": 30.0,
+  "saturated": 0.016,
+  "sodium": 1.0
+ },
+ "Pork, fresh, loin, sirloin (chops or roasts), boneless, separable lean only, raw": {
+  "fdc_id": "167901",
+  "sodium": 63.0,
+  "protein": 22.81,
+  "saturated": 0.906,
+  "fat": 2.59,
+  "kcal": 121.0,
+  "fiber": 0.0,
+  "carbs": 0.0
+ },
+ "Corn, sweet, yellow, frozen, kernels cut off cob, unprepared": {
+  "fdc_id": "168398",
+  "fat": 0.78,
+  "carbs": 20.71,
+  "kcal": 88.0,
+  "protein": 3.02,
+  "fiber": 2.1,
+  "sodium": 3.0,
+  "saturated": 0.119
+ },
+ "Cucumber, with peel, raw": {
+  "fdc_id": "168409",
+  "carbs": 3.63,
+  "kcal": 15.0,
+  "saturated": 0.037,
+  "sodium": 2.0,
+  "fat": 0.11,
+  "fiber": 0.5,
+  "protein": 0.65
+ },
+ "Spinach, raw": {
+  "fdc_id": "168462",
+  "protein": 2.86,
+  "sodium": 79.0,
+  "fiber": 2.2,
+  "fat": 0.39,
+  "carbs": 3.63,
+  "kcal": 23.0,
+  "saturated": 0.063
+ },
+ "Quinoa, uncooked": {
+  "fdc_id": "168874",
+  "fiber": 7.0,
+  "sodium": 5.0,
+  "saturated": 0.706,
+  "protein": 14.12,
+  "fat": 6.07,
+  "carbs": 64.16,
+  "kcal": 368.0
+ },
+ "Oranges, raw, all commercial varieties": {
+  "fdc_id": "169097",
+  "fat": 0.12,
+  "carbs": 11.75,
+  "kcal": 47.0,
+  "saturated": 0.015,
+  "fiber": 2.4,
+  "sodium": 0.0,
+  "protein": 0.94
+ },
+ "Pears, raw": {
+  "fdc_id": "169118",
+  "fat": 0.14,
+  "carbs": 15.23,
+  "kcal": 57.0,
+  "saturated": 0.022,
+  "protein": 0.36,
+  "fiber": 3.1,
+  "sodium": 1.0
+ },
+ "Beets, raw": {
+  "fdc_id": "169145",
+  "saturated": 0.027,
+  "fiber": 2.8,
+  "carbs": 9.56,
+  "kcal": 43.0,
+  "fat": 0.17,
+  "protein": 1.61,
+  "sodium": 78.0
+ },
+ "Garlic, raw": {
+  "fdc_id": "169230",
+  "carbs": 33.06,
+  "kcal": 149.0,
+  "saturated": 0.089,
+  "fiber": 2.1,
+  "sodium": 17.0,
+  "protein": 6.36,
+  "fat": 0.5
+ },
+ "Lettuce, cos or romaine, raw": {
+  "fdc_id": "169247",
+  "carbs": 3.29,
+  "kcal": 17.0,
+  "saturated": 0.039,
+  "sodium": 8.0,
+  "fat": 0.3,
+  "fiber": 2.1,
+  "protein": 1.23
+ },
+ "Mushrooms, white, raw": {
+  "fdc_id": "169251",
+  "saturated": 0.05,
+  "fiber": 1.0,
+  "fat": 0.34,
+  "sodium": 5.0,
+  "protein": 3.09,
+  "carbs": 3.26,
+  "kcal": 22.0
+ },
+ "Squash, summer, zucchini, includes skin, raw": {
+  "fdc_id": "169291",
+  "fat": 0.32,
+  "carbs": 3.11,
+  "kcal": 17.0,
+  "fiber": 1.0,
+  "sodium": 8.0,
+  "protein": 1.21,
+  "saturated": 0.084
+ },
+ "Squash, winter, butternut, raw": {
+  "fdc_id": "169295",
+  "fiber": 2.0,
+  "carbs": 11.69,
+  "kcal": 45.0,
+  "fat": 0.1,
+  "protein": 1.0,
+  "sodium": 4.0,
+  "saturated": 0.021
+ },
+ "Rice, white, long-grain, regular, raw, unenriched": {
+  "fdc_id": "169756",
+  "saturated": 0.18,
+  "protein": 7.13,
+  "fiber": 1.3,
+  "sodium": 5.0,
+  "fat": 0.66,
+  "carbs": 79.95,
+  "kcal": 365.0
+ },
+ "Melons, honeydew, raw": {
+  "fdc_id": "169911",
+  "fiber": 0.8,
+  "sodium": 18.0,
+  "protein": 0.54,
+  "fat": 0.14,
+  "saturated": 0.038,
+  "carbs": 9.09,
+  "kcal": 36.0
+ },
+ "Peaches, yellow, raw": {
+  "fdc_id": "169928",
+  "carbs": 9.54,
+  "kcal": 39.0,
+  "saturated": 0.019,
+  "sodium": 0.0,
+  "fiber": 1.5,
+  "protein": 0.91,
+  "fat": 0.25
+ },
+ "Beans, snap, green, frozen, all styles, unprepared": {
+  "fdc_id": "169962",
+  "kcal": 33.0,
+  "fat": 0.21,
+  "carbs": 7.54,
+  "protein": 1.79,
+  "fiber": 2.6,
+  "sodium": 3.0,
+  "saturated": 0.047
+ },
+ "Cabbage, raw": {
+  "fdc_id": "169975",
+  "fat": 0.1,
+  "carbs": 5.8,
+  "kcal": 25.0,
+  "protein": 1.28,
+  "fiber": 2.5,
+  "sodium": 18.0,
+  "saturated": 0.034
+ },
+ "Chard, swiss, raw": {
+  "fdc_id": "169991",
+  "saturated": 0.03,
+  "kcal": 19.0,
+  "carbs": 3.74,
+  "protein": 1.8,
+  "fiber": 1.6,
+  "sodium": 213.0,
+  "fat": 0.2
+ },
+ "Onions, raw": {
+  "fdc_id": "170000",
+  "fat": 0.1,
+  "carbs": 9.34,
+  "kcal": 40.0,
+  "saturated": 0.042,
+  "protein": 1.1,
+  "fiber": 1.7,
+  "sodium": 4.0
+ },
+ "Potatoes, flesh and skin, raw": {
+  "fdc_id": "170026",
+  "fat": 0.09,
+  "kcal": 77.0,
+  "sodium": 6.0,
+  "saturated": 0.025,
+  "protein": 2.05,
+  "fiber": 2.1,
+  "carbs": 17.49
+ },
+ "Nuts, walnuts, english": {
+  "fdc_id": "170187",
+  "carbs": 13.71,
+  "kcal": 654.0,
+  "saturated": 6.126,
+  "protein": 15.23,
+  "fiber": 6.7,
+  "sodium": 2.0,
+  "fat": 65.21
+ },
+ "Broccoli, raw": {
+  "fdc_id": "170379",
+  "saturated": 0.114,
+  "carbs": 6.64,
+  "kcal": 34.0,
+  "fat": 0.37,
+  "protein": 2.82,
+  "fiber": 2.6,
+  "sodium": 33.0
+ },
+ "Carrots, raw": {
+  "fdc_id": "170393",
+  "saturated": 0.032,
+  "sodium": 69.0,
+  "protein": 0.93,
+  "fat": 0.24,
+  "carbs": 9.58,
+  "kcal": 41.0,
+  "fiber": 2.8
+ },
+ "Tomatoes, red, ripe, raw, year round average": {
+  "fdc_id": "170457",
+  "carbs": 3.89,
+  "kcal": 18.0,
+  "saturated": 0.028,
+  "fat": 0.2,
+  "fiber": 1.2,
+  "sodium": 5.0,
+  "protein": 0.88
+ },
+ "Seeds, chia seeds, dried": {
+  "fdc_id": "170554",
+  "protein": 16.54,
+  "fiber": 34.4,
+  "sodium": 16.0,
+  "saturated": 3.33,
+  "fat": 30.74,
+  "carbs": 42.12,
+  "kcal": 486.0
+ },
+ "Oil, sunflower, linoleic, (approx. 65%)": {
+  "fdc_id": "171025",
+  "saturated": 10.3,
+  "fiber": 0.0,
+  "sodium": 0.0,
+  "protein": 0.0,
+  "fat": 100.0,
+  "carbs": 0.0,
+  "kcal": 884.0
+ },
+ "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw": {
+  "fdc_id": "171077",
+  "fat": 2.62,
+  "kcal": 120.0,
+  "saturated": 0.563,
+  "sodium": 45.0,
+  "protein": 22.5,
+  "carbs": 0.0,
+  "fiber": 0.0
+ },
+ "Egg, whole, raw, fresh": {
+  "fdc_id": "171287",
+  "kcal": 143.0,
+  "saturated": 3.126,
+  "protein": 12.56,
+  "sodium": 142.0,
+  "fat": 9.51,
+  "carbs": 0.72,
+  "fiber": 0.0
+ },
+ "Oil, olive, salad or cooking": {
+  "fdc_id": "171413",
+  "fat": 100.0,
+  "carbs": 0.0,
+  "kcal": 884.0,
+  "sodium": 2.0,
+  "protein": 0.0,
+  "saturated": 13.808,
+  "fiber": 0.0
+ },
+ "Apples, raw, with skin": {
+  "fdc_id": "171688",
+  "carbs": 13.81,
+  "kcal": 52.0,
+  "saturated": 0.028,
+  "fat": 0.17,
+  "fiber": 2.4,
+  "sodium": 1.0,
+  "protein": 0.26
+ },
+ "Avocados, raw, California": {
+  "fdc_id": "171706",
+  "fat": 15.41,
+  "protein": 1.96,
+  "fiber": 6.8,
+  "sodium": 8.0,
+  "carbs": 8.64,
+  "kcal": 167.0,
+  "saturated": 2.126
+ },
+ "Beef, round, top round steak, boneless, separable lean only, trimmed to 0\" fat, all grades, raw": {
+  "fdc_id": "171757",
+  "protein": 23.59,
+  "fiber": 0.0,
+  "sodium": 54.0,
+  "saturated": 1.12,
+  "fat": 2.94,
+  "carbs": 0.0,
+  "kcal": 121.0
+ },
+ "Lentils, raw": {
+  "fdc_id": "172420",
+  "fat": 1.06,
+  "sodium": 6.0,
+  "fiber": 10.7,
+  "protein": 24.63,
+  "saturated": 0.154,
+  "carbs": 63.35,
+  "kcal": 352.0
+ },
+ "Bread, french or vienna (includes sourdough)": {
+  "fdc_id": "172675",
+  "protein": 10.75,
+  "fiber": 2.2,
+  "sodium": 602.0,
+  "saturated": 0.529,
+  "fat": 2.42,
+  "carbs": 51.88,
+  "kcal": 272.0
+ },
+ "Salt, table": {
+  "fdc_id": "173468",
+  "fiber": 0.0,
+  "sodium": 38758.0,
+  "saturated": 0.0,
+  "protein": 0.0,
+  "fat": 0.0,
+  "carbs": 0.0,
+  "kcal": 0.0
+ },
+ "Chicken, broilers or fryers, dark meat, thigh, meat only, raw": {
+  "fdc_id": "173627",
+  "kcal": 121.0,
+  "fat": 4.12,
+  "sodium": 95.0,
+  "protein": 19.66,
+  "saturated": 1.097,
+  "carbs": 0.0,
+  "fiber": 0.0
+ },
+ "Fish, tuna, light, canned in water, drained solids": {
+  "fdc_id": "173709",
+  "fat": 0.96,
+  "kcal": 86.0,
+  "saturated": 0.211,
+  "protein": 19.44,
+  "sodium": 247.0,
+  "fiber": 0.0,
+  "carbs": 0.0
+ },
+ "Fish, whiting, mixed species, raw": {
+  "fdc_id": "173713",
+  "saturated": 0.247,
+  "fiber": 0.0,
+  "sodium": 72.0,
+  "protein": 18.31,
+  "fat": 1.31,
+  "carbs": 0.0,
+  "kcal": 90.0
+ },
+ "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw": {
+  "fdc_id": "173756",
+  "carbs": 62.95,
+  "kcal": 378.0,
+  "fiber": 12.2,
+  "protein": 20.47,
+  "saturated": 0.603,
+  "sodium": 24.0,
+  "fat": 6.04
+ },
+ "Peanuts, all types, dry-roasted, without salt": {
+  "fdc_id": "173806",
+  "fiber": 8.4,
+  "saturated": 7.723,
+  "protein": 24.35,
+  "carbs": 21.26,
+  "kcal": 587.0,
+  "sodium": 6.0,
+  "fat": 49.66
+ },
+ "Bananas, raw": {
+  "fdc_id": "173944",
+  "saturated": 0.112,
+  "carbs": 22.84,
+  "kcal": 89.0,
+  "fiber": 2.6,
+  "sodium": 1.0,
+  "protein": 1.09,
+  "fat": 0.33
+ },
+ "Beef, ground, 90% lean meat / 10% fat, raw": {
+  "fdc_id": "174030",
+  "fat": 10.0,
+  "carbs": 0.0,
+  "protein": 20.0,
+  "fiber": 0.0,
+  "sodium": 66.0,
+  "kcal": 176.0,
+  "saturated": 3.927
+ },
+ "Grapes, red or green (European type, such as Thompson seedless), raw": {
+  "fdc_id": "174683",
+  "fat": 0.16,
+  "protein": 0.72,
+  "fiber": 0.9,
+  "sodium": 2.0,
+  "carbs": 18.1,
+  "kcal": 69.0,
+  "saturated": 0.054
+ },
+ "Fish, mackerel, jack, canned, drained solids": {
+  "fdc_id": "175121",
+  "fat": 6.3,
+  "carbs": 0.0,
+  "kcal": 156.0,
+  "protein": 23.19,
+  "fiber": 0.0,
+  "sodium": 379.0,
+  "saturated": 1.857
+ },
+ "Fish, salmon, Atlantic, farmed, raw": {
+  "fdc_id": "175167",
+  "kcal": 208.0,
+  "fat": 13.42,
+  "saturated": 3.05,
+  "protein": 20.42,
+  "sodium": 59.0,
+  "fiber": 0.0,
+  "carbs": 0.0
+ },
+ "Beans, pinto, mature seeds, raw": {
+  "fdc_id": "175199",
+  "fiber": 15.5,
+  "protein": 21.42,
+  "sodium": 12.0,
+  "fat": 1.23,
+  "carbs": 62.55,
+  "kcal": 347.0,
+  "saturated": 0.235
+ }
+}

@@ -1,0 +1,18 @@
+{
+  "people": [
+    {
+      "name": "Luis",
+      "age": 40,
+      "sex": "male",
+      "weightKg": 95,
+      "heightCm": 174,
+      "activity": "moderate",
+      "targetWeightKg": 80,
+      "conditions": [
+        "diabetes"
+      ],
+      "usesHypoglycemics": true
+    }
+  ],
+  "monthlyBudget": 260000
+}

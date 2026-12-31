@@ -1,0 +1,39 @@
+{
+  "name": "nutrition-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Family menus and grocery lists for a monthly budget, in English and Spanish.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "backend": "node backend/server.ts",
+    "demo": "node backend/demo.ts",
+    "build": "npm run build:web && esbuild tools/cli.ts tools/mcp.ts --bundle --platform=node --format=esm --target=node20 --outdir=dist --out-extension:.js=.mjs --legal-comments=linked",
+    "build:web": "node web/build.mjs",
+    "prepare": "npm run build",
+    "pretest": "npm run build",
+    "check": "tsc && tsc -p web",
+    "test": "NUTRITION_CATALOG=engine/data node --test tests/*.test.ts && python3 -m unittest tests.test_collector"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/figtree": "6.0.1",
+    "@fontsource-variable/gabarito": "6.0.1",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "@tesseract.js-data/spa": "1.0.0",
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "esbuild": "0.28.2",
+    "pdfjs-dist": "6.5.438",
+    "preact": "11.3.0",
+    "tesseract.js": "7.0.0",
+    "typescript": "5.9.3"
+  }
+}
